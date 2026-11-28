@@ -569,7 +569,6 @@ window.ADORNO_SSO = (function () {
 <meta name="theme-color" content="#3D7C88">
 <link rel="stylesheet" href="/hub/banner.css?v=4"><!-- banner común de los módulos (infra, 11-nov-2026) -->
 <title>🧾 POS · Claudia Adorno</title>
-<meta name="application-title" content="v306">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192-v2.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧾%3C/text%3E%3C/svg%3E">
@@ -629,6 +628,14 @@ tr.dim { color: var(--muted); }
 </style>
 <style>
 .ico { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* (JP 28-nov) recibos de cuenta corriente (Oficina): casillas en pastilla celeste, bloques redondeados, cuadre de colores */
+.rc-in { border: 1.5px solid #a5f3fc; background: #ecfeff; border-radius: 999px; padding: 6px 12px; font: inherit; color: var(--text); outline: none; }
+.rc-in:focus { border-color: var(--primary); } .rc-in.num { text-align: right; width: 128px; font-variant-numeric: tabular-nums; } select.rc-in { padding-right: 26px; }
+.rc-cli { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 999px; background: #fff; margin-bottom: 12px; } .rc-saldo { color: #c2410c; font-size: 17px; }
+.rc-sec { border: 1px solid var(--border); border-radius: 20px; padding: 12px 16px; margin-bottom: 12px; background: #fff; overflow-x: auto; } .rc-sec h4 { margin: 0 0 2px; color: var(--primary); font-size: 14px; } .rc-sec table { margin-top: 8px; } .rc-sec td { vertical-align: middle; }
+.rc-res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 4px 0 12px; } .rc-k { border: 1px solid var(--border); border-radius: 18px; padding: 10px 14px; background: #fff; } .rc-k b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.rc-k.bien { background: #f0fdf4; border-color: #bbf7d0; } .rc-k.bien b { color: #15803d; } .rc-k.mal { background: #fff7ed; border-color: #fed7aa; } .rc-k.mal b { color: #c2410c; } .rc-k.favor { background: #eff6ff; border-color: #bfdbfe; } .rc-k.favor b { color: #1d4ed8; }
+@media (max-width: 700px) { .rc-res { grid-template-columns: 1fr 1fr; } .rc-cli { border-radius: 20px; flex-wrap: wrap; } .rc-in.num { width: 110px; } }
 header { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); padding: 10px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 100; }
 header h1 { margin: 0; font-size: 17px; color: #fff; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 header .user-info { color: rgba(255,255,255,.85); font-size: 13px; }
@@ -1100,6 +1107,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         <label>Buscar <input id="c-q" placeholder="lo que sea: cliente, artículo, pago, importe…" oninput="cDebounce()"></label>
         <button class="pil" id="c-sv" onclick="cSinVerif()" title="Facturas con un pago de Point, QR, transferencia o link que se emitió «sin verificar»: para verificarlo cuando llega el comprobante del cliente">Pagos sin verificar<span class="badge" id="c-sv-n" style="display:none"></span></button>
         <button class="pil" id="c-enc" onclick="cEncuestas()" style="display:none" title="Lo que contestaron las clientas en la encuesta de un toque del mail y del WhatsApp: por vendedora, con los comentarios">Encuestas</button>
+        <button class="pil" id="c-cc" onclick="cCuentaCorriente()" style="display:none" title="Solo Oficina: los clientes que deben en cuenta corriente y los recibos de cobro, con las retenciones que hace el cliente">Cuenta corriente<span class="badge" id="c-cc-n" style="display:none"></span></button>
         <span class="stat" id="c-stat"></span>
       </div>
       <div id="c-lista"></div>
@@ -4531,7 +4539,7 @@ async function compWa(id, tel, nombre, confirmado) {
   } catch (e) { err = { error: (e && e.message) || String(e) }; }
   if (r && r.ok) { pinta('<span>✓ Mandado por el WhatsApp del local. Queda en la charla de la clienta, en la pestaña WhatsApp de Clientes.</span>'); toast('Comprobante mandado por WhatsApp', 'success'); return; }
   if (err && err.sin_numero) { porPC('Este local no tiene el WhatsApp conectado al sistema.'); return; }
-  if (err && err.fuera_24h) { porPC('La clienta no le escribió al local en las últimas 24 h y Meta todavía no aprobó la plantilla de comprobantes.'); return; }
+  if (err && err.fuera_24h) { porPC('El servicio de WhatsApp no pudo mandarlo (la clienta no le escribió al local en las últimas 24 h y la plantilla de comprobantes no está disponible).'); return; }   // (28-nov) Meta aprobó las plantillas el 26-nov: casi no debería salir
   const msg = (err && err.error) || 'No se pudo mandar por el WhatsApp del local';
   pinta(`<span>${esc(msg)}</span><button class="btn" onclick="_compWaPC()">Por el WhatsApp de la PC</button>`); toast(msg, 'error');
 }
@@ -5823,12 +5831,12 @@ let _cT; function cDebounce() { clearTimeout(_cT); _cT = setTimeout(cargarCompro
 let COMPS = [];
 // (JP 19-nov) pagos que se emitieron «sin verificar» (medios verificables): cartel en la lista y pastilla para verlos todos
 let C_SV = false, PG_PEND = {};
-function cSinVerif() { C_SV = !C_SV; if (C_SV) C_ENC = false; cargarComprobantes(); }
+function cSinVerif() { C_SV = !C_SV; if (C_SV) { C_ENC = false; C_CC = false; } cargarComprobantes(); }
 // ═══ Encuestas de un toque (JP 25-nov, «Sí, atada a la factura»): cada comprobante que sale por mail o WhatsApp lleva su encuesta
 // (pos-adorno/encuesta.html); acá se ve qué contestaron, por quién atendió, con los comentarios. Solo admin, la oficina que ve
 // todo y las encargadas con su usuario personal (pos_encuestas_puedo); la cuenta del local no la ve.
 let C_ENC = false, ENC_PUEDO = null;
-function cEncuestas() { C_ENC = !C_ENC; if (C_ENC) C_SV = false; cargarComprobantes(); }
+function cEncuestas() { C_ENC = !C_ENC; if (C_ENC) { C_SV = false; C_CC = false; } cargarComprobantes(); }
 async function encPuedo() {
   if (ENC_PUEDO === null) { try { const { data } = await sb.rpc('pos_encuestas_puedo'); ENC_PUEDO = !!data; } catch (e) { ENC_PUEDO = false; } }
   const b = document.getElementById('c-enc'); if (b) { b.style.display = ENC_PUEDO ? '' : 'none'; b.classList.toggle('on', C_ENC && ENC_PUEDO); }
@@ -5862,6 +5870,7 @@ async function cargarEncuestas() {
     : '<div class="empty">Ninguna respuesta todavía.</div>');
 }
 async function cargarComprobantes() {
+  await ccPill(); if (C_CC) { await encPuedo(); return cargarCC(); }   // (JP 28-nov) cuenta corriente y recibos, solo Oficina
   if (await encPuedo() && C_ENC) { const sv = document.getElementById('c-sv'); if (sv) sv.classList.remove('on'); return cargarEncuestas(); }
   const d = document.getElementById('c-desde').value, h = document.getElementById('c-hasta').value, tipo = document.getElementById('c-tipo').value, q = document.getElementById('c-q').value.trim();
   try { PG_PEND = {}; const rs = await Promise.all((esTodos() ? Object.keys(LOCALES) : [LOCAL]).map(l => sb.rpc('pos_pagos_pendientes', { p_local: l }))); rs.forEach(r => (r.data || []).forEach(x => { PG_PEND[x.comprobante_id] = x; })); } catch (e) { PG_PEND = {}; }
@@ -5892,6 +5901,197 @@ async function cargarComprobantes() {
         ${(c.tipo === 'PR' || c.tipo === 'MA' || (c.tipo === 'FC' && c.letra !== 'X' && (c.cae_estado === 'ok' || c.cae_estado === 'prueba') && !c.sena_id && !(Number(c.gift_desc) > 0))) && c.estado === 'emitido' && !c.es_sena && !c.gift_codigos && !c.remito_id ? `<button class="btn ico" onclick="modificar(${c.id})" title="${c.tipo === 'FC' ? 'Modificar la factura: al emitir salen la nota de crédito y la factura nueva' : c.tipo === 'PR' ? 'Modificar el presupuesto' : 'Modificar el comprobante X (pide autorización de la encargada)'}" aria-label="Modificar">${_i('edit')}</button>` : ''}
         ${puedeAnular && c.estado === 'emitido' && c.cae_estado !== 'ok' && c.cae_estado !== 'pendiente' ? `<button class="btn ico peligro" onclick="anular(${c.id})" title="Anular" aria-label="Anular">${_i('anular')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
     : `<div class="empty">${C_SV ? 'No hay pagos sin verificar en ' + esc(LOCALES[LOCAL] || LOCAL) + '.' : 'No hay comprobantes en ese rango.'}</div>`;
+}
+// ═══ Cuenta corriente y recibos de cobro (JP 28-nov: «Sí, se hacen en el POS … no visible por el momento para los locales, pero sí
+//     para la oficina»; maqueta _maquetas/pos_recibos.html, «Sí, armala»). Solo Oficina: los clientes que deben (facturas cobradas con
+//     «Cuenta corriente» + las que vengan del Dragonfish como saldo inicial) y el recibo que las cancela: qué facturas paga, las retenciones
+//     que nos hizo el cliente (con su certificado, van al estudio como pago a cuenta) y cómo pagó. Base: pos_cc_*, pos_recibo_* (no son ventas). ═══
+let C_CC = false, CC = { clientes: [], recibos: [] }, RC = null;
+const ccPuedo = () => LOCAL === 'oficina' && !esTodos();
+const RC_IMP = { ganancias: 'Ganancias', iibb_caba: 'Ingresos Brutos CABA', iibb_pba: 'Ingresos Brutos Provincia de Bs. As.', suss: 'Seguridad Social (SUSS)', iva: 'IVA', otra: 'Otra' };
+const RC_DESC = { ganancias: 'Retención de Ganancias', iibb_caba: 'Retención de Ingresos Brutos CABA', iibb_pba: 'Retención de Ingresos Brutos Provincia de Buenos Aires', suss: 'Retención de Seguridad Social (SUSS)', iva: 'Retención de IVA' };
+const RC_MED = { transferencia: 'Transferencia', efectivo: 'Efectivo', cheque: 'Cheque' };
+const rcNro = r => 'REC X ' + fmtNum(r.punto_venta, r.numero);
+// importes como los escribe la gente: «2.280.000,00», «2280000», «2280000.5»
+const rcNum = s => { s = String(s == null ? '' : s).replace(/[$\s]/g, ''); if (!s) return ''; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ''); const n = Number(s); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+const rcVal = v => (v === '' || v == null || !isFinite(v)) ? '' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rcOk = v => typeof v === 'number' && isFinite(v) && v > 0;
+function cCuentaCorriente() { C_CC = !C_CC; if (C_CC) { C_SV = false; C_ENC = false; } cargarComprobantes(); }
+async function ccPill() {
+  const b = document.getElementById('c-cc'); if (!b) return;
+  if (!ccPuedo()) { b.style.display = 'none'; C_CC = false; return; }
+  b.style.display = ''; b.classList.toggle('on', C_CC);
+  try { const { data } = await sb.rpc('pos_cc_clientes'); CC.clientes = data || []; const n = CC.clientes.length, k = document.getElementById('c-cc-n'); if (k) { k.textContent = n || ''; k.style.display = n ? '' : 'none'; } } catch (e) {}
+}
+async function cargarCC() {
+  ['c-sv', 'c-enc'].forEach(i => { const b = document.getElementById(i); if (b) b.classList.remove('on'); });
+  const dIn = document.getElementById('c-desde').value, hIn = document.getElementById('c-hasta').value, q = document.getElementById('c-q').value.trim(), hoyS = hoyAR();
+  // como Encuestas: con «hoy a hoy» (o vacías) se ven los recibos de los últimos 90 días
+  const def = (!dIn && !hIn) || (dIn === hoyS && hIn === hoyS);
+  const d = def ? new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10) : (dIn || '2026-01-01'), h = def ? hoyS : (hIn || hoyS);
+  const [a, b] = await Promise.all([sb.rpc('pos_cc_clientes'), sb.rpc('pos_recibos_listar', { p_desde: d, p_hasta: h })]);
+  if (a.error || b.error) { toast((a.error || b.error).message.replace(/^.*?: /, ''), 'error'); return; }
+  CC.clientes = a.data || []; CC.recibos = b.data || [];
+  const cl = q ? CC.clientes.filter(x => coincide(q, [x.cliente_nombre, x.cliente_doc].join(' '), [Number(x.saldo)])) : CC.clientes;
+  const rc = q ? CC.recibos.filter(r => coincide(q, [r.cliente_nombre, r.cliente_doc, rcNro(r), r.numero, r.emitio_nombre, r.obs, r.facturas.map(f => f.comprobante).join(' '), r.pagos.map(p => p.referencia).join(' '), r.retenciones_det.map(t => t.descripcion + ' ' + (t.certificado || '')).join(' ')].join(' '), [Number(r.cobrado), Number(r.cobrado) + Number(r.retenciones)])) : CC.recibos;
+  const deuda = CC.clientes.reduce((s, x) => s + Number(x.saldo), 0);
+  document.getElementById('c-stat').textContent = (MODO === 'prueba' ? 'De prueba · ' : '') + (CC.clientes.length ? CC.clientes.length + (CC.clientes.length === 1 ? ' cliente debe ' : ' clientes deben ') + plata(deuda) : 'Nadie debe en cuenta corriente') + ' · ' + rc.length + (rc.length === 1 ? ' recibo' : ' recibos') + ' del ' + fechaAR(d) + ' al ' + fechaAR(h);
+  const dias = f => Math.round((new Date(hoyS + 'T00:00:00') - new Date(f + 'T00:00:00')) / 864e5);
+  const hace = f => { const n = dias(f); return `<span class="chip ${n > 30 ? 'red' : n > 15 ? 'amber' : 'gray'}">${n <= 0 ? 'hoy' : 'hace ' + n + (n === 1 ? ' día' : ' días')}</span>`; };
+  document.getElementById('c-lista').innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap"><h3 style="margin:0">Clientes con saldo en cuenta corriente</h3><span style="flex:1"></span><button class="btn primary" onclick="rcNuevo()" title="Recibo de cobro: qué facturas paga, las retenciones que hizo el cliente y cómo pagó">${_i('plus')} Recibo</button></div>` +
+    (cl.length ? `<table><thead><tr><th>Cliente</th><th>Documento</th><th class="num">Facturas</th><th>La más vieja</th><th class="num">Saldo</th><th class="num">A favor</th><th></th></tr></thead><tbody>` +
+      cl.map(x => `<tr><td><b>${esc(x.cliente_nombre)}</b></td><td class="mini">${esc(x.cliente_doc ? ((x.cliente_doc_tipo || '') + ' ' + x.cliente_doc).trim() : '')}</td><td class="num">${x.facturas}</td>
+        <td>${fechaAR(x.mas_vieja)} ${hace(x.mas_vieja)}</td><td class="num"><b>${plata2(x.saldo)}</b></td><td class="num">${Number(x.a_favor) > 0 ? plata2(x.a_favor) : '<span class="mini">—</span>'}</td>
+        <td class="acc"><button class="btn primary chico" onclick="rcNuevo(${esc(JSON.stringify(x.cliente_key))})">Hacer recibo</button></td></tr>`).join('') + '</tbody></table>'
+      : `<div class="empty">${q ? 'Ningún cliente con saldo coincide con la búsqueda.' : 'Nadie debe en cuenta corriente. Acá aparecen las facturas de Oficina cobradas con «Cuenta corriente».'}</div>`) +
+    `<h3 style="margin:18px 0 8px">Recibos emitidos</h3>` +
+    (rc.length ? `<table><thead><tr><th>Recibo</th><th>Fecha</th><th>Cliente</th><th>Facturas</th><th class="num">Cobrado</th><th class="num">Retenciones</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead><tbody>` +
+      rc.map(r => `<tr class="${r.estado === 'anulado' ? 'dim' : ''}"><td><a href="#" onclick="rcVer(${r.id});return false" title="Ver e imprimir el recibo"><b>${rcNro(r)}</b></a></td><td>${fechaAR(r.fecha)} <span class="mini">${String(r.hora).slice(0, 5)}</span></td>
+        <td>${esc(r.cliente_nombre)}<div class="mini">emitió ${esc(pila(r.emitio_nombre || '') || '—')}</div></td><td class="mini">${r.facturas.map(f => esc(f.comprobante) + ' · ' + plata2(f.importe)).join('<br>') || 'a cuenta'}</td>
+        <td class="num">${plata2(r.cobrado)}</td><td class="num">${Number(r.retenciones) > 0 ? plata2(r.retenciones) + ' <span class="chip blue" title="' + esc(r.retenciones_det.map(t => t.descripcion + (t.certificado ? ' · certificado ' + t.certificado : '') + ': ' + plata2(t.importe)).join(' | ')) + '">' + r.retenciones_det.length + '</span>' : '<span class="mini">—</span>'}</td>
+        <td class="num"><b>${plata2(Number(r.cobrado) + Number(r.retenciones))}</b>${Number(r.a_cuenta) > 0 ? '<div class="mini">' + plata2(r.a_cuenta) + ' a favor</div>' : ''}</td>
+        <td>${r.estado === 'anulado' ? '<span class="chip red" title="' + esc((r.anulado_motivo || '') + ' · ' + (r.anulado_por || '')) + '">Anulado</span>' : r.es_prueba ? '<span class="chip red" title="Recibo de prueba: se borra el día del cambio">Prueba</span>' : '<span class="chip green">Emitido</span>'}</td>
+        <td class="acc"><button class="btn ico" onclick="rcVer(${r.id})" title="Ver e imprimir el recibo" aria-label="Ver">${_i('ver')}</button>${r.estado === 'emitido' ? `<button class="btn ico peligro" onclick="rcAnular(${r.id})" title="Anular el recibo: las facturas vuelven a quedar pendientes" aria-label="Anular">${_i('anular')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
+      : '<div class="empty">No hay recibos en estas fechas.</div>');
+}
+async function rcNuevo(key) {
+  if (!key) {
+    if (!CC.clientes.length) { const { data } = await sb.rpc('pos_cc_clientes'); CC.clientes = data || []; }
+    if (!CC.clientes.length) { toast('Nadie debe en cuenta corriente: el recibo cancela facturas de Oficina cobradas con «Cuenta corriente»', 'error'); return; }
+    if (CC.clientes.length > 1) {
+      modal(`<div class="m-head"><h3>Recibo · ¿de qué cliente?</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
+        <div class="pils" style="flex-wrap:wrap;gap:8px">${CC.clientes.map(x => `<button class="pil" onclick="rcNuevo(${esc(JSON.stringify(x.cliente_key))})">${esc(x.cliente_nombre)} · ${plata2(x.saldo)}</button>`).join('')}</div>`);
+      return;
+    }
+    key = CC.clientes[0].cliente_key;
+  }
+  const { data, error } = await sb.rpc('pos_cc_pendientes', { p_cliente: key }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  const fs = data || []; if (!fs.length) { toast('Ese cliente ya no debe nada en cuenta corriente', 'error'); cargarComprobantes(); return; }
+  const c0 = fs[0];
+  RC = { cli: { nombre: c0.cliente_nombre, doc: c0.cliente_doc, doc_tipo: c0.cliente_doc_tipo, cond_iva: c0.cliente_cond_iva, globalid: c0.cliente_globalid },
+    facts: fs.map((f, i) => ({ ...f, on: i === 0, imp: Number(f.saldo) })), rets: [], pags: [{ medio: 'transferencia', ref: '', imp: '' }], obs: '' };
+  rcPintar();
+}
+function rcPintar() {
+  const R = RC; if (!R) return; const saldo = R.facts.reduce((s, f) => s + Number(f.saldo), 0);
+  const opt = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('');
+  const quitar = (lista, i) => `<button class="btn ico" onclick="RC.${lista}.splice(${i},1);rcPintar()" title="Quitar" aria-label="Quitar">${_i('x')}</button>`;
+  modal(`<div class="m-head"><h3>Recibo de cobro · Oficina</h3><span class="spacer"></span><button class="btn ico" onclick="RC=null;cerrarModal()" title="Cerrar sin emitir" aria-label="Cerrar">${_i('x')}</button></div>
+    <div class="rc-cli"><div><b>${esc(R.cli.nombre)}</b><div class="mini">${esc(R.cli.doc ? ((R.cli.doc_tipo || '') + ' ' + R.cli.doc).trim() : 'sin documento')}${R.cli.cond_iva ? ' · ' + esc(COND[R.cli.cond_iva] || R.cli.cond_iva) : ''}</div></div><span style="flex:1"></span><div style="text-align:right"><div class="mini">Saldo en cuenta corriente</div><b class="rc-saldo">${plata2(saldo)}</b></div></div>
+    <div class="rc-sec"><h4>1 · Qué facturas paga</h4><div class="mini">Tildá las que cancela este pago. Si paga una parte, cambiá el importe: el resto queda pendiente.</div>
+      <table><thead><tr><th></th><th>Factura</th><th>Fecha</th><th class="num">Total</th><th class="num">Saldo</th><th class="num">Paga ahora</th></tr></thead><tbody>
+      ${R.facts.map((f, i) => `<tr><td><input type="checkbox"${f.on ? ' checked' : ''} onchange="RC.facts[${i}].on=this.checked;rcCalc()"></td><td><b>${esc(f.comprobante)}</b>${f.origen === 'inicial' ? ' <span class="chip gray" title="Viene del sistema anterior (Dragonfish)">anterior</span>' : ''}</td><td>${fechaAR(f.fecha)}</td><td class="num">${plata2(f.total)}</td><td class="num">${plata2(f.saldo)}</td>
+        <td class="num"><input class="rc-in num" inputmode="decimal" value="${rcVal(f.imp)}" oninput="RC.facts[${i}].imp=rcNum(this.value);rcCalc()"></td></tr>`).join('')}</tbody></table></div>
+    <div class="rc-sec"><h4>2 · Retenciones que hizo el cliente</h4><div class="mini">Lo que la empresa nos retuvo al pagar, con el número de su certificado. Va al estudio como pago a cuenta. Si no retuvo nada, no agregues ninguna.</div>
+      ${R.rets.length ? `<table><thead><tr><th>Impuesto</th><th>Certificado</th><th class="num">Importe</th><th></th></tr></thead><tbody>${R.rets.map((t, i) => `<tr><td><select class="rc-in" onchange="RC.rets[${i}].impuesto=this.value;rcPintar()">${opt(RC_IMP, t.impuesto)}</select>${t.impuesto === 'otra' ? `<input class="rc-in" style="margin-left:6px" placeholder="¿Cuál?" value="${esc(t.descripcion || '')}" oninput="RC.rets[${i}].descripcion=this.value">` : ''}</td>
+        <td><input class="rc-in" placeholder="N° de certificado" value="${esc(t.certificado || '')}" oninput="RC.rets[${i}].certificado=this.value"></td><td class="num"><input class="rc-in num" inputmode="decimal" value="${rcVal(t.imp)}" oninput="RC.rets[${i}].imp=rcNum(this.value);rcCalc()"></td><td class="acc">${quitar('rets', i)}</td></tr>`).join('')}</tbody></table>` : ''}
+      <button class="btn chico" style="margin-top:8px" onclick="RC.rets.push({impuesto:'ganancias',certificado:'',imp:''});rcPintar()">${_i('plus')} Agregar retención</button></div>
+    <div class="rc-sec"><h4>3 · Cómo pagó</h4>
+      <table><thead><tr><th>Medio</th><th>Referencia</th><th class="num">Importe</th><th></th></tr></thead><tbody>${R.pags.map((g, i) => `<tr><td><select class="rc-in" onchange="RC.pags[${i}].medio=this.value">${opt(RC_MED, g.medio)}</select></td>
+        <td style="width:100%"><input class="rc-in" style="width:100%" placeholder="Banco, fecha y número de operación o de cheque" value="${esc(g.ref || '')}" oninput="RC.pags[${i}].ref=this.value"></td><td class="num"><input class="rc-in num" inputmode="decimal" value="${rcVal(g.imp)}" oninput="RC.pags[${i}].imp=rcNum(this.value);rcCalc()"></td><td class="acc">${R.pags.length > 1 ? quitar('pags', i) : ''}</td></tr>`).join('')}</tbody></table>
+      <button class="btn chico" style="margin-top:8px" onclick="RC.pags.push({medio:'efectivo',ref:'',imp:''});rcPintar()">${_i('plus')} Agregar otro medio</button>
+      <input class="rc-in" style="width:100%;margin-top:10px" placeholder="Observación (opcional)" value="${esc(R.obs || '')}" oninput="RC.obs=this.value"></div>
+    <div class="rc-res" id="rc-res"></div>
+    <div class="m-foot"><span class="mini">${MODO === 'prueba' ? 'Modo prueba: sale con numeración de prueba (9999) y se borra el día del cambio' : 'Sale como REC X con el próximo número de Oficina'}</span><span class="spacer"></span><button class="btn" onclick="rcPrevia()">Vista previa</button><button class="btn primary" id="rc-emitir" onclick="rcEmitir()">${_i('cobrar')} Emitir recibo</button></div>`, 'preview');
+  rcCalc();
+}
+function rcCalc() {
+  const R = RC; if (!R) return;
+  const fc = R.facts.filter(f => f.on).reduce((s, f) => s + (rcOk(f.imp) ? f.imp : 0), 0), rt = R.rets.reduce((s, t) => s + (rcOk(t.imp) ? t.imp : 0), 0), pg = R.pags.reduce((s, g) => s + (rcOk(g.imp) ? g.imp : 0), 0);
+  const dif = Math.round((pg + rt - fc) * 100) / 100, exc = R.facts.find(f => f.on && rcOk(f.imp) && f.imp > Number(f.saldo) + 0.004);
+  R.tot = { fc, rt, pg, dif, exc };
+  const el = document.getElementById('rc-res'); if (!el) return;
+  const k = (t, v, c) => `<div class="rc-k ${c || ''}"><div class="mini">${t}</div><b>${v}</b></div>`;
+  el.innerHTML = k('Facturas que cancela', plata2(fc)) + k('Cobrado', plata2(pg)) + k('Retenciones', plata2(rt)) +
+    (exc ? k('Paga más que el saldo de', esc(exc.comprobante), 'mal') : dif === 0 ? k('Cierra justo', '✓', 'bien') : dif > 0 ? k('Queda a favor del cliente', plata2(dif), 'favor')
+      : `<div class="rc-k mal"><div class="mini">Falta cubrir</div><b>${plata2(-dif)}</b><div><button class="btn chico" style="margin-top:4px" onclick="rcCompletar()">Ponerlo en «Cómo pagó»</button></div></div>`);
+  const b = document.getElementById('rc-emitir'); if (b) b.disabled = !!exc || dif < 0 || (pg + rt) <= 0;
+}
+function rcCompletar() { const R = RC; if (!R || !R.tot || R.tot.dif >= 0) return; const g = R.pags.find(x => !rcOk(x.imp)) || R.pags[R.pags.length - 1]; g.imp = Math.round(((rcOk(g.imp) ? g.imp : 0) - R.tot.dif) * 100) / 100; rcPintar(); }
+function rcPayload() {
+  const R = RC;
+  return { cliente: R.cli, obs: (R.obs || '').trim() || undefined,
+    facturas: R.facts.filter(f => f.on && rcOk(f.imp)).map(f => ({ origen: f.origen, id: f.id, importe: f.imp })),
+    retenciones: R.rets.filter(t => rcOk(t.imp)).map(t => ({ impuesto: t.impuesto, descripcion: t.descripcion || undefined, certificado: (t.certificado || '').trim(), importe: t.imp })),
+    pagos: R.pags.filter(g => rcOk(g.imp)).map(g => ({ medio: g.medio, referencia: (g.ref || '').trim(), importe: g.imp })) };
+}
+async function rcEmitir() {
+  const R = RC; if (!R) return; rcCalc(); const p = rcPayload(), t = R.tot;
+  if (t.exc) { toast('A ' + t.exc.comprobante + ' le quedan ' + plata2(t.exc.saldo) + ': no se le puede aplicar más', 'error'); return; }
+  if (t.dif < 0) { toast('Falta cubrir ' + plata2(-t.dif) + ': lo cobrado más las retenciones tiene que llegar a lo que cancela', 'error'); return; }
+  const sinRef = p.pagos.find(g => g.medio !== 'efectivo' && !g.referencia); if (sinRef) { toast('Falta la referencia ' + (sinRef.medio === 'cheque' ? 'del cheque' : 'de la transferencia') + ': banco, fecha y número', 'error'); return; }
+  const sinOtra = p.retenciones.find(r => r.impuesto === 'otra' && !String(r.descripcion || '').trim()); if (sinOtra) { toast('En la retención «Otra», escribí cuál es', 'error'); return; }
+  const btn = document.getElementById('rc-emitir'); if (btn) btn.disabled = true;
+  const qe = await quienEmite(false, null); if (!qe) { rcPintar(); return; }
+  const { data, error } = await sb.rpc('pos_recibo_emitir', { p: { ...p, emitio_empleado_id: qe.id || undefined, emitio_modo: qe.id ? qe.modo : undefined } });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); rcPintar(); return; }
+  RC = null;
+  toast('✔ Recibo REC X ' + fmtNum(data.punto_venta, data.numero) + ' emitido' + (Number(data.a_cuenta) > 0 ? ' · ' + plata2(data.a_cuenta) + ' quedan a favor del cliente' : ''), 'success');
+  C_CC = true; await cargarComprobantes(); rcVer(data.id);
+}
+// la hoja del recibo (A4): por ahora se ve e imprime desde el POS; el PDF y el mail, como las facturas, van en un paso aparte (servicio del VPS)
+function rcHoja(r) {
+  const li = LOCAL_INFO.oficina || {}, base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const d = new Date(r.fecha + 'T00:00:00'), fechaL = `${d.getDate()} de ${A4_MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  const fila = (a, b, c) => `<tr><td>${a}</td><td class="c">${c || ''}</td><td class="n">${b}</td></tr>`;
+  const total = Number(r.cobrado) + Number(r.retenciones);
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${r.preview ? 'Vista previa del recibo' : rcNro(r)}</title><style>
+    @page { size: A4; margin: 14mm; } * { box-sizing: border-box; } body { margin: 0; padding: 18px; font: 12.5px/1.45 'Segoe UI', system-ui, sans-serif; color: #1f2937; background: #fff; } @media print { body { padding: 0; } }
+    .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid #0e7490; }
+    .cab img { height: 52px; } .tit { text-align: right; } .tit h1 { margin: 0; font-size: 22px; letter-spacing: .08em; color: #0e7490; } .tit .n { font-size: 15px; font-weight: 600; }
+    .emp { margin-top: 6px; color: #4b5563; font-size: 11.5px; } .bloq { margin-top: 16px; } h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: #0e7490; margin: 18px 0 4px; }
+    table { width: 100%; border-collapse: collapse; } td { padding: 6px 8px; border-bottom: 1px solid #e5e7eb; } td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } td.c { color: #6b7280; }
+    .tot { margin-top: 14px; display: flex; justify-content: flex-end; } .tot table { width: 340px; } .tot tr.g td { font-weight: 700; font-size: 14px; border-top: 2px solid #1f2937; border-bottom: 0; }
+    .aviso { margin-top: 22px; padding: 8px 14px; border-radius: 999px; background: #f3f4f6; text-align: center; color: #4b5563; font-size: 11.5px; }
+    .marca { position: fixed; top: 38%; left: 0; right: 0; text-align: center; font-size: 60px; color: rgba(220,38,38,.13); transform: rotate(-18deg); font-weight: 800; letter-spacing: .1em; pointer-events: none; }
+  </style></head><body>
+  ${r.preview ? '<div class="marca">VISTA PREVIA</div>' : r.estado === 'anulado' ? '<div class="marca">ANULADO</div>' : r.es_prueba ? '<div class="marca">PRUEBA</div>' : ''}
+  <div class="cab"><div><img src="${base}${li.logo || 'logo-ca.png'}" alt="Claudia Adorno"><div class="emp"><b>${esc(EMPRESA.razon)}</b> · CUIT ${EMPRESA.cuit} · ${esc(EMPRESA.cond)}<br>Oficina · ${esc(li.domicilio || '')}</div></div>
+    <div class="tit"><h1>RECIBO X</h1><div class="n">N° ${r.preview ? 'a asignar' : fmtNum(r.punto_venta, r.numero)}</div><div>${fechaL}</div></div></div>
+  <div class="bloq">Recibimos de <b>${esc(r.cliente_nombre)}</b>${r.cliente_doc ? ' (' + esc(((r.cliente_doc_tipo || '') + ' ' + r.cliente_doc).trim()) + ')' : ''} la suma de <b>${plata2(r.cobrado)}</b>${Number(r.retenciones) > 0 ? ', más las retenciones que se detallan,' : ''} ${r.facturas.length ? 'por la cancelación de:' : 'a cuenta.'}</div>
+  ${r.facturas.length ? `<h2>Facturas</h2><table>${r.facturas.map(f => fila(esc(f.comprobante || ''), plata2(f.importe))).join('')}</table>` : ''}
+  ${r.retenciones_det.length ? `<h2>Retenciones</h2><table>${r.retenciones_det.map(t => fila(esc(t.descripcion), plata2(t.importe), t.certificado ? 'Certificado ' + esc(t.certificado) : '')).join('')}</table>` : ''}
+  <h2>Valores recibidos</h2><table>${r.pagos.map(g => fila(esc(RC_MED[g.medio] || g.medio), plata2(g.importe), esc(g.referencia || ''))).join('') || fila('—', plata2(0))}</table>
+  <div class="tot"><table>${fila('Cobrado', plata2(r.cobrado))}${Number(r.retenciones) > 0 ? fila('Retenciones', plata2(r.retenciones)) : ''}${Number(r.a_cuenta) > 0 ? fila('Queda a favor del cliente', plata2(r.a_cuenta)) : ''}<tr class="g"><td>Total</td><td></td><td class="n">${plata2(total)}</td></tr></table></div>
+  ${r.obs ? `<div class="bloq"><b>Observación:</b> ${esc(r.obs)}</div>` : ''}
+  <div class="bloq" style="color:#6b7280">Lo emitió ${esc(pila(r.emitio_nombre || '') || '—')}</div>
+  <div class="aviso">Documento no válido como factura</div>
+  </body></html>`;
+}
+function rcMostrar(r, titulo, botones) {
+  window._RCV = r;
+  modal(`<div class="m-head"><h3>${titulo}</h3><span class="spacer"></span>${botones}</div><div class="pv-a4"><iframe id="rc-if" title="Recibo" style="width:100%;height:68vh;border:0;background:#fff;border-radius:8px"></iframe></div>`, 'preview');
+  document.getElementById('rc-if').srcdoc = rcHoja(r);
+}
+async function rcVer(id) {
+  let r = CC.recibos.find(x => x.id === id);
+  if (!r) { const { data } = await sb.rpc('pos_recibos_listar', { p_desde: '2020-01-01', p_hasta: '2100-12-31' }); r = (data || []).find(x => x.id === id); }
+  if (!r) { toast('No encuentro el recibo', 'error'); return; }
+  rcMostrar(r, esc(rcNro(r)) + (r.estado === 'anulado' ? ' · anulado' : ''), `<button class="btn" onclick="rcImprimir()">${_i('print')} Imprimir</button><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button>`);
+}
+function rcPrevia() {
+  const R = RC; if (!R) return; rcCalc(); const p = rcPayload(), t = R.tot;
+  rcMostrar({ preview: true, fecha: hoyAR(), cliente_nombre: R.cli.nombre, cliente_doc: R.cli.doc, cliente_doc_tipo: R.cli.doc_tipo, cobrado: t.pg, retenciones: t.rt, a_cuenta: Math.max(0, t.dif),
+    emitio_nombre: PERFIL.nombre, obs: p.obs, estado: 'emitido',
+    facturas: p.facturas.map(f => ({ comprobante: (R.facts.find(x => x.id === f.id && x.origen === f.origen) || {}).comprobante, importe: f.importe })),
+    retenciones_det: p.retenciones.map(x => ({ descripcion: x.impuesto === 'otra' ? (x.descripcion || 'Otra retención') : RC_DESC[x.impuesto], certificado: x.certificado, importe: x.importe })),
+    pagos: p.pagos }, 'Vista previa del recibo', `<button class="btn primary" onclick="rcPintar()">Volver al recibo</button>`);
+}
+function rcImprimir() {
+  const r = window._RCV; if (!r) return;
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(f);
+  f.onload = () => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } finally { setTimeout(() => f.remove(), 60000); } }, 600);
+  f.srcdoc = rcHoja(r);
+}
+async function rcAnular(id) {
+  const r = CC.recibos.find(x => x.id === id); if (!r) return;
+  const motivo = await pedirTexto('Motivo de la anulación del ' + rcNro(r) + ' (queda registrado). Las facturas que cancelaba vuelven a quedar pendientes:'); if (motivo === null) return;
+  if (!motivo.trim()) { toast('Falta el motivo', 'error'); return; }
+  const aid = await autorizar('anular', 'Anular el recibo ' + rcNro(r) + ' · ' + r.cliente_nombre + ' · ' + plata2(Number(r.cobrado) + Number(r.retenciones))); if (aid === null) return;
+  if (!await hubReg('pos.anular', { recibo: id, motivo: motivo.trim() })) return;
+  const { error } = await sb.rpc('pos_recibo_anular', { p_id: id, p_motivo: motivo.trim(), p_autorizacion_id: aid || null });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast('Recibo anulado: las facturas vuelven a quedar pendientes', 'success'); cargarComprobantes();
 }
 // ═══ Pagos de un comprobante emitido (JP 19-nov): verificar después y corregir la forma de pago ═══
 const PG_MEDIOS_OK = ['efectivo', 'efectivo_usd', 'transferencia', 'mp_point_ni', 'mp_qr_ni', 'mp_qr', 'cc'];
@@ -6201,6 +6401,8 @@ async function cargarCaja() {
   const fisc = em.filter(c => c.letra !== 'X').reduce((s, c) => s + c.signo * Number(c.total), 0);
   let usd = 0; try { const { data: pu } = await sb.from('pos_pagos').select('detalle,comprobante:comprobante_id(local,fecha,estado,signo)').eq('medio', 'efectivo_usd').eq('comprobante.local', LOCAL).eq('comprobante.fecha', f); usd = (pu || []).filter(p => p.comprobante && p.comprobante.estado === 'emitido').reduce((s, p) => s + (p.comprobante.signo || 1) * Number((p.detalle || {}).usd || 0), 0); } catch (e) {}
   const kp = [['Total del día', plata(tot)], ['Facturado', plata(fisc)], ['Factura manual', plata(tot - fisc)], ['Tickets', em.filter(c => c.tipo !== 'NC').length], ['Notas de crédito', em.filter(c => c.tipo === 'NC').length]]; if (usd) kp.push(['Dólares en caja', 'US$ ' + usd.toLocaleString('es-AR', { maximumFractionDigits: 2 })]);
+  // (JP 28-nov) Oficina: lo cobrado con recibos de cuenta corriente entra en la tabla de medios de pago (pos_caja_dia) y se ve aparte acá
+  if (LOCAL === 'oficina') { try { const { data: rr } = await sb.rpc('pos_recibos_listar', { p_desde: f, p_hasta: f }); const rv = (rr || []).filter(r => r.estado === 'emitido'); if (rv.length) kp.push(['Cobrado con recibos (' + rv.length + ')', plata(rv.reduce((s, r) => s + Number(r.cobrado), 0))]); } catch (e) {} }
   document.getElementById('k-kpis').innerHTML = kp.map(([l, v]) => `<div class="kpi"><div class="lb">${l}</div><div class="v">${v}</div></div>`).join('');
   document.getElementById('k-stat').textContent = (comps || []).filter(c => c.estado === 'anulado').length ? (comps.filter(c => c.estado === 'anulado').length + ' anulados (no cuentan)') : '';
   const filas = (caja || []).filter(r => Number(r.importe) || Number(r.cantidad));
@@ -6240,32 +6442,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=247"></script>
+<script src="manual.js?v=248"></script>
 <script src="adorno-tablas.js?v=abc48a63"></script>
-<script>
-(function () {
-  var V = 'v306';
-  setInterval(function () {
-    var m = document.querySelector('meta[name="application-title"]'), st = window.ADORNO_VERSION; if (!m) return;
-    var t = V + (st && st.vieja ? ' · hay una nueva' : '');
-    if (m.getAttribute('content') !== t) m.setAttribute('content', t);
-  }, 5000);
-})();
-// (25-nov, JP: «sigue sin aparecer la versión») Chrome todavía no lee application-title (lo tiene apagado; Edge sí) y en la ventana
-// de la app instalada muestra el título de la página SOLO si empieza con el nombre de la app: si no, deja «POS Claudia Adorno» solo.
-// Con el POS instalado, el título arranca con ese nombre; /hub/version.js le agrega « · v305» al final como siempre.
-(function () {
-  if (!window.matchMedia || !(matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches)) return;
-  var BASE = 'POS Claudia Adorno', VER = / · (v\d+( vieja)?|versión vieja)$/;
-  function fijar() {
-    var t = document.title; if (t.indexOf(BASE) === 0) return;
-    var suf = (t.match(VER) || [''])[0], sin = t.slice(0, t.length - suf.length);
-    var nuevo = BASE + (/PRUEBA/.test(sin) ? ' · PRUEBA' : '') + suf;
-    if (document.title !== nuevo) document.title = nuevo;
-  }
-  function vigilar() { var el = document.querySelector('title'); if (el) new MutationObserver(fijar).observe(el, { childList: true, characterData: true, subtree: true }); fijar(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigilar); else vigilar();
-})();
-</script>
 </body>
 </html>
