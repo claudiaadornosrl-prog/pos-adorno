@@ -3257,6 +3257,29 @@ function pdBajarExcel() {
   const f = window._pdFile; if (!f) { toast('El Excel todavía se está armando: probá en un segundo', 'error'); return false; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return true;
 }
+// Manda el pedido por el WhatsApp del local con el sistema de Clientes. Dentro de 24 h le llega el Excel (xlsx_url) con el título y
+// «Enviado por»; si no, la plantilla pedido_del_local (el PDF arriba, el título, «Enviado por» y el link al Excel). Queda en la charla
+// de ese número en la pestaña WhatsApp de Clientes. → {ok} · {cancelado} · {motivo} (Oficina sin número, sin ventana y la plantilla
+// sin aprobar, archivos que no llegaron, error): con motivo, pdWaIr abre el WhatsApp de esta PC como antes.
+async function pdWaLocal(id, n) {
+  if (pedPrueba() && !await confirmar('Es un pedido de PRUEBA: si lo mandás, le llega de verdad a ese WhatsApp desde el número del local. ¿Mandarlo igual?')) return { cancelado: true };
+  const lin = String(window._pdTxt || '').split('\n'), titulo = lin[0] || '', env = (lin.find(l => l.startsWith('Enviado por ')) || '').slice(12).trim();
+  const b = document.getElementById('pd-wa-ir'); if (b) b.disabled = true;
+  toast('Mandando el pedido por el WhatsApp del local…');
+  let r = null, err = null;
+  try {
+    const { data, error } = await sb.functions.invoke('wa-enviar', { body: { accion: 'pedido', pos_pedido_id: id, celular: n, titulo, ...(env ? { enviado_por: env } : {}) } });
+    if (error) { try { err = await error.context.json(); } catch (e) { err = { error: error.message || String(error) }; } } else r = data;
+  } catch (e) { err = { error: (e && e.message) || String(e) }; }
+  if (b) b.disabled = false;
+  if (r && r.ok) return { ok: true };
+  err = err || {};
+  return { motivo: err.sin_numero ? 'Este local no tiene el WhatsApp conectado al sistema'
+    : err.fuera_24h ? 'Ese número no le escribió al local en las últimas 24 h y la plantilla de pedidos todavía no está aprobada'
+    : err.sin_archivo ? 'El Excel o el PDF del pedido todavía no estaban listos'
+    : /failed to fetch|networkerror|load failed/i.test(String(err.error || '')) ? 'No hubo conexión con el sistema de WhatsApp'
+    : String(err.error || 'No se pudo mandar por el WhatsApp del local').replace(/[.\s]+$/, '') };
+}
 async function pdWaIr(id, dest, sigue) {
   const despues = () => { cerrarModal(); if (sigue === 'modal') pdModal(); else cargarPedidosLocal(); };
   if (window._pdFileId === id && !window._pdLink && window._pdPrep) await Promise.race([window._pdPrep, _esp(3000)]);   // que llegue el link al Excel
@@ -3270,6 +3293,12 @@ async function pdWaIr(id, dest, sigue) {
   const el = document.getElementById('pd-wa-num'); const n = pdWaNum(el && (el.dataset.num || el.value));
   if (!n) { toast('Escribí el número de WhatsApp con código de área, sin 0 ni 15 (por ejemplo 11 2345 6789)', 'error'); if (el) el.focus(); return; }
   try { localStorage.setItem('pos_pd_wa_' + dest, (el.dataset.num || el.value).trim()); } catch (e) {}
+  // (30-nov, JP: «el pedido sigue seteado en abrir el WhatsApp Web en vez de mandarlo por el módulo de clientes») en la compu sale
+  // por el WhatsApp DEL LOCAL con el sistema de Clientes (Edge wa-enviar v22, accion 'pedido'); si no se puede, el camino de antes
+  const r = await pdWaLocal(id, n);
+  if (r.cancelado) return;
+  if (r.ok) { sb.rpc('pos_pedido_wa', { p_id: id }).then(() => {}); toast('Pedido mandado por el WhatsApp del local', 'success'); setTimeout(despues, 300); return; }
+  toast(r.motivo + ': se abrió el WhatsApp de esta PC', 'error');
   // con el link al Excel en el texto no hace falta nada más; si no se pudo subir, el Excel se baja a Descargas y se adjunta a mano
   const bajo = f && !window._pdLink ? pdBajarExcel() : false;
   waAbrir('https://wa.me/' + n + '?text=' + encodeURIComponent(window._pdTxt)); sb.rpc('pos_pedido_wa', { p_id: id }).then(() => {});
@@ -6442,7 +6471,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=250"></script>
+<script src="manual.js?v=251"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
