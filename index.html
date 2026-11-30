@@ -848,6 +848,7 @@ input.din.falta { background: #e0f2fe; border-color: #38bdf8; width: 150px !impo
 .prod.gf { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; cursor: default; padding: 12px; } .gf-card { flex: none; width: 168px; height: 106px; border-radius: 12px; box-sizing: border-box; padding: 12px 14px; color: #FAF7F2; position: relative; display: flex; flex-direction: column; background: linear-gradient(rgba(28,22,18,.9), rgba(28,22,18,.9)), #4A3F35 url('https://cdn.shopify.com/s/files/1/0827/7635/9129/files/mails-fondo-teca.jpg?v=1789414736&width=400') center / cover; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
 .gf-card img { width: 84px; filter: brightness(0) invert(1); display: block; } .gf-card .gf-t { font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: #b8b0a4; margin-top: 4px; } .gf-card .gf-m { margin-top: auto; align-self: flex-end; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1; min-height: 22px; }
 .gf-der { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .gf-f { flex: 1 1 100%; display: flex; gap: 8px; align-items: center; } .gf-f input { flex: 1; min-width: 0; font-size: 17px; text-align: right; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; } .gf-f .btn { flex: none; }
+.chip.nocom { background: #fee2e2; color: #b91c1c; } .prod.nocom { background: #fef2f2; } .prod.nocom .pre { color: var(--muted); text-decoration: line-through; } .prod.nocom .sku .chip { margin-left: 4px; vertical-align: 1px; }
 .prod.sena { border: 2px dashed #1d4ed8; background: #eff6ff; } .prod.gift, .gift-box { border: 2px dashed #0e7490; background: #ecfeff; } .gift-box { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; } .gift-box .sena-h b { color: #0e7490; } .gift-f { display: flex; gap: 8px; margin: 6px 0; align-items: center; } .gift-f input:not([type=checkbox]) { flex: 1; min-width: 0; text-align: left; } .code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: 1px; } .vale-cod { text-align: center; padding: 10px; } .vale-cod .code { font-size: 22px; } .vale-cod img.qr { width: 120px; height: 120px; margin-top: 8px; } .vale-cont { flex: 1; min-width: 180px; } .pd-provs { display: inline-flex; gap: 4px; padding: 3px 6px; margin: 0 6px 0 2px; border-radius: 999px; background: #e0f2fe; vertical-align: middle; } input, select, textarea, button { font-family: inherit; } table td input { font-size: 14px; } #dlg { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 700; display: none; align-items: center; justify-content: center; padding: 16px; } #dlg .box { background: white; border-radius: 16px; padding: 18px; max-width: 480px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); } .dlg-msg { font-size: 15px; line-height: 1.4; margin-bottom: 14px; white-space: pre-wrap; color: var(--text); } #dlg-in { width: 100%; box-sizing: border-box; padding: 9px 16px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; font: inherit; color: var(--text); } #dlg .m-foot { display: flex; align-items: center; gap: 8px; } tr.tr-fila { cursor: pointer; } tr.tr-det > td { background: #f0f9ff; padding: 10px 14px; } .tr-det-in table { background: white; border-radius: 12px; max-width: 620px; } #v-pagos .medio:has(.mp-zona.cz) .med { flex: 1 1 110px; min-width: 110px; } #v-pagos .medio:has(.mp-zona.cz) .ref { flex: 0 1 110px; min-width: 70px; } .medio .mp-zona.cz { gap: 4px; } .medio .mp-zona.cz .btn.chico { padding-left: 10px; padding-right: 10px; } #a-pl td.num, #a-pl th.num { white-space: nowrap; } #a-pl { overflow-x: auto; } .cai-f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin-top: 10px; } .cai-l { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted, #64748b); } .cai-l input, .cai-l select { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 999px; padding: 8px 14px; font: inherit; color: var(--text); background: white; } @media (max-width: 640px) { .cai-f { grid-template-columns: 1fr; } } #qe-box { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 6px; } #qe-video { width: 280px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; background: #1C1612; transform: scaleX(-1); } #qe-msg { font-size: 14px; text-align: center; min-height: 20px; } #qe-msg.ok { color: #15803d; font-weight: 700; font-size: 18px; }
 #qe-msg:empty { display: none; }
 /* (JP 17-nov) la casilla donde está parado el cursor se pinta de amarillo, para que se vea de un vistazo dónde se está escribiendo */
@@ -1557,7 +1558,7 @@ async function cargarArticulos() {
 // ═══ Catálogo al día (JP 25-nov): sin recargar la página, el POS trae lo que cambió en stock_articulos ═══
 // Altas, precios, descripciones, discontinuados y stock. Cada 3 minutos con la pestaña a la vista, al volver a la pestaña
 // y cuando se busca o se escanea algo que no está. Trae solo las filas con updated_at más nuevo que lo último que vio (con 2 min de margen).
-const ARTS_COLS = 'sku,descripcion,descripcion_adicional,stock,precio,material,proveedor,discontinuado,updated_at';
+const ARTS_COLS = 'sku,descripcion,descripcion_adicional,stock,precio,material,proveedor,discontinuado,no_comercializable,updated_at';
 let ARTS_TOPE = null, _artsOcup = false, _artsUlt = 0, _artsReloj = false;
 function artsTope(rows) { for (const r of rows) if (r.updated_at && (!ARTS_TOPE || new Date(r.updated_at) > new Date(ARTS_TOPE))) ARTS_TOPE = r.updated_at; }
 function artsFila(r) { const a = Object.assign({}, r); a.stock_fisico = Number(r.stock); a.reservado = RESERVAS[r.sku] || 0; a.stock = a.stock_fisico - a.reservado; return a; }
@@ -1594,7 +1595,7 @@ function artsMezclar(rows, tope) {
     if (!r.sku || /^SE[ÑN]A$/i.test(r.sku)) continue;
     const i = idx.get(r.sku), v = i != null ? ARTS[i] : null, a = artsFila(r);
     if (!v) { ARTS.push(a); idx.set(r.sku, ARTS.length - 1); n++; continue; }
-    if (['precio', 'stock', 'descripcion', 'descripcion_adicional', 'discontinuado', 'material', 'proveedor'].some(k => String(v[k] ?? '') !== String(a[k] ?? ''))) n++;
+    if (['precio', 'stock', 'descripcion', 'descripcion_adicional', 'discontinuado', 'no_comercializable', 'material', 'proveedor'].some(k => String(v[k] ?? '') !== String(a[k] ?? ''))) n++;
     if (Number(v.precio) !== Number(a.precio)) px.push({ sku: a.sku, antes: Number(v.precio) || 0, ahora: Number(a.precio) || 0 });
     if (Number(v.stock) !== Number(a.stock)) delete _fStock[a.sku];
     Object.assign(v, a);   // el mismo objeto: no se pierden referencias ni el «flash» del stock
@@ -2226,8 +2227,8 @@ function vBuscar() {
   const res = ARTS.filter(a => { const t = (a.sku + ' ' + a.descripcion + ' ' + (a.descripcion_adicional || '')).toUpperCase(); return pal.every(p => t.includes(p)); });
   res.sort((a, b) => (a.sku === q ? -1 : b.sku === q ? 1 : 0) || (a.sku.startsWith(q) ? -1 : b.sku.startsWith(q) ? 1 : 0) || (b.stock - a.stock));
   box.innerHTML = res.length ? res.slice(0, 5).map(a => `
-    <button class="prod${a.sku === FICHA ? ' act' : ''}" onclick="vAgregar('${esc(a.sku)}')" ondblclick="prodFicha('${esc(a.sku)}', 2)" onmouseenter="vFicha('${esc(a.sku)}')" title="Clic: agregar al ticket · doble clic: ficha completa en Productos">
-      ${foto(a.sku)}<span class="txt"><span class="sku">${esc(a.sku)}</span><span class="desc">${esc(a.descripcion)}${a.descripcion_adicional ? ' <i>' + esc(a.descripcion_adicional) + '</i>' : ''}</span></span>
+    <button class="prod${a.sku === FICHA ? ' act' : ''}${a.no_comercializable && T.tipo !== 'RE' ? ' nocom' : ''}" onclick="vAgregar('${esc(a.sku)}')" ondblclick="prodFicha('${esc(a.sku)}', 2)" onmouseenter="vFicha('${esc(a.sku)}')" title="${a.no_comercializable && T.tipo !== 'RE' ? 'No comercializable: no se vende ni se toma en cambio o devolución · doble clic: ficha completa en Productos' : 'Clic: agregar al ticket · doble clic: ficha completa en Productos'}">
+      ${foto(a.sku)}<span class="txt"><span class="sku">${esc(a.sku)}${a.no_comercializable && T.tipo !== 'RE' ? ' <span class="chip nocom">No comercializable</span>' : ''}</span><span class="desc">${esc(a.descripcion)}${a.descripcion_adicional ? ' <i>' + esc(a.descripcion_adicional) + '</i>' : ''}</span></span>
       <span class="stk ${a.stock <= 0 ? 'sin' : ''}" title="Stock en ${esc(LOCALES[LOCAL])}${a.reservado ? ' · ' + a.reservado + ' señado' + (a.reservado > 1 ? 's' : '') : ''}">${Number(a.stock)}${a.reservado ? '<small class="res">·' + a.reservado + '</small>' : ''}${a.flash ? '<small class="flash">' + (a.flash > 0 ? '+' : '') + a.flash + '</small>' : ''}</span><span class="pre">${plata(a.precio)}</span></button>`).join('')
     + (res.length > 5 ? `<div class="mini" style="padding:8px">… y ${res.length - 5} más: seguí escribiendo para afinar.</div>` : '')
     : '<div class="empty">No encontré nada con «' + esc(q) + '».</div>';
@@ -2328,7 +2329,7 @@ function vEscanear() {
   const a = ARTS.find(x => x.sku.toUpperCase() === q);
   if (a) { vAgregar(a.sku); inp.value = ''; vBuscar(); }
   else { clearTimeout(_vT); vBuscar(); const first = document.querySelector('#v-lista .prod'); if (first && ARTS.filter(x => (x.sku + ' ' + x.descripcion).toUpperCase().includes(q)).length === 1) { first.click(); inp.value = ''; vBuscar(); }
-    else if (!first) artsTraerSku(q).then(b => { if (!b || inp.value.trim().toUpperCase() !== q) return; vAgregar(b.sku); inp.value = ''; vBuscar(); toast('Artículo nuevo en el sistema: ' + b.sku + ' ya está en el ticket', 'success'); }); }
+    else if (!first) artsTraerSku(q).then(b => { if (!b || inp.value.trim().toUpperCase() !== q) return; if (vNoCom(b)) { inp.value = ''; vBuscar(); return; } vAgregar(b.sku); inp.value = ''; vBuscar(); toast('Artículo nuevo en el sistema: ' + b.sku + ' ya está en el ticket', 'success'); }); }
 }
 // Sonidos del ticket: dos tonos cortos generados por el navegador (sin archivos). 'mas' sube, 'menos' baja.
 let _ac = null;
@@ -2361,8 +2362,15 @@ async function vEnvio(i, v) {
   if (T.items[i] !== it) return;
   it.precio_unit = p; it.descuento_monto = Math.min(p, it.descuento_monto || 0); it.descuento_pct = p ? it.descuento_monto / p * 100 : 0; vRender();
 }
+// (JP 30-nov) «No comercializable» (stock_articulos.no_comercializable, lo maneja Productos: un discontinuado con 6 meses sin stock
+// en ningún local; si vuelve a entrar stock, Productos se lo saca): no se vende ni se toma en cambio o devolución. Solo los remitos
+// lo dejan pasar. La base lo rechaza igual (trigger pos_no_comercializable_chk en pos_comprobantes_det y pos_senas_det).
+const NOCOM_TXT = 'no es comercializable: no se puede vender ni tomar en cambio o devolución';
+function esNoCom(sku) { if (T.tipo === 'RE') return false; const a = ARTS.find(x => x.sku === sku); return !!(a && a.no_comercializable); }
+function vNoCom(a) { if (!a || !a.no_comercializable || T.tipo === 'RE') return false; toast(a.sku + ' ' + NOCOM_TXT, 'error'); sonar('menos'); return true; }
 function vAgregar(sku) {
   const a = ARTS.find(x => x.sku === sku); if (!a) return;
+  if (vNoCom(a)) { T.pend = 0; vPend(); document.getElementById('v-q').focus(); return; }
   if (T.gift) { toast('Terminá la gift card primero (o sacala con la ✕)', 'error'); return; }
   const n = T.pend || 1; T.pend = 0; vPend();
   if (T.sena) { const si = T.sena.items.find(x => x.sku === sku); if (si) si.cantidad += n; else T.sena.items.push({ sku: a.sku, descripcion: a.descripcion, cantidad: n, precio_unit: Number(a.precio) || 0 }); sonar('mas'); vRender(); vFicha(a.sku); document.getElementById('v-q').focus(); return; }
@@ -4211,7 +4219,7 @@ function vRender() {
   const box = document.getElementById('v-renglones');
   box.innerHTML = T.items.length ? `<table><thead><tr><th>Artículo</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Dto</th><th class="num">Importe</th><th></th></tr></thead><tbody>` +
     T.items.map((it, i) => `<tr${it.promo ? ' data-promo' : ''}${it.cantidad < 0 ? ' class="cambio" title="Cantidad negativa: el cliente lo trae para cambiar"' : it.stock <= 0 && !it.fijo ? ' class="sinstock" title="Sin stock en este local"' : ''}${it.fijo ? '' : ` ondblclick="if(!/^(INPUT|BUTTON|svg|path|line|polyline)$/.test(event.target.tagName))prodFicha('${esc(it.sku)}')"`}>
-      <td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}${(ad => ad && ad !== String(it.descripcion || '').trim() ? '<div class="adic">' + esc(ad) + '</div>' : '')(String((ARTS.find(a => a.sku === it.sku) || {}).descripcion_adicional || '').trim())}${it.entregado ? ' <span class="chip amber" title="Ya salió con el remito: no vuelve a descontar stock">entregado</span>' : ''}${it.promo ? ` <span class="chip promo" title="${it.promo.desc > 0 ? 'Promoción automática' : 'Participa de la promoción (es la que se paga)'}: ${esc(it.promo.nombre)}">${PROMO_IC}${esc(it.promo.nombre)}</span>` : ''}${it.cantidad < 0 ? ' <span class="chip viol" title="' + (T.tipo === 'NC' ? 'En la nota de crédito, el negativo SALE del stock' : 'Lo trae para cambiar: ENTRA al stock') + '">cambio · ' + (T.tipo === 'NC' ? 'sale' : 'entra') + '</span>' : ''}</div></div></div></td>
+      <td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}${(ad => ad && ad !== String(it.descripcion || '').trim() ? '<div class="adic">' + esc(ad) + '</div>' : '')(String((ARTS.find(a => a.sku === it.sku) || {}).descripcion_adicional || '').trim())}${it.entregado ? ' <span class="chip amber" title="Ya salió con el remito: no vuelve a descontar stock">entregado</span>' : ''}${esNoCom(it.sku) ? ' <span class="chip nocom" title="No se vende ni se toma en cambio o devolución: sacalo del ticket">No comercializable</span>' : ''}${it.promo ? ` <span class="chip promo" title="${it.promo.desc > 0 ? 'Promoción automática' : 'Participa de la promoción (es la que se paga)'}: ${esc(it.promo.nombre)}">${PROMO_IC}${esc(it.promo.nombre)}</span>` : ''}${it.cantidad < 0 ? ' <span class="chip viol" title="' + (T.tipo === 'NC' ? 'En la nota de crédito, el negativo SALE del stock' : 'Lo trae para cambiar: ENTRA al stock') + '">cambio · ' + (T.tipo === 'NC' ? 'sale' : 'entra') + '</span>' : ''}</div></div></div></td>
       <td class="num cant">${it.fijo ? '' : `<button class="btn ico chico" onclick="vCant(${i},1)" aria-label="Más">${_i('plus')}</button><input value="${it.cantidad}" onchange="vSet(${i},'cantidad',this.value)" inputmode="decimal" style="text-align:center"><button class="btn ico chico" onclick="vCant(${i},-1)" aria-label="Menos">${_i('minus')}</button>`}</td>
       <td class="num"><input class="din${it.fijo && !(it.precio_unit > 0) ? ' falta' : ''}" value="${it.fijo && !(it.precio_unit > 0) ? '' : plata(it.precio_unit)}" placeholder="${it.fijo ? (it.placeholder || 'Importe de la seña') : ''}" onfocus="dinFoco(this)" onblur="dinBlur(this)" onchange="vSet(${i},'precio_unit',this.value)" inputmode="decimal" style="width:114px" title="Precio unitario (IVA incluido)"${it.sku === 'CARDFISICA' ? ' readonly' : ''}></td>
       <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="Descuento de la promoción «${esc(it.promo.nombre)}». Un artículo en promoción no lleva otro descuento.">- ${plata(r2(it.cantidad * it.precio_unit) - r2(lineaBruta(it)))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
@@ -4709,6 +4717,8 @@ function pLimpiar() { pMontar(); }
 async function emitirTicket() {
   if (promoClave() !== _prKey || _prProm) { const antes = vTotales().tot; await promoAhora(); if (Math.abs(vTotales().tot - antes) > 0.5) { vRender(); toast('Cambiaron las promociones del ticket: revisá el total y el pago, y volvé a tocar Emitir', 'error'); return; } }
   const t = vTotales(); if (!T.items.length) return;
+  { const nc = [...new Set(T.items.concat(T.sena ? T.sena.items : []).filter(i => esNoCom(i.sku)).map(i => i.sku))];   // lo que entró por un presupuesto, un remito, una seña o un pedido web
+    if (nc.length) { toast((nc.length === 1 ? nc[0] + ' ' + NOCOM_TXT : nc.join(', ') + ' no son comercializables: no se pueden vender ni tomar en cambio o devolución') + '. Sacalo del ticket para seguir', 'error'); return; } }
   if (T.items.some(i => i.sku === TR_SKU && !(i.precio_unit > 0))) { toast('Poné el importe de la tarjeta de regalo', 'error'); return; }
   const nc = T.tipo === 'NC';
   const ncLibre = nc && !T.nc_de;   // NC sin factura asociada: se valida como una factura
@@ -6323,14 +6333,16 @@ async function ncElegir(id) {
   const { data: ya } = await sb.from('pos_comprobantes').select('total').eq('relacionado_id', id).eq('estado', 'emitido');
   const devuelto = (ya || []).reduce((s, r) => s + Number(r.total), 0);
   if (devuelto >= Number(x.c.total) - 1) { toast('Esa factura ya se devolvió entera', 'error'); return; }
+  const noCom = [...new Set(x.det.filter(d => (ARTS.find(a => a.sku === d.sku) || {}).no_comercializable).map(d => d.sku))];   // (JP 30-nov) no se toman en devolución
+  if (noCom.length && noCom.length === new Set(x.det.map(d => d.sku)).size) { toast((noCom.length === 1 ? noCom[0] + ' ' + NOCOM_TXT : 'Los artículos de esa factura no son comercializables: no se toman en devolución'), 'error'); return; }
   T.tipo = 'NC'; T.letra = x.c.letra; T.nc_de = id;
   vPils();
-  T.items = x.det.map(d => ({ sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), max: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: 1 }));
+  T.items = x.det.filter(d => !noCom.includes(d.sku)).map(d => ({ sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), max: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: 1 }));
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_interno || x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: x.c.cliente_informado !== false } : null;
   T.sin_cliente = true;  // la NC lleva el mismo receptor que la factura
   dSet(Number(x.c.descuento_pct) || 0);
   document.getElementById('v-nc-q').value = ''; document.getElementById('v-nc-res').innerHTML = '';
-  document.getElementById('v-nc-sel').innerHTML = `Devuelve <b>${TIPO_NOM[x.c.tipo]} ${x.c.letra} ${fmtNum(x.c.punto_venta, x.c.numero)}</b> del ${fechaAR(x.c.fecha)} por ${plata(x.c.total)}${devuelto ? ' (ya se devolvieron ' + plata(devuelto) + ')' : ''}. Sacá o bajá la cantidad de lo que no vuelve.`;
+  document.getElementById('v-nc-sel').innerHTML = `Devuelve <b>${TIPO_NOM[x.c.tipo]} ${x.c.letra} ${fmtNum(x.c.punto_venta, x.c.numero)}</b> del ${fechaAR(x.c.fecha)} por ${plata(x.c.total)}${devuelto ? ' (ya se devolvieron ' + plata(devuelto) + ')' : ''}. Sacá o bajá la cantidad de lo que no vuelve.${noCom.length ? ' <b>No se cargó ' + esc(noCom.join(', ')) + '</b>: no es comercializable y no se toma en devolución.' : ''}`;
   pLimpiar(); vRender();
   { const { data: pg0 } = await sb.from('pos_pagos').select('medio,detalle').eq('comprobante_id', id);   // se cobró por Mercado Pago → la plata vuelve por ahí
     if (T.nc_de !== id) return;
@@ -6471,7 +6483,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=251"></script>
+<script src="manual.js?v=252"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
