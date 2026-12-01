@@ -29,7 +29,8 @@
   .it.nuevo { animation:entra .45s; }
   @keyframes entra { from { opacity:0; transform:translateY(-6px); } }
   .it:last-child { border-bottom:none; }
-  .mini { width:46px; height:46px; border-radius:50%; flex:0 0 auto; background:var(--panel) center/cover no-repeat; }
+  .mini { width:54px; height:54px; border-radius:14px; flex:0 0 auto; background:var(--blanco) center/contain no-repeat; }   /* (1-dic, JP) la foto entera, sin recortar */
+  .mini.sin { background:var(--panel); border-radius:50%; width:46px; height:46px; margin:0 4px; }
   .it .n { flex:1; min-width:0; color:var(--oscuro); }
   .it .c { display:block; font-size:12px; color:var(--greige); margin-top:2px; }
   .it .pr { display:block; font-size:12px; color:var(--verde); margin-top:2px; }
@@ -104,7 +105,7 @@
 
   function pintarTicket() {
     const t = (V && V.ticket) || {}, its = Array.isArray(t.items) ? t.items : [];
-    const filas = its.map((i, k) => `<div class="it${k >= vistos ? ' nuevo' : ''}"><span class="mini"${urlOk(i.img) ? ` style="background-image:url('${esc(encodeURI(i.img))}')"` : ''}></span>
+    const filas = its.map((i, k) => `<div class="it${k >= vistos ? ' nuevo' : ''}"><span class="mini${urlOk(i.img) ? '' : ' sin'}"${urlOk(i.img) ? ` style="background-image:url('${esc(encodeURI(i.img))}')"` : ''}></span>
       <span class="n">${esc(i.d)}<span class="c">${esc(String(i.c).replace('.', ','))} × ${plata(i.u)}</span>${i.promo ? `<span class="pr">${esc(i.promo)}</span>` : ''}</span>
       <span class="p">${i.antes && i.antes > i.imp ? `<s>${plata(i.antes)}</s>` : ''}${plata(i.imp)}</span></div>`).join('');
     vistos = its.length;
