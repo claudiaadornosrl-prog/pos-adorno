@@ -806,10 +806,10 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-datos { flex: 1; min-width: 0; } .cli-datos .mini { overflow-wrap: anywhere; } .cli-con { cursor: pointer; } .cli-con:hover { background: var(--gray-light); border-radius: 8px; }
 .btn.ico.cli-x { background: none !important; border: none !important; box-shadow: none !important; color: #dc2626 !important; flex: none; padding: 4px; } .btn.ico.cli-x .ico, .btn.ico.cli-x svg { color: #dc2626 !important; stroke: #dc2626 !important; stroke-width: 3.2 !important; width: 20px; height: 20px; } .btn.ico.cli-x:hover svg { stroke: #991b1b !important; }
 .cli-chk { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
-.cli-mail.esp { margin: 0 0 8px; flex-wrap: wrap; padding: 6px 8px 6px 12px; } .cli-mail.esp > svg { flex: 0 0 auto; }
-.esp-t { flex: 1; min-width: 150px; font-size: 13px; line-height: 1.3; } .esp-t .mini { display: block; color: inherit; opacity: .85; }
-.cli-mail.esp .btn:not(.ico) { border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; }
-.cli-mail.esp.on { background: #dcfce7; border-color: #86efac; color: #166534; } .cli-mail.esp.llama { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.esp-b svg { width: 22px; height: 22px; } .esp-b.on { color: #16a34a; } .esp-b.llama { color: #d97706; animation: espLate 1.1s ease-in-out infinite; }
+@keyframes espLate { 50% { opacity: .35; } }
+.esp-pil > svg { flex: 0 0 auto; } .esp-pil .esp-t { flex: 1; min-width: 160px; line-height: 1.3; } .esp-pil .esp-t .mini { display: block; color: inherit; opacity: .85; }
+.esp-pil.llama { background: #fef3c7; border-color: #fcd34d; color: #92400e; } .esp-pil.llama .btn.ico { color: #92400e; }
 .cli-mail { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; padding: 6px 10px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
 .cli-mail input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--text); padding: 2px 0; }
 .cli-mail input, .cli-sin input, .buscador input { border-radius: 0 !important; padding-left: 4px !important; }   /* la punta redonda de la casilla le comía la primera letra */
@@ -1044,7 +1044,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         <div class="pos-div" id="pos-div" title="Arrastrá para repartir el ancho"><span></span></div>
         <div class="pos-ticket">
           <div class="pils tipos" id="v-tipos">
-            <span class="tk-acc"><button class="btn ico" onclick="vVaciar()" title="Limpiar el documento (empezar de cero)" aria-label="Limpiar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button><button class="btn ico" onclick="vPreview()" title="Vista previa: comandera y hoja A4" aria-label="Vista previa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn ico" onclick="vPreview('imprimir')" title="Imprimir (comandera; desde la vista previa también la A4)" aria-label="Imprimir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button></span>
+            <span class="tk-acc"><button class="btn ico esp-b" id="v-esp" style="display:none" onclick="espClic()" aria-label="El ticket en el celular de la clienta"></button><button class="btn ico" onclick="vVaciar()" title="Limpiar el documento (empezar de cero)" aria-label="Limpiar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button><button class="btn ico" onclick="vPreview()" title="Vista previa: comandera y hoja A4" aria-label="Vista previa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn ico" onclick="vPreview('imprimir')" title="Imprimir (comandera; desde la vista previa también la A4)" aria-label="Imprimir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button></span>
             <button class="pil on" data-t="FC" onclick="vTipo('FC', T.cliente && LETRA_COND[T.cliente.cond_iva] || 'B')" title="Factura: sale B, o A sola cuando el cliente tiene CUIT de responsable inscripto">Factura</button>
             <span class="pil-sep"></span>
             <button class="pil nc" data-t="NC" onclick="vTipo('NC','B')" title="Nota de crédito: devolución de una factura; toma la letra de la factura que devuelve">Nota de crédito</button>
@@ -1069,7 +1069,6 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <div class="cli-sin" id="v-re-cot-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><input id="v-re-cot" placeholder="N° de COT de ARBA o AGIP (solo si corresponde)" autocomplete="off"></div>
             <div class="cli-sin" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><input id="v-re-nota" placeholder="Nota para la entrega: horario, portería, quién recibe… (opcional)" autocomplete="off"></div>
           </div>
-          <div class="cli-mail esp" id="v-esp" style="display:none"></div>
           <div class="cli" id="v-cli">
             <div class="cli-sin" id="v-cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-cli-doc" placeholder="Cliente: DNI, CUIT o nombre · o escaneá el DNI" autocomplete="off" oninput="cliSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();cliEnter();} if(event.key==='Escape'){cliSugCerrar()}"><button class="btn ico chico" onclick="buscarPorNombre()" title="Buscar por nombre" aria-label="Buscar por nombre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
             <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div></div>
@@ -4311,7 +4310,7 @@ async function espMostrar(cod) {
   ESP.sesion = data; ESP.puesto = p; ESP.datos = null; ESP.datos_at = null; ESP.usados = null; ESP.ult = JSON.stringify(tk); ESP.mirando = !!p.mirando; espPinta();
   toast(p.mirando ? 'La clienta ya ve este ticket en su celular' : 'Listo: cuando la clienta escanee el código, ve este ticket', 'success');
 }
-function espLimpiar() { clearTimeout(ESP.t); ESP.sesion = null; ESP.puesto = null; ESP.datos = null; ESP.datos_at = null; ESP.usados = null; ESP.ult = ''; ESP.mirando = false; }
+function espLimpiar() { if (document.getElementById('esp-panel')) cerrarModal(); clearTimeout(ESP.t); ESP.sesion = null; ESP.puesto = null; ESP.datos = null; ESP.datos_at = null; ESP.usados = null; ESP.ult = ''; ESP.mirando = false; }
 function espSoltar(avisar) {
   const s = ESP.sesion; if (!s) return; espLimpiar(); espPinta();
   sb.rpc('pos_espejo_cerrar', { p_sesion: s }).then(() => {}, () => {});
@@ -4336,29 +4335,43 @@ async function espPoll(soloCambio) {
     if (data.estado !== 'abierta') { espLimpiar(); espPinta(); toast('El código pasó a mostrar otro ticket', 'error'); return; }
     const nuevos = !!data.datos && data.datos_at !== ESP.datos_at;
     ESP.mirando = !!data.mirando; ESP.datos = data.datos || null; ESP.datos_at = data.datos_at || null;
-    if (nuevos) toast('La clienta cargó sus datos desde el celular', 'success');
-    espPinta(); return;
+    espPinta();
+    if (nuevos) { toast('La clienta cargó sus datos desde el celular', 'success'); const ov = document.getElementById('ov'); if (ov && ov.style.display === 'none') espPanel(); }
+    return;
   }
   const v = document.getElementById('v-cli');
   if (soloCambio || document.visibilityState !== 'visible' || !espSirve() || !T.items.length || !v || !v.offsetParent) return;
   const l = LOCAL; const { data } = await sb.rpc('pos_espejo_puestos', { p_local: l });
   if (l !== LOCAL || !Array.isArray(data) || ESP.sesion) return; ESP.puestos = data; espPinta();
 }
+// (1-dic, JP: «dejámelo solo como un ícono del celular, al lado del tachito») El ícono cambia de color: gris = se puede mostrar,
+// amarillo latiendo = hay un celular en el código o la clienta mandó sus datos, verde = este ticket está a la vista.
+// Un toque: sin mostrar → lo muestra; mostrando → abre la pastilla con el estado, «Usar estos datos» y «Dejar de mostrar».
 function espPinta() {
   const b = document.getElementById('v-esp'); if (!b) return;
   if (!ESP.sesion && (!espSirve() || !T.items.length)) { b.style.display = 'none'; return; }
-  b.style.display = '';
+  b.style.display = ''; b.innerHTML = ESP_IC;
   if (!ESP.sesion) {
     const m = espMio(), mir = (m ? [m] : ESP.puestos).some(p => p.mirando);
-    b.className = 'cli-mail esp' + (mir ? ' llama' : '');
-    b.innerHTML = `${ESP_IC}<span class="esp-t">${mir ? '<b>Clienta en el código QR</b>' : 'Código QR de la clienta'}</span><button type="button" class="btn${mir ? ' primary' : ''}" onclick="espMostrar()" title="La clienta ve este ticket en su celular, en vivo, y puede cargar sus datos para la factura">Mostrarle este ticket</button>`;
+    b.className = 'btn ico esp-b' + (mir ? ' llama' : '');
+    b.title = (mir ? 'Hay una clienta en el código QR. ' : '') + 'Mostrarle este ticket a la clienta en su celular';
     return;
   }
-  const d = ESP.datos, usado = !!d && ESP.usados === ESP.datos_at;
-  const x = `<button class="btn ico chico cli-x" onclick="espSoltar(true)" title="Dejar de mostrar este ticket en el código QR" aria-label="Dejar de mostrar">${_i('x')}</button>`;
-  b.className = 'cli-mail esp ' + (d && !usado ? 'llama' : 'on');
-  if (d && !usado) b.innerHTML = `${ESP_IC}<span class="esp-t"><b>La clienta cargó sus datos</b><span class="mini">${esc(d.nombre)} · DNI ${esc(d.doc)}${d.celular ? ' · WhatsApp ' + esc(d.celular) : ''}${d.email ? ' · ' + esc(d.email) : ''}</span></span><button type="button" class="btn primary" onclick="espUsar()" title="Pasa estos datos al ticket: busca el DNI, lo da de alta si es nuevo y guarda el mail o el WhatsApp">Usar estos datos</button>${x}`;
-  else b.innerHTML = `${ESP_IC}<span class="esp-t"><b>A la vista en el código QR${ESP.puestos.length > 1 && ESP.puesto ? ' · ' + esc(ESP.puesto.nombre) : ''}</b><span class="mini">${usado ? 'Los datos de la clienta ya están en el ticket' : ESP.mirando ? 'La clienta lo está mirando en su celular' : 'Esperando que la clienta escanee el código'}</span></span>${x}`;
+  const d = ESP.datos, pend = !!d && ESP.usados !== ESP.datos_at;
+  b.className = 'btn ico esp-b ' + (pend ? 'llama' : 'on');
+  b.title = pend ? 'La clienta cargó sus datos: tocá para verlos y usarlos' : 'A la vista en el código QR' + (ESP.puesto ? ' · ' + ESP.puesto.nombre : '') + ' · ' + (d ? 'los datos de la clienta ya están en el ticket' : ESP.mirando ? 'la clienta lo está mirando' : 'esperando que la clienta escanee') + '. Tocá para ver o dejar de mostrar';
+  if (document.getElementById('esp-panel')) espPanel();   // la pastilla abierta se pone al día
+}
+function espClic() { if (ESP.sesion) espPanel(); else espMostrar(); }
+function espPanel() {
+  if (!ESP.sesion) { if (document.getElementById('esp-panel')) cerrarModal(); return; }
+  const d = ESP.datos, pend = !!d && ESP.usados !== ESP.datos_at;
+  modal(`<div class="cartel-pil esp-pil${pend ? ' llama' : ''}" id="esp-panel">${ESP_IC}
+    <span class="esp-t">${pend ? `<b>La clienta cargó sus datos</b><span class="mini">${esc(d.nombre)} · DNI ${esc(d.doc)}${d.celular ? ' · WhatsApp ' + esc(d.celular) : ''}${d.email ? ' · ' + esc(d.email) : ''}</span>`
+      : `<b>A la vista en el código QR${ESP.puestos.length > 1 && ESP.puesto ? ' · ' + esc(ESP.puesto.nombre) : ''}</b><span class="mini">${d ? 'Los datos de la clienta ya están en el ticket' : ESP.mirando ? 'La clienta lo está mirando en su celular' : 'Esperando que la clienta escanee el código'}</span>`}</span>
+    ${pend ? '<button type="button" class="btn primary" onclick="cerrarModal();espUsar()" title="Pasa estos datos al ticket: busca el DNI, lo da de alta si es nuevo y guarda el mail o el WhatsApp">Usar estos datos</button>' : ''}
+    <button type="button" class="btn" onclick="cerrarModal();espSoltar(true)" title="El código deja de mostrar este ticket">Dejar de mostrar</button>
+    <button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>`, 'pastilla');
 }
 // Pasa al ticket lo que cargó la clienta. El DNI que ya existe trae SU ficha (el nombre que escribió la clienta no la pisa);
 // el mail y el WhatsApp sí se guardan, verificados, igual que si los tipeara la vendedora.
@@ -6659,7 +6672,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=254"></script>
+<script src="manual.js?v=255"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
