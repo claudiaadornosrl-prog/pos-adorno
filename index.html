@@ -806,7 +806,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-datos { flex: 1; min-width: 0; } .cli-datos .mini { overflow-wrap: anywhere; } .cli-con { cursor: pointer; } .cli-con:hover { background: var(--gray-light); border-radius: 8px; }
 .btn.ico.cli-x { background: none !important; border: none !important; box-shadow: none !important; color: #dc2626 !important; flex: none; padding: 4px; } .btn.ico.cli-x .ico, .btn.ico.cli-x svg { color: #dc2626 !important; stroke: #dc2626 !important; stroke-width: 3.2 !important; width: 20px; height: 20px; } .btn.ico.cli-x:hover svg { stroke: #991b1b !important; }
 .cli-chk { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
-.esp-b svg { width: 22px; height: 22px; } .esp-b.on { color: #16a34a; } .esp-b.llama { color: #d97706; animation: espLate 1.1s ease-in-out infinite; }
+.tk-acc .btn.ico.esp-b svg { width: 24px; height: 24px; min-width: 24px; flex: 0 0 auto; } .esp-b.on { color: #16a34a; } .esp-b.llama { color: #d97706; animation: espLate 1.1s ease-in-out infinite; }
 @keyframes espLate { 50% { opacity: .35; } }
 .esp-pil > svg { flex: 0 0 auto; } .esp-pil .esp-t { flex: 1; min-width: 160px; line-height: 1.3; } .esp-pil .esp-t .mini { display: block; color: inherit; opacity: .85; }
 .esp-pil.llama { background: #fef3c7; border-color: #fcd34d; color: #92400e; } .esp-pil.llama .btn.ico { color: #92400e; }
@@ -4271,7 +4271,7 @@ function vRender() {
 // celGuardar). Al emitir la factura la página de la clienta pasa a «¡Gracias!» con el PDF y la encuesta. Es opcional: sin tocar
 // nada, todo sigue como antes. La página nunca recibe datos guardados de un cliente. Base: pos_espejo_* (solo por funciones).
 const ESP = { puestos: [], sesion: null, puesto: null, datos: null, datos_at: null, usados: null, mirando: false, ult: '', t: null, ocupado: false };
-const ESP_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>';
+const ESP_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18h3"/></svg>';
 const espMio = () => { const id = localStorage.getItem('pos_espejo_' + LOCAL); return ESP.puestos.find(p => p.codigo === id) || (ESP.puestos.length === 1 ? ESP.puestos[0] : null); };
 const espSirve = () => !!ESP.puestos.length && !esTodos() && !soloVer() && T.tipo !== 'RE' && T.tipo !== 'NC';
 async function espCargar() {
