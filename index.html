@@ -4336,7 +4336,9 @@ async function espPoll(soloCambio) {
     const nuevos = !!data.datos && data.datos_at !== ESP.datos_at;
     ESP.mirando = !!data.mirando; ESP.datos = data.datos || null; ESP.datos_at = data.datos_at || null;
     espPinta();
-    if (nuevos) { toast('La clienta cargó sus datos desde el celular', 'success'); const ov = document.getElementById('ov'); if (ov && ov.style.display === 'none') espPanel(); }
+    // (1-dic, JP: «cuando el cliente cargue los datos, que lo ponga ahí en la factura») entran solos al ticket, sin ventana.
+    // Solo pregunta si el ticket ya tenía OTRO cliente; si se dice que no, quedan en el ícono amarillo para usarlos después.
+    if (nuevos) { toast('La clienta cargó sus datos desde el celular', 'success'); espUsar(); }
     return;
   }
   const v = document.getElementById('v-cli');
@@ -6672,7 +6674,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=255"></script>
+<script src="manual.js?v=256"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
