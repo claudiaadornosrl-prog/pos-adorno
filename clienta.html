@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Claudia Adorno · Tu compra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* (1-dic-2026, JP «Sí, armalo») El ticket en el celular de la clienta: la genera _generar.py desde _clienta.html (no editar clienta.html a mano).
+     Se abre con el QR fijo del puesto (?c=código). Muestra solo el ticket que la vendedora eligió mostrar; nunca datos guardados de un cliente. */
+  :root { --blanco:#FFFFFF; --escondite:#EDEAE4; --arena:#E9E2D5; --beige:#C8B89A; --greige:#95867B; --noble:#43464A; --oscuro:#1C1612; --panel:#F7F3EC; --verde:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--escondite); color:var(--oscuro); font-family:'Jost',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif; }
+  .caja { max-width:520px; margin:0 auto; min-height:100vh; }
+  .tapa { background:#4A3F35 url('https://cdn.shopify.com/s/files/1/0827/7635/9129/files/mails-fondo-teca.jpg?v=1789414736&width=900') center/cover; padding:16px; }
+  .ppanel { background:rgba(250,247,242,.93); border-radius:22px; padding:18px 16px; text-align:center; }
+  .ppanel img { width:136px; height:auto; display:block; margin:0 auto; }
+  .raya { width:40px; height:1px; background:var(--beige); margin:10px auto; }
+  .donde { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:12px; }
+  h1 { margin:6px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:26px; line-height:1.2; }
+  .cuerpo { padding:16px 14px 26px; }
+  .tarj { background:var(--blanco); border-radius:24px; padding:16px; margin-bottom:12px; }
+  .vivo { display:inline-flex; align-items:center; gap:7px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--verde); font-weight:500; }
+  .vivo i { width:8px; height:8px; border-radius:50%; background:var(--verde); animation:late 1.2s infinite; }
+  .vivo.off { color:#9a3412; } .vivo.off i { background:#9a3412; animation:none; }
+  @keyframes late { 50% { opacity:.25; } }
+  .it { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--arena); font-size:14.5px; }
+  .it.nuevo { animation:entra .45s; }
+  @keyframes entra { from { opacity:0; transform:translateY(-6px); } }
+  .it:last-child { border-bottom:none; }
+  .mini { width:46px; height:46px; border-radius:50%; flex:0 0 auto; background:var(--panel) center/cover no-repeat; }
+  .it .n { flex:1; min-width:0; color:var(--oscuro); }
+  .it .c { display:block; font-size:12px; color:var(--greige); margin-top:2px; }
+  .it .pr { display:block; font-size:12px; color:var(--verde); margin-top:2px; }
+  .it .p { white-space:nowrap; font-weight:500; }
+  .it .p s { display:block; font-weight:400; font-size:12px; color:var(--greige); text-align:right; }
+  .rg { display:flex; justify-content:space-between; gap:10px; padding:8px 0 0; font-size:14px; color:var(--verde); }
+  .tot { display:flex; justify-content:space-between; align-items:baseline; padding-top:12px; margin-top:8px; border-top:1px solid var(--oscuro); }
+  .tot span { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--noble); }
+  .tot b { font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:30px; }
+  .vacio { text-align:center; color:var(--noble); font-size:14px; padding:18px 0 8px; }
+  .ayuda { font-size:13px; color:var(--noble); text-align:center; line-height:1.5; margin:4px 6px 12px; }
+  .btn { display:block; width:100%; background:var(--oscuro); color:var(--blanco); border:none; border-radius:999px; padding:15px 20px; font-family:inherit; font-size:12px; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn.sec { background:var(--blanco); color:var(--oscuro); border:1px solid var(--oscuro); margin-top:8px; }
+  .btn:disabled { opacity:.5; }
+  .tit { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--noble); margin:0 0 10px; font-weight:500; }
+  label { display:block; font-size:12.5px; color:var(--noble); margin:10px 4px 4px; }
+  input { width:100%; border:1px solid var(--beige); border-radius:999px; padding:13px 18px; font-family:inherit; font-size:16px; color:var(--oscuro); outline:none; background:var(--blanco); }
+  input:focus { border-color:var(--oscuro); }
+  .ops { display:flex; gap:8px; }
+  .op { flex:1; border:1px solid var(--beige); background:var(--blanco); border-radius:999px; padding:12px 4px 10px; cursor:pointer; font-family:inherit; color:var(--oscuro); font-size:13px; line-height:1.25; }
+  .op svg { display:block; width:22px; height:22px; margin:0 auto 5px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .op .pp { display:block; font-size:13px; letter-spacing:.3em; color:var(--beige); line-height:1; margin-bottom:7px; }
+  .op.on { background:var(--oscuro); border-color:var(--oscuro); color:#fff; }
+  .op:disabled { opacity:.6; }
+  .ok { text-align:center; padding:8px 0 2px; }
+  .ok .tilde { font-size:34px; color:var(--verde); line-height:1; }
+  .ok .g { font-family:'Cormorant Garamond',Georgia,serif; font-size:25px; margin:8px 0 4px; }
+  .ok .ch { font-size:13.5px; color:var(--noble); line-height:1.5; }
+  .resumen { background:var(--panel); border-radius:20px; padding:12px 16px; font-size:13.5px; margin-top:12px; line-height:1.6; }
+  .error { color:#9a3412; font-size:13.5px; text-align:center; min-height:20px; margin:8px 0 4px; }
+  .pie { text-align:center; font-size:11px; color:var(--greige); padding:6px 0 0; line-height:1.7; }
+  .pie a { color:var(--oscuro); text-decoration:none; letter-spacing:.12em; text-transform:uppercase; font-size:10px; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <div class="tapa"><div class="ppanel">
+    <img src="https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png" alt="Claudia Adorno Atelier">
+    <div class="raya"></div>
+    <div class="donde" id="donde"></div>
+    <h1 id="tit">Tu compra</h1>
+  </div></div>
+  <div class="cuerpo">
+    <div id="ticket"></div>
+    <div id="zona"></div>
+    <div class="pie" id="pie">Claudia Adorno SRL</div>
+  </div>
+</div>
+<script>
+  const SUPA = 'https://jfwtiagteuwmyvblgwms.supabase.co', KEY = 'sb_publishable_udSPma98Sw9eskeeLCgdCw_S2vIX0Fk';
+  const LOC = {"alcorta": {"donde": "Tu compra en Alcorta", "wa": "5491169784643", "tel": "+54 9 11 6978 4643", "wa_label": "WhatsApp Alcorta"}, "unicenter": {"donde": "Tu compra en Unicenter", "wa": "5491169784741", "tel": "+54 9 11 6978 4741", "wa_label": "WhatsApp Unicenter"}, "oficina": {"donde": "Tu compra online", "wa": "5491169784561", "tel": "+54 9 11 6978 4561", "wa_label": "WhatsApp Compra Online"}, "libertador": {"donde": "Tu compra en Atelier Libertador", "wa": "5491169784643", "tel": "+54 9 11 6978 4643", "wa_label": "WhatsApp Alcorta"}};
+  const OPS = [[1, '●', 'No es lo que esperaba'], [2, '●●', 'Conforme'], [3, '●●●', 'Ya con ganas de volver']];   // las mismas de la encuesta del mail
+  const IC_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>';
+  const IC_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.2 19z"/><path d="M9.5 9c0 3 2.5 5.5 5.5 5.5"/></svg>';
+  const IC_DOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M5 18h14"/></svg>';
+  const C = (new URLSearchParams(location.search).get('c') || '').trim();
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plata = n => (n < 0 ? '− $ ' : '$ ') + Math.round(Math.abs(Number(n) || 0)).toLocaleString('es-AR');
+  const urlOk = u => /^https:\/\//i.test(String(u || ''));
+  // lo que este celular recuerda del puesto: en qué compra está y la llave que le dio el sistema al mandar sus datos
+  let MEM = {}; try { MEM = JSON.parse(sessionStorage.getItem('cq_' + C) || '{}'); } catch (e) {}
+  const memGuardar = () => { try { sessionStorage.setItem('cq_' + C, JSON.stringify(MEM)); } catch (e) {} };
+  let V = null, vista = 'ticket', canal = 'wa', F = { doc: '', nombre: '', email: '', celular: '' }, mando = false, sinRed = 0, desde = Date.now(), reloj = null, vistos = 0, encHecha = false;
+
+  async function rpc(fn, body) {
+    const r = await fetch(SUPA + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  function cartel(t, sub) { $('ticket').innerHTML = ''; $('zona').innerHTML = `<div class="tarj"><div class="ok"><div class="g">${esc(t)}</div><div class="ch">${esc(sub || '')}</div></div></div>`; }
+
+  function pintarTicket() {
+    const t = (V && V.ticket) || {}, its = Array.isArray(t.items) ? t.items : [];
+    const filas = its.map((i, k) => `<div class="it${k >= vistos ? ' nuevo' : ''}"><span class="mini"${urlOk(i.img) ? ` style="background-image:url('${esc(encodeURI(i.img))}')"` : ''}></span>
+      <span class="n">${esc(i.d)}<span class="c">${esc(String(i.c).replace('.', ','))} × ${plata(i.u)}</span>${i.promo ? `<span class="pr">${esc(i.promo)}</span>` : ''}</span>
+      <span class="p">${i.antes && i.antes > i.imp ? `<s>${plata(i.antes)}</s>` : ''}${plata(i.imp)}</span></div>`).join('');
+    vistos = its.length;
+    const extra = (Array.isArray(t.extras) ? t.extras : []).map(e => `<div class="rg"><span>${esc(e.n)}</span><span>${plata(-Math.abs(e.imp))}</span></div>`).join('');
+    $('ticket').innerHTML = `<div class="tarj"><div class="vivo${sinRed > 1 ? ' off' : ''}"><i></i>${sinRed > 1 ? 'Sin conexión · reintentando' : 'Se actualiza sola'}</div>
+      ${its.length ? filas : '<div class="vacio">Todavía no hay artículos cargados.</div>'}${extra}
+      <div class="tot"><span>Total</span><b>${plata(t.total)}</b></div></div>`;
+  }
+  function leerForm() { for (const k of ['doc', 'nombre', 'email', 'celular']) { const e = $('f-' + k); if (e) F[k] = e.value; } }
+  function pintarZona() {
+    const z = $('zona');
+    if (vista === 'form') {
+      z.innerHTML = `<div class="tarj"><p class="tit">Tus datos</p>
+        <label for="f-doc">DNI</label><input id="f-doc" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(F.doc)}">
+        <label for="f-nombre">Nombre y apellido</label><input id="f-nombre" autocomplete="name" maxlength="80" value="${esc(F.nombre)}">
+        <p class="tit" style="margin-top:20px">¿Por dónde querés la factura?</p>
+        <div class="ops">
+          <button class="op${canal === 'mail' ? ' on' : ''}" onclick="elegirCanal('mail')">${IC_MAIL}Mail</button>
+          <button class="op${canal === 'wa' ? ' on' : ''}" onclick="elegirCanal('wa')">${IC_WA}WhatsApp</button>
+          <button class="op${canal === 'dos' ? ' on' : ''}" onclick="elegirCanal('dos')">${IC_DOS}Los dos</button>
+        </div>
+        ${canal !== 'mail' ? `<label for="f-celular">Tu WhatsApp (código de área y número)</label><input id="f-celular" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(F.celular)}">` : ''}
+        ${canal !== 'wa' ? `<label for="f-email">Tu mail</label><input id="f-email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(F.email)}">` : ''}
+        <div class="error" id="f-err"></div></div>
+        <button class="btn" id="f-btn" onclick="enviar()">Listo, enviar mis datos</button>
+        <button class="btn sec" onclick="leerForm();ir('ticket')">Volver al ticket</button>
+        <p class="pie" style="margin-top:12px">Usamos estos datos para mandarte la factura<br>y las novedades de tu compra.</p>`;
+    } else if (vista === 'listo') {
+      const res = [canal !== 'mail' ? 'WhatsApp · ' + esc(F.celular) : '', canal !== 'wa' ? 'Mail · ' + esc(F.email) : ''].filter(Boolean).join('<br>');
+      z.innerHTML = `<div class="tarj"><div class="ok"><div class="tilde">✓</div><div class="g">¡Listo${F.nombre ? ', ' + esc(F.nombre.trim().split(/\s+/)[0]) : ''}!</div>
+        <div class="ch">La vendedora ya tiene tus datos.<br>Cuando termine de cobrarte, te llega la factura.</div>${res ? `<div class="resumen">${res}</div>` : ''}</div></div>
+        <button class="btn sec" onclick="ir('form')">Corregir mis datos</button>`;
+    } else {
+      z.innerHTML = `<p class="ayuda">Mientras te atienden, podés dejarnos tus datos para recibir la factura. Es opcional: si preferís, decíselos a la vendedora.</p>
+        <button class="btn" onclick="ir('form')">Quiero recibir mi factura</button>`;
+    }
+  }
+  function ir(v) { vista = v; pintarZona(); if (v === 'form') { const e = $('f-doc'); if (e && !e.value) e.focus(); } window.scrollTo({ top: v === 'ticket' ? 0 : $('zona').offsetTop - 10, behavior: 'smooth' }); }
+  function elegirCanal(c) { leerForm(); canal = c; pintarZona(); }
+  async function enviar() {
+    leerForm(); const err = t => { $('f-err').textContent = t; };
+    const doc = F.doc.replace(/\D/g, '');
+    if (![7, 8, 11].includes(doc.length)) return err('Revisá el DNI: tienen que ser 7 u 8 números.');
+    if (F.nombre.trim().length < 3) return err('Escribí tu nombre y apellido.');
+    if (canal !== 'wa' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(F.email.trim())) return err('Revisá tu mail.');
+    if (canal !== 'mail' && F.celular.replace(/\D/g, '').length < 8) return err('Revisá tu WhatsApp: código de área y número.');
+    $('f-btn').disabled = true; err('');
+    try {
+      const r = await rpc('pos_espejo_datos', { p_codigo: C, p_sesion: MEM.sesion, p_llave: MEM.llave || null, p_datos: { doc, nombre: F.nombre.trim(), canal, email: F.email.trim(), celular: F.celular } });
+      if (!r || !r.ok) { $('f-btn').disabled = false; return err((r && r.error) || 'No pudimos guardar tus datos. Probá de nuevo.'); }
+      MEM.llave = r.llave; memGuardar(); mando = true; ir('listo');
+    } catch (e) { $('f-btn').disabled = false; err('No pudimos mandar tus datos (revisá tu conexión) y probá de nuevo.'); }
+  }
+  function pintarFin() {
+    const f = V.factura;
+    $('tit').textContent = f ? 'Tu factura' : '¡Gracias!';
+    $('ticket').innerHTML = '';
+    const que = !f ? '' : f.tipo === 'FC' ? 'Factura ' + esc(f.letra) : f.tipo === 'NC' ? 'Nota de crédito ' + esc(f.letra) : 'Comprobante';
+    let h = `<div class="tarj"><div class="ok"><div class="tilde">✓</div><div class="g">¡Gracias por tu compra!</div>
+      <div class="ch">${f ? que + ' ' + esc(f.numero) + ' · ' + plata(f.total) + '<br>Te la mandamos por donde elegiste.' : 'Te esperamos pronto.'}</div></div>
+      ${f ? (urlOk(f.pdf_url) ? `<a class="btn" style="margin-top:14px" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">Bajar mi factura</a>` : '<div class="resumen" style="text-align:center">Estamos preparando tu factura: en un momento la podés bajar acá.</div>') : ''}</div>`;
+    if (f && f.encuesta) h += encHecha ? '<div class="tarj" style="text-align:center"><div class="ch" style="color:var(--noble);font-size:14px">¡Gracias por contarnos qué tal te atendimos!</div></div>'
+      : `<div class="tarj" style="text-align:center"><p class="tit">¿Qué tal te atendimos?</p><div class="ops" id="enc">${OPS.map(([v, p, t]) => `<button class="op" onclick="encuesta(${v}, this)"><span class="pp">${p}</span>${t}</button>`).join('')}</div><div class="error" id="enc-st" style="color:var(--noble)"></div></div>`;
+    const firma = [f ? f.numero : '', urlOk(f && f.pdf_url), !!(f && f.encuesta), encHecha].join('|');   // se redibuja solo si cambió algo (no pisa la encuesta a medio tocar)
+    if ($('zona').dataset.fin !== firma) { $('zona').innerHTML = h; $('zona').dataset.fin = firma; }
+  }
+  async function encuesta(v, b) {
+    const ops = [...document.querySelectorAll('#enc .op')]; ops.forEach(o => { o.disabled = true; o.classList.toggle('on', o === b); });
+    try { const r = await rpc('pos_encuesta_responder', { p_codigo: V.factura.encuesta, p_puntaje: v, p_comentario: null }); if (!r || !r.ok) throw new Error('x'); encHecha = true; pintarFin(); }
+    catch (e) { ops.forEach(o => { o.disabled = false; o.classList.remove('on'); }); $('enc-st').textContent = 'No pudimos guardar tu respuesta. Probá de nuevo.'; }
+  }
+  function pintar() {
+    if (!V) return;
+    const l = LOC[V.local] || LOC.alcorta;
+    $('donde').textContent = l.donde;
+    $('pie').innerHTML = `<a href="https://wa.me/${l.wa}">${esc(l.wa_label)} · ${esc(l.tel)}</a><br>Claudia Adorno SRL`;
+    if (V.fase === 'emitida') { pintarFin(); return; }
+    $('tit').textContent = 'Tu compra'; $('zona').dataset.fin = '';
+    if (V.fase === 'espera') { vistos = 0; $('ticket').innerHTML = ''; if (vista !== 'espera') { vista = 'espera'; $('zona').innerHTML = `<div class="tarj"><div class="ok"><div class="vivo"><i></i>Esperando</div><div class="g">En un momento vas a ver tu compra</div><div class="ch">Cuando la vendedora empiece a cargarla, aparece sola acá.</div></div></div>`; } return; }
+    if (MEM.sesion !== V.sesion) { MEM = { sesion: V.sesion }; memGuardar(); mando = false; vista = 'espera'; vistos = 0; }   // otra compra: arranca de cero
+    pintarTicket();
+    if (vista === 'espera') { vista = V.datos_ok ? 'listo' : 'ticket'; pintarZona(); }
+  }
+  async function traer() {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - desde > 45 * 60000) { clearInterval(reloj); cartel('Esta página se durmió', 'Recargala o volvé a escanear el código para seguir.'); return; }
+    try {
+      const v = await rpc('pos_espejo_ver', { p_codigo: C, p_sesion: MEM.sesion || null, p_llave: MEM.llave || null });
+      sinRed = 0;
+      if (!v) { clearInterval(reloj); cartel('Este código no es válido', 'Pedile a la vendedora que te muestre el código de la caja.'); return; }
+      V = v; pintar();
+    } catch (e) { sinRed++; if (V && V.fase === 'ticket') pintarTicket(); else if (!V && sinRed > 2) cartel('No pudimos abrir tu compra', 'Revisá la conexión de tu celular. Seguimos intentando…'); }
+  }
+  if (C.length < 32) cartel('Este código no es válido', 'Pedile a la vendedora que te muestre el código de la caja.');
+  else { traer(); reloj = setInterval(traer, 2500); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { desde = Date.now(); traer(); } }); }
+</script>
+</body>
+</html>

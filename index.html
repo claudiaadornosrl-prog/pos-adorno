@@ -806,6 +806,10 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-datos { flex: 1; min-width: 0; } .cli-datos .mini { overflow-wrap: anywhere; } .cli-con { cursor: pointer; } .cli-con:hover { background: var(--gray-light); border-radius: 8px; }
 .btn.ico.cli-x { background: none !important; border: none !important; box-shadow: none !important; color: #dc2626 !important; flex: none; padding: 4px; } .btn.ico.cli-x .ico, .btn.ico.cli-x svg { color: #dc2626 !important; stroke: #dc2626 !important; stroke-width: 3.2 !important; width: 20px; height: 20px; } .btn.ico.cli-x:hover svg { stroke: #991b1b !important; }
 .cli-chk { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+.cli-mail.esp { margin: 0 0 8px; flex-wrap: wrap; padding: 6px 8px 6px 12px; } .cli-mail.esp > svg { flex: 0 0 auto; }
+.esp-t { flex: 1; min-width: 150px; font-size: 13px; line-height: 1.3; } .esp-t .mini { display: block; color: inherit; opacity: .85; }
+.cli-mail.esp .btn:not(.ico) { border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; }
+.cli-mail.esp.on { background: #dcfce7; border-color: #86efac; color: #166534; } .cli-mail.esp.llama { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 .cli-mail { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; padding: 6px 10px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
 .cli-mail input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--text); padding: 2px 0; }
 .cli-mail input, .cli-sin input, .buscador input { border-radius: 0 !important; padding-left: 4px !important; }   /* la punta redonda de la casilla le comía la primera letra */
@@ -1065,6 +1069,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <div class="cli-sin" id="v-re-cot-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><input id="v-re-cot" placeholder="N° de COT de ARBA o AGIP (solo si corresponde)" autocomplete="off"></div>
             <div class="cli-sin" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><input id="v-re-nota" placeholder="Nota para la entrega: horario, portería, quién recibe… (opcional)" autocomplete="off"></div>
           </div>
+          <div class="cli-mail esp" id="v-esp" style="display:none"></div>
           <div class="cli" id="v-cli">
             <div class="cli-sin" id="v-cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-cli-doc" placeholder="Cliente: DNI, CUIT o nombre · o escaneá el DNI" autocomplete="off" oninput="cliSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();cliEnter();} if(event.key==='Escape'){cliSugCerrar()}"><button class="btn ico chico" onclick="buscarPorNombre()" title="Buscar por nombre" aria-label="Buscar por nombre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
             <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div></div>
@@ -1211,6 +1216,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
       <div class="card"><h3>Mi QR en esta caja</h3>
         <div class="mini" style="margin-bottom:8px">Elegí a qué QR del local se manda el importe cuando se cobra con Mercado Pago QR integrado: tiene que ser el del cartel que el cliente tiene delante en esta caja. Queda guardado en esta computadora o tablet. Si no se elige, usa el de la Point de esta caja.</div>
         <div id="a-qr" class="pils"></div></div>
+      <div class="card"><h3>El ticket en el celular de la clienta</h3>
+        <div class="mini" style="margin-bottom:8px">Un cartel con un código QR fijo en cada puesto de atención, del lado de la clienta. Ella lo escanea con la cámara, y cuando en Vender tocás «Mostrarle este ticket» ve su compra en vivo en su celular y puede cargar sus datos para recibir la factura. Mientras nadie toque la pastilla, el código no muestra ningún ticket.</div>
+        <div id="a-esp"></div></div>
       <div class="card" id="a-reg-card" style="display:none"><h3>Registro · quién hizo y quién autorizó</h3>
         <div class="mini" style="margin-bottom:8px">Todo lo que se emite, se anula, se mueve de stock o se pide autorizar: quién lo hizo (y si el POS lo supo por la cámara, porque eligió su nombre o por su usuario) y quién lo autorizó (cámara, celular o usuario y clave). Con la hora exacta, para cruzarlo con las cámaras del local. Solo lo ven los admin.</div>
         <div class="filters" style="margin-bottom:8px"><label>Desde <input type="date" id="reg-d" onchange="regCargar()"></label><label>Hasta <input type="date" id="reg-h" onchange="regCargar()"></label>
@@ -1535,7 +1543,7 @@ function todosUI() {
   if (PERFIL && PERFIL.es_admin) document.querySelectorAll('#tabs button[id^="tab-"]').forEach(b => { b.style.display = tabOk(b.id.slice(4)) ? '' : 'none'; });
   if (t) { const act = document.querySelector('.tab-content.active'); if (act && !TODOS_TABS.includes(act.id.replace('content-', ''))) switchTab('comprobantes'); }
 }
-async function cambiarLocal(l) { LOCAL = l; todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); pMontar(); vVaciar(); pdOficina(); prestadoUI(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
+async function cambiarLocal(l) { LOCAL = l; todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
 async function cargarArticulos() {
   // Catálogo del local en memoria (≈5.000 filas): búsqueda instantánea y escaneo sin ir a la base.
   if (esTodos()) { ARTS = []; return; }   // «Todos los locales»: no se vende
@@ -1564,6 +1572,7 @@ function artsTope(rows) { for (const r of rows) if (r.updated_at && (!ARTS_TOPE 
 function artsFila(r) { const a = Object.assign({}, r); a.stock_fisico = Number(r.stock); a.reservado = RESERVAS[r.sku] || 0; a.stock = a.stock_fisico - a.reservado; return a; }
 function artsReloj() {
   if (_artsReloj) return; _artsReloj = true;
+  espCargar(); setInterval(() => espPoll(), 5000);   // (1-dic) el ticket en el celular de la clienta
   setInterval(() => { if (document.visibilityState === 'visible') artsAlDia(); }, 180000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - _artsUlt > 60000) artsAlDia(); });
 }
@@ -4113,7 +4122,7 @@ function a4HTML(x) {
     return `<div class="a4"><div class="panel">${side}<div class="main">${(c.es_prueba || (c.preview && MODO === 'prueba')) ? `<div style="${FRANJA_PRUEBA}font-size:9.5pt;padding:2mm 4mm;margin-bottom:4mm">PRUEBA · SIN VALOR FISCAL</div>` : ''}<div class="n">${esc(titulo)}</div><div class="nro">${nroK}</div><div class="sep"></div><div class="et2">${esc(enc)}${k > 1 ? ' · continuación' : ''}</div>${pg.map(item).join('')}<div class="tot">${ult ? tot + contacto : ''}${ult ? '' : `<div class="cont">continúa en la hoja ${k + 1} →</div>`}${n > 1 ? `<div class="hoja">Hoja ${k} de ${n}</div>` : ''}</div></div></div></div>`; }).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><style>${A4_CSS}</style></head><body>${hojas}<script>for (const img of document.querySelectorAll('img.qr')) { try { const q = qrcode(0, 'M'); q.addData(img.dataset.qr); q.make(); img.src = q.createDataURL(3, 0); } catch (e) {} }<\/script></body></html>`;
 }
-function vVaciar() { T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
+function vVaciar() { espSoltar(); T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
 // Pastillas: una por tipo; la letra (B/A) sale sola del cliente o de la factura que se devuelve y se muestra en el texto
 function vPils() {
   // Manual vive adentro de la pastilla Presupuesto: abajo, junto a la observación, el tilde "Presupuesto" (sin tildar = manual)
@@ -4252,7 +4261,165 @@ function vRender() {
   document.getElementById('v-total').textContent = plata(t.tot);
   document.getElementById('v-cobrar-lb').textContent = T.tipo === 'RE' ? (T.re_destino ? 'Emitir remito de traslado' : 'Emitir remito') : T.gift ? 'Emitir gift card' : (T.tipo === 'PR' || T.tipo === 'MA') ? 'Emitir presupuesto' : T.tipo === 'NC' ? 'Emitir NC ' + (T.letra === 'X' ? 'manual' : T.letra) : 'Emitir factura ' + T.letra;
   document.getElementById('v-pagos-lb').textContent = T.tipo === 'NC' ? 'Cómo se le devuelve la plata al cliente' : 'Forma de pago · elegí el medio; para pagos combinados sumá otro renglón';
-  cliRender(t); pRender();
+  cliRender(t); pRender(); espTocar();
+}
+
+// ═══ El ticket en el celular de la clienta (JP 1-dic-2026, «Sí, armalo») ═══════════════════════════
+// Un QR FIJO por puesto de atención (cartel del lado de la clienta) abre clienta.html?c=código. No está atado a la computadora:
+// la vendedora toca «Mostrarle este ticket» en la ventana de ESA venta y recién ahí el QR muestra algo (puede haber otras
+// facturas abiertas en otras ventanas). El ticket viaja con cada cambio; la clienta carga DNI, nombre y mail o WhatsApp, y acá
+// aparece «Usar estos datos»: un toque los pasa al ticket por los mismos caminos de siempre (cliBuscar, nomGuardar, mailGuardar,
+// celGuardar). Al emitir la factura la página de la clienta pasa a «¡Gracias!» con el PDF y la encuesta. Es opcional: sin tocar
+// nada, todo sigue como antes. La página nunca recibe datos guardados de un cliente. Base: pos_espejo_* (solo por funciones).
+const ESP = { puestos: [], sesion: null, puesto: null, datos: null, datos_at: null, usados: null, mirando: false, ult: '', t: null, ocupado: false };
+const ESP_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>';
+const espMio = () => { const id = localStorage.getItem('pos_espejo_' + LOCAL); return ESP.puestos.find(p => p.codigo === id) || (ESP.puestos.length === 1 ? ESP.puestos[0] : null); };
+const espSirve = () => !!ESP.puestos.length && !esTodos() && !soloVer() && T.tipo !== 'RE' && T.tipo !== 'NC';
+async function espCargar() {
+  ESP.puestos = []; if (!PERFIL || !LOCAL || esTodos()) { espPinta(); espAjustes(); return; }
+  const l = LOCAL; const { data } = await sb.rpc('pos_espejo_puestos', { p_local: l }); if (l !== LOCAL) return;
+  ESP.puestos = Array.isArray(data) ? data : []; espPinta(); espAjustes();
+}
+// Lo que ve la clienta: descripción, cantidad, precio, importe, promoción y la foto. Nada de códigos, stock ni datos del cliente.
+function espTicket() {
+  const t = vTotales(), ex = [];
+  if (t.desc > 0) ex.push({ n: 'Descuento', imp: t.desc }); if (t.sena > 0) ex.push({ n: 'Seña a cuenta', imp: t.sena }); if (t.ya > 0) ex.push({ n: 'Ya cobrado', imp: t.ya });
+  return { items: T.items.map(it => { const d = String(it.descripcion || it.sku || ''), bruto = r2(it.cantidad * it.precio_unit), imp = r2(lineaBruta(it)), baja = it.cantidad > 0 && bruto > imp;
+      return { d: d === d.toUpperCase() ? d.charAt(0) + d.slice(1).toLowerCase() : d, c: it.cantidad, u: it.precio_unit, imp, antes: baja ? bruto : undefined, promo: it.promo ? it.promo.nombre : baja ? 'Con descuento' : it.cantidad < 0 ? 'Cambio' : undefined, img: IMGS[it.sku] || undefined }; }),
+    extras: ex, total: t.tot };
+}
+async function espMostrar(cod) {
+  if (ESP.ocupado || !ESP.puestos.length) return;
+  const mir = ESP.puestos.filter(x => x.mirando);
+  const p = cod ? ESP.puestos.find(x => x.codigo === cod) : espMio() || (mir.length === 1 ? mir[0] : null);
+  if (!p) {   // varios puestos y esta computadora todavía no eligió el suyo
+    modal(`<div class="m-head"><h3>¿En qué puesto está la clienta?</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
+      <div class="mini" style="margin:4px 0 10px">Elegí el del cartel que tiene delante. Queda guardado para esta computadora (se cambia en Ajustes).</div>
+      <div class="pils">${ESP.puestos.map(x => `<button class="pil${x.mirando ? ' on' : ''}" onclick="espMostrar('${x.codigo}')">${esc(x.nombre)}${x.mirando ? ' · hay un celular mirando' : ''}</button>`).join('')}</div>`);
+    return;
+  }
+  if (cod) { localStorage.setItem('pos_espejo_' + LOCAL, cod); cerrarModal(); espAjustes(); }
+  if (p.sesion && !await confirmar('El código de ' + p.nombre + ' ya está mostrando otro ticket, de otra ventana. ¿Lo cambio por este?')) return;
+  ESP.ocupado = true; const tk = espTicket(); const { data, error } = await sb.rpc('pos_espejo_mostrar', { p_puesto: p.codigo, p_ticket: tk }); ESP.ocupado = false;
+  if (error || !data) { toast(error ? error.message.replace(/^.*?: /, '') : 'No se pudo mostrar el ticket', 'error'); return; }
+  ESP.sesion = data; ESP.puesto = p; ESP.datos = null; ESP.datos_at = null; ESP.usados = null; ESP.ult = JSON.stringify(tk); ESP.mirando = !!p.mirando; espPinta();
+  toast(p.mirando ? 'La clienta ya ve este ticket en su celular' : 'Listo: cuando la clienta escanee el código, ve este ticket', 'success');
+}
+function espLimpiar() { clearTimeout(ESP.t); ESP.sesion = null; ESP.puesto = null; ESP.datos = null; ESP.datos_at = null; ESP.usados = null; ESP.ult = ''; ESP.mirando = false; }
+function espSoltar(avisar) {
+  const s = ESP.sesion; if (!s) return; espLimpiar(); espPinta();
+  sb.rpc('pos_espejo_cerrar', { p_sesion: s }).then(() => {}, () => {});
+  if (avisar) toast('El código dejó de mostrar este ticket', 'success');
+}
+// Emitida: la página de la clienta pasa a «¡Gracias!» con su factura. Solo la factura; otro comprobante cierra sin mostrar nada.
+function espEmitida(id, esNC) {
+  const s = ESP.sesion; if (!s) return; const fc = T.tipo === 'FC' && !esNC; espLimpiar();
+  sb.rpc('pos_espejo_cerrar', { p_sesion: s, p_comprobante_id: fc ? id : null }).then(() => {}, () => {});
+}
+function espTocar() { espPinta(); if (!ESP.sesion) return; clearTimeout(ESP.t); ESP.t = setTimeout(() => espPoll(true), 500); }
+// Cada 5 s: con un ticket a la vista manda los cambios (y el latido) y trae lo que cargó la clienta; sin ticket a la vista,
+// solo mientras hay artículos en Vender, mira si hay un celular en el código para prender la pastilla.
+async function espPoll(soloCambio) {
+  if (!PERFIL || !LOCAL || !ESP.puestos.length) return;
+  if (ESP.sesion) {
+    const s = ESP.sesion, tk = espTicket(), js = JSON.stringify(tk), cambio = js !== ESP.ult;
+    if (soloCambio && !cambio) return;
+    const { data, error } = await sb.rpc('pos_espejo_actualizar', { p_sesion: s, p_ticket: cambio ? tk : null });
+    if (error || !data || ESP.sesion !== s) return;
+    if (cambio) ESP.ult = js;
+    if (data.estado !== 'abierta') { espLimpiar(); espPinta(); toast('El código pasó a mostrar otro ticket', 'error'); return; }
+    const nuevos = !!data.datos && data.datos_at !== ESP.datos_at;
+    ESP.mirando = !!data.mirando; ESP.datos = data.datos || null; ESP.datos_at = data.datos_at || null;
+    if (nuevos) toast('La clienta cargó sus datos desde el celular', 'success');
+    espPinta(); return;
+  }
+  const v = document.getElementById('v-cli');
+  if (soloCambio || document.visibilityState !== 'visible' || !espSirve() || !T.items.length || !v || !v.offsetParent) return;
+  const l = LOCAL; const { data } = await sb.rpc('pos_espejo_puestos', { p_local: l });
+  if (l !== LOCAL || !Array.isArray(data) || ESP.sesion) return; ESP.puestos = data; espPinta();
+}
+function espPinta() {
+  const b = document.getElementById('v-esp'); if (!b) return;
+  if (!ESP.sesion && (!espSirve() || !T.items.length)) { b.style.display = 'none'; return; }
+  b.style.display = '';
+  if (!ESP.sesion) {
+    const m = espMio(), mir = (m ? [m] : ESP.puestos).some(p => p.mirando);
+    b.className = 'cli-mail esp' + (mir ? ' llama' : '');
+    b.innerHTML = `${ESP_IC}<span class="esp-t">${mir ? '<b>Clienta en el código QR</b>' : 'Código QR de la clienta'}</span><button type="button" class="btn${mir ? ' primary' : ''}" onclick="espMostrar()" title="La clienta ve este ticket en su celular, en vivo, y puede cargar sus datos para la factura">Mostrarle este ticket</button>`;
+    return;
+  }
+  const d = ESP.datos, usado = !!d && ESP.usados === ESP.datos_at;
+  const x = `<button class="btn ico chico cli-x" onclick="espSoltar(true)" title="Dejar de mostrar este ticket en el código QR" aria-label="Dejar de mostrar">${_i('x')}</button>`;
+  b.className = 'cli-mail esp ' + (d && !usado ? 'llama' : 'on');
+  if (d && !usado) b.innerHTML = `${ESP_IC}<span class="esp-t"><b>La clienta cargó sus datos</b><span class="mini">${esc(d.nombre)} · DNI ${esc(d.doc)}${d.celular ? ' · WhatsApp ' + esc(d.celular) : ''}${d.email ? ' · ' + esc(d.email) : ''}</span></span><button type="button" class="btn primary" onclick="espUsar()" title="Pasa estos datos al ticket: busca el DNI, lo da de alta si es nuevo y guarda el mail o el WhatsApp">Usar estos datos</button>${x}`;
+  else b.innerHTML = `${ESP_IC}<span class="esp-t"><b>A la vista en el código QR${ESP.puestos.length > 1 && ESP.puesto ? ' · ' + esc(ESP.puesto.nombre) : ''}</b><span class="mini">${usado ? 'Los datos de la clienta ya están en el ticket' : ESP.mirando ? 'La clienta lo está mirando en su celular' : 'Esperando que la clienta escanee el código'}</span></span>${x}`;
+}
+// Pasa al ticket lo que cargó la clienta. El DNI que ya existe trae SU ficha (el nombre que escribió la clienta no la pisa);
+// el mail y el WhatsApp sí se guardan, verificados, igual que si los tipeara la vendedora.
+let _espUsando = false;
+async function espUsar() {
+  const d = ESP.datos, sello = ESP.datos_at; if (!d || _espUsando) return;
+  const igual = () => !!T.cliente && String(T.cliente.doc || '') === String(d.doc);
+  if (T.cliente && !igual() && !await confirmar('El ticket ya tiene a ' + (T.cliente.nombre || 'un cliente') + '. ¿Lo cambio por los datos que cargó la clienta (' + d.nombre + ', DNI ' + d.doc + ')?')) return;
+  _espUsando = true;
+  try {
+    if (!igual()) { T.cliente = null; await cliBuscar(d.doc); }
+    const c = T.cliente; if (!c || !igual()) return;   // CUIT nuevo: quedó abierta la ficha completa
+    const inp = document.getElementById('v-mail'), wa = d.celular ? waVerif(d.celular) : null;
+    if (wa && !wa.ok) toast('El WhatsApp que cargó la clienta no está completo: pedíselo de nuevo', 'error');
+    if (c.nuevo) {
+      if (d.email) c.email = d.email; if (wa && wa.ok) c.celular = wa.num;
+      document.getElementById('v-nom').value = d.nombre; c.partes = null; await nomGuardar();
+    } else {
+      if (d.email && d.email !== String(c.email || '').toLowerCase()) { T.canal = 'mail'; T.sinMail = false; mailRender(); inp.value = d.email; await mailGuardar(); }
+      if (wa && wa.ok && wa.num !== String(c.celular || '').replace(/\D/g, '')) { T.canal = 'wa'; mailRender(); inp.value = wa.num; await celGuardar(); }
+    }
+    if (T.cliente && igual()) { T.canal = d.canal === 'mail' || !(wa && wa.ok) ? 'mail' : 'wa'; T.sinMail = false; ESP.usados = sello; }
+  } finally { _espUsando = false; vRender(); }
+}
+// Ajustes: el puesto de esta computadora, los carteles y (encargadas y admin) el alta de puestos
+function espAjustes() {
+  const b = document.getElementById('a-esp'); if (!b) return;
+  if (!PERFIL || !LOCAL || esTodos()) { b.innerHTML = '<div class="mini">Los códigos son de cada local: elegí un local arriba.</div>'; return; }
+  const puede = PERFIL.es_admin || PERFIL.autoriza, mio = espMio();
+  b.innerHTML = (ESP.puestos.length ? `<div class="mini"><b>Puesto de esta computadora</b> · el del cartel que la clienta tiene delante</div><div class="pils" style="margin:6px 0 12px">${ESP.puestos.map(p => `<button class="pil ${mio && mio.codigo === p.codigo ? 'on' : ''}" onclick="espElegir('${p.codigo}')">${esc(p.nombre)}</button>`).join('')}</div>
+      <div class="mini"><b>Carteles</b> · se abre la vista previa; si está bien, se imprime desde ahí</div><div class="pils" style="margin-top:6px">${ESP.puestos.map(p => `<button class="pil" onclick="espCartel('${p.codigo}')">Cartel de ${esc(p.nombre)}</button>${puede ? `<button class="pil" onclick="espPuesto('${p.codigo}')" title="Cambiarle el nombre o darlo de baja">Editar ${esc(p.nombre)}</button>` : ''}`).join('')}</div>`
+    : '<div class="mini">Este local todavía no tiene ningún puesto con código.</div>') +
+    (puede ? '<div class="pils" style="margin-top:10px"><button class="pil" onclick="espPuesto()">+ Agregar un puesto</button></div>' : ESP.puestos.length ? '' : '<div class="mini">Los arma una encargada o un administrador.</div>');
+}
+function espElegir(c) { localStorage.setItem('pos_espejo_' + LOCAL, c); espAjustes(); espPinta(); toast('Puesto de esta computadora guardado', 'success'); }
+async function espPuesto(cod) {
+  const p = cod ? ESP.puestos.find(x => x.codigo === cod) : null;
+  const nom = await pedirTexto(p ? 'Nombre del puesto. Para darlo de baja, dejalo vacío (su cartel deja de funcionar).' : 'Nombre del puesto nuevo, por ejemplo «Caja 1»', p ? p.nombre : 'Caja ' + (ESP.puestos.length + 1));
+  if (nom === null) return; const v = nom.replace(/\s+/g, ' ').trim();
+  if (!v && !p) return;
+  if (!v && !await confirmar('¿Doy de baja ' + p.nombre + '? El cartel impreso de ese puesto deja de funcionar.')) return;
+  const { error } = await sb.rpc('pos_espejo_puesto_guardar', { p_local: LOCAL, p_nombre: v || p.nombre, p_codigo: p ? p.codigo : null, p_activo: !!v });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast(!v ? 'Puesto dado de baja' : p ? 'Puesto guardado' : 'Puesto creado: ya podés abrir su cartel', 'success'); await espCargar();
+}
+// Cartel para el mostrador: se abre en una ventana aparte como vista previa; se imprime desde ahí con su botón
+function espCartel(cod) {
+  const p = ESP.puestos.find(x => x.codigo === cod); if (!p || !window.qrcode) { toast('No se pudo armar el código', 'error'); return; }
+  const base = location.origin + location.pathname.replace(/[^/]*$/, ''), url = base + 'clienta.html?c=' + p.codigo;
+  let img = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); img = q.createDataURL(8, 0); } catch (e) { toast('No se pudo armar el código', 'error'); return; }
+  const w = window.open('', '_blank'); if (!w) { toast('El navegador bloqueó la ventana del cartel: permití las ventanas emergentes', 'error'); return; }
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cartel · ${esc(LOCALES[LOCAL] || LOCAL)} · ${esc(p.nombre)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Jost:wght@400;500&display=swap" rel="stylesheet"><style>
+    @page { size: A6 portrait; margin: 6mm; } * { box-sizing: border-box; } body { margin: 0; padding: 20px; background: #EDEAE4; font-family: 'Jost', 'Segoe UI', sans-serif; color: #1C1612; text-align: center; }
+    .barra { margin: 0 auto 18px; } .barra button { border: none; border-radius: 999px; padding: 12px 26px; background: #1C1612; color: #fff; font: 500 14px 'Jost', sans-serif; cursor: pointer; } .barra div { font-size: 13px; color: #43464A; margin-top: 8px; }
+    .cartel { width: 93mm; min-height: 136mm; margin: 0 auto; background: #fff; border-radius: 9mm; padding: 9mm 7mm 7mm; display: flex; flex-direction: column; align-items: center; }
+    .cartel img.logo { width: 46mm; height: auto; } .raya { width: 12mm; height: 1px; background: #C8B89A; margin: 4mm auto; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 8.4mm; line-height: 1.12; margin: 0 0 5mm; }
+    img.qr { width: 54mm; height: 54mm; image-rendering: pixelated; } .como { font-size: 3.5mm; line-height: 1.45; margin: 5mm 0 0; color: #43464A; }
+    .puesto { margin-top: auto; padding-top: 4mm; font-size: 2.6mm; letter-spacing: .2em; text-transform: uppercase; color: #95867B; }
+    @media print { body { padding: 0; background: #fff; } .barra { display: none; } .cartel { border-radius: 0; width: auto; min-height: 0; } }
+    </style></head><body><div class="barra"><button onclick="window.print()">Imprimir el cartel</button><div>Vista previa · tamaño A6 (un cuarto de hoja A4). Probá el código con la cámara del celular antes de imprimir.</div></div>
+    <div class="cartel"><img class="logo" src="${esc(base)}atelier-logo-der.png" alt="Claudia Adorno Atelier"><div class="raya"></div>
+    <h1>Seguí tu compra<br>desde tu celular</h1><img class="qr" src="${img}" alt="Código QR">
+    <p class="como">Escaneá el código con la cámara.<br>Vas a ver lo que te estamos cobrando y podés dejar tus datos para recibir la factura.</p>
+    <div class="puesto">${esc(LOCALES[LOCAL] || LOCAL)} · ${esc(p.nombre)}</div></div></body></html>`);
+  w.document.close();
 }
 
 // ═══ Cliente ════════════════════════════════════════════════════════════
@@ -5629,6 +5796,7 @@ async function emitir(esNC) {
   const eraRE = T.tipo === 'RE'; if (eraRE && T.preremito_id) RM.filtro = T.re_destino ? 'tr' : 'ac';   // (JP 19-nov) el pre-remito emitido pasa al estado siguiente
   stockAplicarTicket(esNC);
   const giftInfo = T.gift ? { ...T.gift } : null; const ncPara = esNC && T.cliente ? T.cliente.nombre : null; const valeImp = esNC ? (pagos.find(x => x.medio === 'vale') || {}).importe : r2(t.tot - (giftInfo && giftInfo.card ? CARD_PRECIO : 0));
+  espEmitida(data.id, esNC);
   vVaciar(); if (eraRE) cargarRemitos();
   if (data.vale_codigo) valeModal(data.vale_codigo, valeCont, { id: data.id, importe: valeImp, para: giftInfo ? giftInfo.para : ncPara, de_parte: giftInfo ? giftInfo.de_parte : null }, esNC, valeWaN); else { await verComprobante(data.id, true); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
 }
@@ -6455,7 +6623,7 @@ async function cargarCaja() {
 // ═══ Ajustes (admin) ═══════════════════════════════════════════════════
 async function cargarAjustes() {
   if (!PERFIL.es_admin) { const c = document.getElementById('content-ajustes'); if (!document.getElementById('aj-ver')) c.insertAdjacentHTML('beforebegin', '<div id="aj-ver" class="aj-ver">Ajustes · solo para mirar. Los cambios los hace un admin.</div>'); c.inert = true; }
-  pointAjustes(); waAjustes(); caraAjustes(); etAjustes(); caiAjustes(); caiInforme(); regAjustes(); plAjustes(); cargarRangos(); cargarParamsPedidos(); tcPintaAjustes(); cargarModo().then(pruebaAjustes);
+  pointAjustes(); espAjustes(); waAjustes(); caraAjustes(); etAjustes(); caiAjustes(); caiInforme(); regAjustes(); plAjustes(); cargarRangos(); cargarParamsPedidos(); tcPintaAjustes(); cargarModo().then(pruebaAjustes);
   const [{ data: pv }, { data: mp }, { data: tp }] = await Promise.all([sb.from('pos_puntos_venta').select('*').order('local').order('tipo'), sb.from('pos_medios_pago').select('*').order('orden'), sb.from('pos_parametros').select('*').eq('clave', 'tope_cf_arca').maybeSingle()]);
   document.getElementById('a-tope').innerHTML = tp ? `<b style="font-size:18px;color:var(--text)">${plata(tp.valor_num)}</b> · abajo de este importe la factura B sale a Consumidor Final sin datos (el cliente queda igual en nuestra base); desde este importe ARCA exige identificarlo y el POS lo obliga.<br>No se carga a mano: el servicio del CAE lo lee en <a href="${esc(tp.fuente || '')}" target="_blank" rel="noopener">la página de ARCA</a> una vez por mes. Última lectura: ${tp.actualizado_at ? new Date(tp.actualizado_at).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }) : '—'}.${tp.error ? `<div style="color:var(--red);margin-top:4px">⚠ ${esc(tp.error)}</div>` : ''}` : 'No está configurado el tope (pos_parametros).';
   document.getElementById('a-pv').innerHTML = `<table><thead><tr><th>Local</th><th>Tipo</th><th class="num">Punto de venta</th><th>Activo</th><th>Nota</th></tr></thead><tbody>` +
@@ -6483,7 +6651,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=252"></script>
+<script src="manual.js?v=253"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
