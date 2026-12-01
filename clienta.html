@@ -40,6 +40,8 @@
   .tot { display:flex; justify-content:space-between; align-items:baseline; padding-top:12px; margin-top:8px; border-top:1px solid var(--oscuro); }
   .tot span { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--noble); }
   .tot b { font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:30px; }
+  .pago { text-align:center; } .pago .imp { font-family:'Cormorant Garamond',Georgia,serif; font-size:30px; margin:2px 0 12px; }
+  .pago .chico { font-size:12.5px; color:var(--greige); margin-top:10px; line-height:1.5; } .pago.ok { color:var(--verde); }
   .vacio { text-align:center; color:var(--noble); font-size:14px; padding:18px 0 8px; }
   .ayuda { font-size:13px; color:var(--noble); text-align:center; line-height:1.5; margin:4px 6px 12px; }
   .btn { display:block; width:100%; background:var(--oscuro); color:var(--blanco); border:none; border-radius:999px; padding:15px 20px; font-family:inherit; font-size:12px; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; text-align:center; text-decoration:none; }
@@ -112,7 +114,15 @@
     const extra = (Array.isArray(t.extras) ? t.extras : []).map(e => `<div class="rg"><span>${esc(e.n)}</span><span>${plata(-Math.abs(e.imp))}</span></div>`).join('');
     $('ticket').innerHTML = `<div class="tarj"><div class="vivo${sinRed > 1 ? ' off' : ''}"><i></i>${sinRed > 1 ? 'Sin conexión · reintentando' : 'Se actualiza sola'}</div>
       ${its.length ? filas : '<div class="vacio">Todavía no hay artículos cargados.</div>'}${extra}
-      <div class="tot"><span>Total</span><b>${plata(t.total)}</b></div></div>`;
+      <div class="tot"><span>Total</span><b>${plata(t.total)}</b></div></div>${pagoHTML(t.pago)}`;
+  }
+  // (1-dic, JP) el link de pago que generó la vendedora: botón para pagar desde el celular; cuando el POS ve el pago, «Pago recibido»
+  function pagoHTML(p) {
+    if (!p || !urlOk(p.url)) return '';
+    if (p.pagado) return `<div class="tarj pago ok"><div class="ok"><div class="tilde">✓</div><div class="g">Pago recibido</div><div class="ch">${plata(p.importe)} con Mercado Pago. En un momento te llega la factura.</div></div></div>`;
+    return `<div class="tarj pago"><p class="tit">Pagá desde tu celular</p><div class="imp">${plata(p.importe)}</div>
+      <a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>
+      <div class="chico">Se abre Mercado Pago. Cuando termines, volvé a esta página:<br>acá te confirmamos el pago.</div></div>`;
   }
   function leerForm() { for (const k of ['doc', 'nombre', 'email', 'celular']) { const e = $('f-' + k); if (e) F[k] = e.value; } }
   function pintarZona() {

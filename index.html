@@ -4286,7 +4286,13 @@ function espTicket() {
   if (t.desc > 0) ex.push({ n: 'Descuento', imp: t.desc }); if (t.sena > 0) ex.push({ n: 'Seña a cuenta', imp: t.sena }); if (t.ya > 0) ex.push({ n: 'Ya cobrado', imp: t.ya });
   return { items: T.items.map(it => { const d = String(it.descripcion || it.sku || ''), bruto = r2(it.cantidad * it.precio_unit), imp = r2(lineaBruta(it)), baja = it.cantidad > 0 && bruto > imp;
       return { d: d === d.toUpperCase() ? d.charAt(0) + d.slice(1).toLowerCase() : d, c: it.cantidad, u: it.precio_unit, imp, antes: baja ? bruto : undefined, promo: it.promo ? it.promo.nombre : baja ? 'Con descuento' : it.cantidad < 0 ? 'Cambio' : undefined, img: IMGS[it.sku] || undefined }; }),
-    extras: ex, total: t.tot };
+    extras: ex, total: t.tot, pago: espPago() };
+}
+// (1-dic, JP) El link de pago de Mercado Pago que la vendedora genera en el ticket sale como botón en el celular de la clienta
+// (y «Pago recibido» cuando el POS lo encuentra en la cuenta). Solo viaja el link y el importe de ESE renglón.
+function espPago() {
+  const row = [...document.querySelectorAll('#v-pagos .medio')].find(x => x.dataset.m === 'link' && x.dataset.link); if (!row) return undefined;
+  try { const L = JSON.parse(row.dataset.link); return { url: L.url, importe: L.importe, pagado: !!row.dataset.mov }; } catch (e) { return undefined; }
 }
 async function espMostrar(cod) {
   if (ESP.ocupado || !ESP.puestos.length) return;
@@ -5170,7 +5176,7 @@ async function cobroVerificar(b) {
 }
 function cobroTomar(row, m) {
   cobroOlvidar(row); row.dataset.mov = JSON.stringify(m); row.querySelector('.ref').value = m.codigo || '';
-  toast('✔ ' + plata(m.importe) + ' está en Mercado Pago (' + m.dia + ' ' + m.hora + ')', 'success'); pRender();
+  toast('✔ ' + plata(m.importe) + ' está en Mercado Pago (' + m.dia + ' ' + m.hora + ')', 'success'); pRender(); espTocar();
   // cuando el cobro aparece y el ticket queda pagado completo, se emite sola
   setTimeout(() => { const t = vTotales(); const pag = pPagos().reduce((a, p) => a + p.importe, 0); if (T.items.length && Math.abs(pag - t.tot) < 1 && !cobroFaltan().length && !document.getElementById('v-cobrar').disabled) emitirTicket(); }, 500);
 }
@@ -5181,7 +5187,9 @@ async function linkCrear(b) {
   b.disabled = true; let d;
   try { d = await mpLlamar('link_crear', { local: LOCAL, importe: v, descripcion: 'Compra en Claudia Adorno · ' + (LOCALES[LOCAL] || ''), es_prueba: MODO === 'prueba' }); }
   catch (e) { toast(e.message, 'error'); b.disabled = false; return; }
-  cobroOlvidar(row); row.dataset.link = JSON.stringify({ ext: d.ext, url: d.link, importe: v }); pRender(); linkVer(row);
+  cobroOlvidar(row); row.dataset.link = JSON.stringify({ ext: d.ext, url: d.link, importe: v }); pRender();
+  // con el ticket a la vista en el celular de la clienta, el botón de pago le aparece ahí y el POS se queda mirando si pagó
+  if (ESP.sesion) { espTocar(); toast('El botón para pagar ya está en el celular de la clienta', 'success'); cobroVerificar(row); } else linkVer(row);
 }
 let _linkTxt = '';
 const LK_IC = { link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
@@ -5204,7 +5212,7 @@ function linkWa() {
   if (!tel.startsWith('54')) tel = '549' + tel.replace(/^0/, '').replace(/^15/, '');
   waAbrir('https://wa.me/' + tel + '?text=' + encodeURIComponent(_linkTxt));
 }
-async function linkSoltar(b) { const row = b.closest('.medio'); if (!await confirmar('¿Descartar este link? Si el cliente ya lo tiene, que no lo pague: armale uno nuevo.')) return; delete row.dataset.link; cobroOlvidar(row); pRender(); }
+async function linkSoltar(b) { const row = b.closest('.medio'); if (!await confirmar('¿Descartar este link? Si el cliente ya lo tiene, que no lo pague: armale uno nuevo.')) return; delete row.dataset.link; cobroOlvidar(row); pRender(); espTocar(); }
 let _cobroEl = null;
 function cobroElegir(row, lista) {
   _cobroEl = { row, lista };
@@ -6651,7 +6659,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=253"></script>
+<script src="manual.js?v=254"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
