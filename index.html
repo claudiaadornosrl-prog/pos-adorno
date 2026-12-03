@@ -806,6 +806,9 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-datos { flex: 1; min-width: 0; } .cli-datos .mini { overflow-wrap: anywhere; } .cli-con { cursor: pointer; } .cli-con:hover { background: var(--gray-light); border-radius: 8px; }
 .btn.ico.cli-x { background: none !important; border: none !important; box-shadow: none !important; color: #dc2626 !important; flex: none; padding: 4px; } .btn.ico.cli-x .ico, .btn.ico.cli-x svg { color: #dc2626 !important; stroke: #dc2626 !important; stroke-width: 3.2 !important; width: 20px; height: 20px; } .btn.ico.cli-x:hover svg { stroke: #991b1b !important; }
 .cli-chk { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+.cli-pts { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; border: 1px solid #f59e0b; background: #fde68a; color: #78350f; font-size: 14px; white-space: nowrap; cursor: default; }
+.cli-pts svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .cli-pts b { font-size: 15px; } .cli-pts .pts-lib { margin-left: 4px; padding-left: 8px; border-left: 1px solid #f59e0b; font-size: 12.5px; }
+@media (max-width: 700px) { .cli-con:has(.cli-pts:not([style*="none"])) { flex-wrap: wrap; } .cli-pts { order: 9; flex: 1 0 100%; justify-content: center; margin-top: 6px; } }   /* en el celular la pastilla va en su propio renglón: al lado aplastaba los datos */
 .tk-acc .btn.ico.esp-b svg { width: 24px; height: 24px; min-width: 24px; flex: 0 0 auto; } .esp-b.on { color: #16a34a; } .esp-b.llama { color: #d97706; animation: espLate 1.1s ease-in-out infinite; }
 @keyframes espLate { 50% { opacity: .35; } }
 .esp-pil > svg { flex: 0 0 auto; } .esp-pil .esp-t { flex: 1; min-width: 160px; line-height: 1.3; } .esp-pil .esp-t .mini { display: block; color: inherit; opacity: .85; }
@@ -1072,6 +1075,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="cli" id="v-cli">
             <div class="cli-sin" id="v-cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-cli-doc" placeholder="Cliente: DNI, CUIT o nombre · o escaneá el DNI" autocomplete="off" oninput="cliSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();cliEnter();} if(event.key==='Escape'){cliSugCerrar()}"><button class="btn ico chico" onclick="buscarPorNombre()" title="Buscar por nombre" aria-label="Buscar por nombre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
             <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div></div>
+              <span class="cli-pts" id="v-cli-pts" style="display:none" onclick="event.stopPropagation()"></span>
               <label class="mini cli-chk" id="v-cli-anombre-lb" style="display:none" onclick="event.stopPropagation()" title="Solo si el cliente pide la factura con sus datos"><input type="checkbox" id="v-cli-anombre" onchange="T.cliente.facturar_a_nombre=this.checked;vRender()"> a su nombre</label>
               <button class="btn ico chico cli-x" onclick="event.stopPropagation();quitarCliente()" title="Sacar el cliente del ticket" aria-label="Sacar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
             <div id="v-cli-sug" class="cl-res sug" style="display:none"></div>
@@ -1424,6 +1428,7 @@ function waElegir(k) { try { if (k) localStorage.setItem('ca_wa_modo', k); else 
 // ─── Ambiente de prueba (JP 9-nov): mientras pos_parametros.modo = 'prueba' todo lo que se emite es de prueba ───
 // No va a ARCA, numera aparte (punto de venta 9999), no mueve stock, tiene su propia caja, y los mails van a la casilla de prueba.
 let MODO = 'real', PRUEBA = null;
+let PTS = { cfg: null, clave: null, saldo: null };   // puntos de las clientas: reglas (crm_puntos_config) y saldo de la que está en el ticket
 const FRANJA_PRUEBA = 'background:#B3261E;color:#fff;text-align:center;font-weight:700;letter-spacing:.14em;border-radius:999px;';
 async function cargarModo() {
   const { data } = await sb.rpc('pos_prueba_resumen');
@@ -1491,6 +1496,7 @@ async function init() {
   pMontar(); dMontar();
   if (tp) { TOPE.valor = Number(tp.valor_num) || TOPE.valor; TOPE.at = tp.actualizado_at; TOPE.error = tp.error; }
   await cargarArticulos(); artsReloj();
+  ptsConfig();   // sin esperar: si la llave de puntos está apagada no cambia nada
   vRender();
   setTimeout(async () => { if (esTodos()) return; try { const eq = await caraEquipo(); if (eq.some(e => e.cara)) caraPrecalentar().catch(() => {}); } catch (e) {} }, 2500);   // (JP 19-nov) que la primera factura no espere a la cámara
   document.getElementById('v-q').addEventListener('input', vBuscarDebounce);
@@ -4121,7 +4127,7 @@ function a4HTML(x) {
     return `<div class="a4"><div class="panel">${side}<div class="main">${(c.es_prueba || (c.preview && MODO === 'prueba')) ? `<div style="${FRANJA_PRUEBA}font-size:9.5pt;padding:2mm 4mm;margin-bottom:4mm">PRUEBA · SIN VALOR FISCAL</div>` : ''}<div class="n">${esc(titulo)}</div><div class="nro">${nroK}</div><div class="sep"></div><div class="et2">${esc(enc)}${k > 1 ? ' · continuación' : ''}</div>${pg.map(item).join('')}<div class="tot">${ult ? tot + contacto : ''}${ult ? '' : `<div class="cont">continúa en la hoja ${k + 1} →</div>`}${n > 1 ? `<div class="hoja">Hoja ${k} de ${n}</div>` : ''}</div></div></div></div>`; }).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><style>${A4_CSS}</style></head><body>${hojas}<script>for (const img of document.querySelectorAll('img.qr')) { try { const q = qrcode(0, 'M'); q.addData(img.dataset.qr); q.make(); img.src = q.createDataURL(3, 0); } catch (e) {} }<\/script></body></html>`;
 }
-function vVaciar() { espSoltar(); T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
+function vVaciar() { espSoltar(); PTS.clave = null; PTS.saldo = null; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
 // Pastillas: una por tipo; la letra (B/A) sale sola del cliente o de la factura que se devuelve y se muestra en el texto
 function vPils() {
   // Manual vive adentro de la pastilla Presupuesto: abajo, junto a la observación, el tilde "Presupuesto" (sin tildar = manual)
@@ -4843,6 +4849,7 @@ function cliRender(t) {
   document.getElementById('v-cli').classList.toggle('con', !!c);
   document.getElementById('v-cli-sin').style.display = c ? 'none' : '';
   document.getElementById('v-cli-con').style.display = c ? '' : 'none';
+  cliPuntos();
   if (!c) return;
   document.getElementById('v-cli-nombre').textContent = c.nombre || 'Cliente nuevo';
   document.getElementById('v-cli-det').textContent = [c.doc ? c.doc_tipo + ' ' + c.doc : 'sin documento', COND[c.cond_iva], c.email || '', c.celular ? '📱 ' + c.celular : ''].filter(Boolean).join(' · ');
@@ -4854,6 +4861,30 @@ function cliRender(t) {
   const obliga = t.tot >= TOPE.valor;
   chk.disabled = obliga; chk.checked = obliga || !!c.facturar_a_nombre;
   arca.textContent = obliga ? 'Por el importe, ARCA exige que la factura vaya a su nombre.' : chk.checked ? 'La factura va a ARCA con su nombre y documento.' : '';
+}
+// ── Puntos de las clientas · etapa 1 (v317): solo MOSTRAR el saldo. La base es de Clientes (crm_puntos_*, compartida: no cambiar firmas).
+//    Con la llave apagada (crm_puntos_config.activo) o en un local que no participa no se muestra nada. No suma ni canjea todavía.
+async function ptsConfig() { try { const { data } = await sb.from('crm_puntos_config').select('activo,locales,valor_punto').eq('id', 1).maybeSingle(); PTS.cfg = data || null; } catch (e) { PTS.cfg = null; } cliPuntos(); }
+const ptsOn = () => !!(PTS.cfg && PTS.cfg.activo && (PTS.cfg.locales || []).includes(LOCAL));
+const ptsNum = n => Math.round(Number(n) || 0).toLocaleString('es-AR');
+function cliPuntos() {
+  const el = document.getElementById('v-cli-pts'); if (!el) return;
+  const gid = T.cliente && T.cliente.globalid;
+  if (!gid || !ptsOn()) { el.style.display = 'none'; PTS.clave = null; PTS.saldo = null; return; }
+  const clave = gid + '|' + MODO + '|' + LOCAL;
+  if (PTS.clave !== clave) { PTS.clave = clave; PTS.saldo = null; ptsTraer(gid, clave); }   // una sola consulta por clienta; si falla no reintenta en cada tecla
+  const s = PTS.saldo; if (!s) { el.style.display = 'none'; return; }
+  const disp = Number(s.disponible) || 0, lib = Number(s.por_liberar) || 0, vp = Number(s.valor_punto) || 1;
+  const f = s.proximo_vence ? String(s.proximo_vence).slice(0, 10).split('-').reverse().join('/') : '';
+  el.title = (disp ? 'Tiene ' + ptsNum(disp) + ' puntos para usar' + (vp === 1 ? '' : ' (' + plata(disp * vp) + ')') + '.' : 'Todavía no tiene puntos para usar.') + (lib ? ' Otros ' + ptsNum(lib) + ' son de compras de esta semana: se liberan a los 7 días.' : '') + (f && s.proximo_vence_puntos ? ' El ' + f + ' vencen ' + ptsNum(s.proximo_vence_puntos) + '.' : '');
+  el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><b>' + ptsNum(disp) + '</b> ' + (disp === 1 ? 'punto' : 'puntos') + (lib ? '<span class="pts-lib">+ ' + ptsNum(lib) + ' por liberar</span>' : '');
+  el.style.display = '';
+}
+async function ptsTraer(gid, clave) {
+  let fila = null;
+  try { const { data, error } = await sb.rpc('crm_puntos_saldo', { p_globalid: gid, p_prueba: MODO === 'prueba' }); if (!error) fila = Array.isArray(data) ? data[0] : data; } catch (e) {}
+  if (PTS.clave !== clave) return;   // mientras tanto cambiaron la clienta o el local
+  PTS.saldo = fila || null; cliPuntos();
 }
 function preguntarCliente() {
   // (JP 14-nov) sin texto explicativo: panel celeste con las dos salidas
@@ -6674,7 +6705,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=256"></script>
+<script src="manual.js?v=257"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
