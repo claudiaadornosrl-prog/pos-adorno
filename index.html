@@ -4118,6 +4118,7 @@ function a4HTML(x) {
   if (Number(c.gift_desc) > 0) tot = `<div class="fila"><span>Gift card ya facturada${c.gift_codigos ? ' · ' + esc(c.gift_codigos) : ''}</span><span>- ${plata2(c.gift_desc)}</span></div>` + tot;
   if (x.sena_items && x.sena_items.length) tot += `<div class="et2" style="margin-top:5mm">Artículos señados</div>${x.sena_items.map(d => `<div class="fila"><span>${Number(d.cantidad)} × ${esc(d.descripcion)}</span><span>${plata2(Number(d.cantidad) * Number(d.precio_unit))}</span></div>`).join('')}<div class="mini">${senaValidez(x.c)}</div>`;
   if (re) { const mb = /^Bultos: (\d+)/.exec(c.entrega_nota || ''); const un = det.reduce((t, d) => t + Number(d.cantidad), 0); tot = (mb ? `<div class="fila total"><span>Cantidad de bultos</span><span>${mb[1]}</span></div>` : '') + `<div class="fila"><span>Unidades</span><span>${un}</span></div>` + tot; }
+  if (x.puntos && x.puntos.sumo > 0) tot += `<div class="mini" style="margin-top:3mm"><b>★ Sumaste ${ptsNum(x.puntos.sumo)} puntos</b>${x.puntos.desde ? ' · los podés usar desde el ' + ptsFecha(x.puntos.desde) : ''}${x.puntos.saldo != null ? ' · Tu saldo de puntos: <b>' + ptsNum(x.puntos.saldo) + '</b>' : ''}</div>`;   // igual que pos_pdf.py
   if (c.obs) tot += `<div class="mini" style="margin-top:3mm">${esc(c.obs)}</div>`;
   const frase = nc ? 'Gracias por tu confianza.' : EMPRESA.frase + (pr ? ' Te esperamos para concretarlo.' : '');
   const wa = (li.wa || '').replace(/[+\s]/g, '');
@@ -4756,8 +4757,10 @@ async function compWa(id, tel, nombre, confirmado) {
   }
   if (!c) { pinta('<span>El PDF todavía no está listo. Abrí el comprobante desde Comprobantes y mandalo con el botón de WhatsApp.</span>'); toast('El PDF todavía no está: mandalo después desde Comprobantes', 'error'); return; }
   const que = c.tipo === 'PR' ? 'presupuesto' : c.tipo === 'NC' ? 'nota de crédito' : c.tipo === 'RE' ? 'remito' : c.tipo === 'MA' ? 'comprobante' : 'factura';
+  let ptsTxt = '';   // (3-dic) «sumaste tantos puntos, tu saldo de puntos es tanto»: va en el mensaje del WhatsApp de la PC (la plantilla del WhatsApp del local todavía no lo tiene)
+  try { const xp = (await traerComprobante(id)).puntos; if (xp && xp.sumo > 0) ptsTxt = ' Sumaste ' + ptsNum(xp.sumo) + ' puntos con esta compra' + (xp.saldo != null ? ': tu saldo de puntos es ' + ptsNum(xp.saldo) : '') + (xp.desde ? ' (los nuevos los podés usar desde el ' + ptsFecha(xp.desde) + ')' : '') + '.'; } catch (e) {}
   const porPC = motivo => {   // el camino de antes: el WhatsApp de esta PC, con el link del PDF
-    const link = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hola' + (nombre ? ' ' + pila(nombre) : '') + '! Te mandamos tu ' + que + ' de Claudia Adorno: ' + c.pdf_url + ' ¡Gracias por tu compra!');
+    const link = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hola' + (nombre ? ' ' + pila(nombre) : '') + '! Te mandamos tu ' + que + ' de Claudia Adorno: ' + c.pdf_url + ptsTxt + ' ¡Gracias por tu compra!');
     pinta(`<span>${motivo ? esc(motivo) + ' ' : ''}Se abrió el chat de WhatsApp de esta PC con el comprobante: falta tocar Enviar.</span><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Abrir de nuevo</a>`);
     waAbrir(link);
   };
@@ -6744,7 +6747,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=259"></script>
+<script src="manual.js?v=260"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
