@@ -4880,6 +4880,19 @@ function cliPuntos() {
   el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><b>' + ptsNum(disp) + '</b> ' + (disp === 1 ? 'punto' : 'puntos') + (lib ? '<span class="pts-lib">+ ' + ptsNum(lib) + ' por liberar</span>' : '');
   el.style.display = '';
 }
+// etapa 2 (v318): pos_emitir devuelve 'puntos' → {sumo, disponible, por_liberar, desde} en una compra; {quitados, devueltos, faltaron} en una nota de crédito; {error} si falló (el comprobante sale igual)
+const ptsFecha = f => f ? String(f).slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '';
+function ptsAviso(p) {
+  if (!p) return;
+  if (p.error) return toast('El comprobante salió bien, pero no se pudieron anotar los puntos: ' + p.error + '. Avisale a administración.', 'error');
+  if (p.sumo > 0) return toast('★ Sumó ' + ptsNum(p.sumo) + ' puntos' + (p.desde ? ' (los puede usar desde el ' + ptsFecha(p.desde) + ')' : '') + ' · ahora tiene ' + ptsNum((Number(p.disponible) || 0) + (Number(p.por_liberar) || 0)), 'success');
+  const partes = [];
+  if (p.quitados > 0) partes.push('se le quitaron ' + ptsNum(p.quitados) + ' puntos que había sumado con esa compra');
+  if (p.devueltos > 0) partes.push('se le devolvieron ' + ptsNum(p.devueltos) + ' puntos que había usado');
+  if (p.faltaron > 0) partes.push('OJO: ya había gastado ' + ptsNum(p.faltaron) + ' de los puntos de esa compra y no se le pudieron quitar');
+  if (partes.length) toast('Puntos: ' + partes.join(' · ') + '.', p.faltaron > 0 ? 'error' : 'success');
+}
+const ptsTicket = p => p && p.sumo > 0 ? `<div class="sep"></div><div class="mini" style="text-align:center"><b>★ Sumaste ${ptsNum(p.sumo)} puntos</b>${p.desde ? '<br>Los podés usar desde el ' + ptsFecha(p.desde) : ''}${p.saldo != null ? '<br>Tu saldo de puntos: <b>' + ptsNum(p.saldo) + '</b>' : ''}</div>` : '';
 async function ptsTraer(gid, clave) {
   let fila = null;
   try { const { data, error } = await sb.rpc('crm_puntos_saldo', { p_globalid: gid, p_prueba: MODO === 'prueba' }); if (!error) fila = Array.isArray(data) ? data[0] : data; } catch (e) {}
@@ -5846,6 +5859,7 @@ async function emitir(esNC) {
   for (const pg of pagos) if (pg.detalle && pg.detalle.order_id) mpLlamar('vincular', { order_id: pg.detalle.order_id, comprobante_id: data.id }).catch(() => {});
   if (esNC) await mpDevolverNC(data.id, pagos);
   toast((esNC ? 'Nota de crédito ' : T.tipo === 'RE' ? (T.re_destino ? 'Remito de traslado ' : 'Remito ') : T.tipo === 'PR' ? 'Presupuesto ' : (T.tipo === 'MA' ? 'Comprobante ' : 'Factura ' + T.letra + ' ')) + data.numero_fmt + (T.tipo === 'PR' || T.tipo === 'MA' || T.tipo === 'RE' ? ' emitido' : ' emitida'), 'success');
+  if (data.puntos) setTimeout(() => ptsAviso(data.puntos), 1500);   // puntos de la clienta: lo que sumó la compra o lo que quitó la nota de crédito
   if (data.cai_aviso) setTimeout(() => toast(data.cai_aviso, 'error'), 1800);   // (JP 19-nov) el CAI de remitos está por vencer o se acaban los números
   const eraRE = T.tipo === 'RE'; if (eraRE && T.preremito_id) RM.filtro = T.re_destino ? 'tr' : 'ac';   // (JP 19-nov) el pre-remito emitido pasa al estado siguiente
   stockAplicarTicket(esNC);
@@ -6435,7 +6449,12 @@ async function traerComprobante(id) {
   if (c && c.sena_id) { const r = await sb.from('pos_senas').select('comprobante:comprobante_id(letra,punto_venta,numero)').eq('id', c.sena_id).maybeSingle(); if (r.data && r.data.comprobante) sena_de = r.data.comprobante.letra + ' ' + fmtNum(r.data.comprobante.punto_venta, r.data.comprobante.numero); }
   let remito = null; if (c && c.remito_id) { const r = await sb.from('pos_comprobantes').select('punto_venta,numero').eq('id', c.remito_id).maybeSingle(); if (r.data) remito = fmtNum(r.data.punto_venta, r.data.numero); }
   let vales = []; if (c) { const r = await sb.from('pos_vales').select('codigo,tipo,importe,saldo,estado,para_nombre,de_parte,contacto,canal').eq('comprobante_id', c.id); vales = r.data || []; }
-  return { c, det: det || [], pagos: pagos || [], rel, sena_items, sena_de, vales, remito };
+  let puntos = null;   // lo que sumó esta compra (crm_puntos_mov) y el saldo de hoy; solo con el sistema de puntos prendido
+  if (c && c.cliente_globalid && PTS.cfg && PTS.cfg.activo && (c.tipo === 'FC' || c.tipo === 'MA') && c.estado === 'emitido') { try {
+    const r = await sb.from('crm_puntos_mov').select('puntos,disponible_desde').eq('comprobante_id', c.id).eq('tipo', 'compra').maybeSingle();
+    if (r.data && r.data.puntos > 0) { const q = await sb.rpc('crm_puntos_saldo', { p_globalid: c.cliente_globalid, p_prueba: !!c.es_prueba }); const f = Array.isArray(q.data) ? q.data[0] : q.data; puntos = { sumo: r.data.puntos, desde: r.data.disponible_desde, saldo: f ? (Number(f.disponible) || 0) + (Number(f.por_liberar) || 0) : null }; }
+  } catch (e) {} }
+  return { c, det: det || [], pagos: pagos || [], rel, sena_items, sena_de, vales, remito, puntos };
 }
 function ticketHTML(x) {
   const { c, det, pagos, rel } = x; const mp = Object.fromEntries(MEDIOS.map(m => [m.clave, m.nombre]));
@@ -6467,7 +6486,7 @@ function ticketHTML(x) {
     ${Number(c.descuento_monto) > 0 ? `<div class="fila"><span>Subtotal</span><span>${$(c.subtotal)}</span></div><div class="fila"><span>Descuento${c.descuento_pct > 0 ? ' ' + c.descuento_pct + '%' : ''}</span><span>- ${$(c.descuento_monto)}</span></div>` : ''}
     ${senaUso}${A ? `<div class="fila"><span>Neto gravado</span><span>${plata2(c.neto)}</span></div><div class="fila"><span>IVA 21%</span><span>${plata2(c.iva)}</span></div>` : ''}
     ${trasl ? `<div class="fila total"><span>UNIDADES</span><span>${det.reduce((s, d) => s + Number(d.cantidad), 0)}</span></div>` : `<div class="fila total"><span>TOTAL</span><span>${A ? plata2(c.total) : plata(c.total)}</span></div>`}
-    ${c.letra === 'B' ? `<div class="mini">IVA contenido ${plata2(c.iva)}<br>Otros impuestos nacionales indirectos $ 0,00</div>` : ''}${senaDet}${valesDet}
+    ${c.letra === 'B' ? `<div class="mini">IVA contenido ${plata2(c.iva)}<br>Otros impuestos nacionales indirectos $ 0,00</div>` : ''}${senaDet}${valesDet}${ptsTicket(x.puntos)}
     ${pagos.length ? '<div class="sep"></div>' + pagos.map(p => `<div class="fila"><span>${esc(mp[p.medio] || p.medio)}${p.detalle && p.detalle.usd ? ' · US$ ' + Number(p.detalle.usd) + ' × ' + plata2(p.detalle.tc) : ''}${p.referencia ? ' · ' + esc(p.referencia) : ''}</span><span>${plata(p.importe)}</span></div>`).join('') : ''}
     ${c.obs ? `<div class="sep"></div><div class="mini">${esc(c.obs)}</div>` : ''}
     ${c.estado === 'anulado' ? `<div class="tk-anulado">ANULADO · ${esc(c.anulado_motivo || '')}</div>` : ''}
@@ -6705,7 +6724,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=257"></script>
+<script src="manual.js?v=258"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
