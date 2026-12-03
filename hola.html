@@ -7,11 +7,15 @@
 <title>Claudia Adorno · Hola</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* (3-dic-2026, pedido de JP) Landing del QR / tag NFC del puesto: un solo código que junta reseñas de Google, los dos Instagram,
-     las dos páginas y «Seguí tu compra» (clienta.html?c=código). Es estática: no la genera _generar.py. Se abre con ?c=código del puesto
-     (el mismo de clienta.html); sin código muestra todo menos el ticket. ?l=alcorta|unicenter fuerza el local (para probar). */
-  :root { --blanco:#FFFFFF; --escondite:#EDEAE4; --arena:#E9E2D5; --beige:#C8B89A; --greige:#95867B; --noble:#43464A; --oscuro:#1C1612; --panel:#F7F3EC; --verde:#2f7d4f; }
+  /* (3-dic-2026, pedido de JP) Landing del QR / tag NFC del puesto, en MONEDAS como el rosetón del Hub (misma moneda gruesa:
+     discos apilados + dos caras, gira al tocar y recién ahí abre). Un solo código por puesto que junta: Seguí tu compra
+     (clienta.html?c=código), WhatsApp del local, reseña de Google del local, Instagram oficial e Instagram Atelier.
+     Es estática: no la genera _generar.py. Se abre con ?c=código (el mismo de clienta.html; el local sale de pos_espejo_ver).
+     ?l=alcorta|unicenter fuerza el local (para probar). JP (3-dic): sin las páginas web; el WhatsApp es el del local, como el QR de hoy. */
+  :root { --blanco:#FFFFFF; --escondite:#EDEAE4; --arena:#E9E2D5; --beige:#C8B89A; --greige:#95867B; --noble:#43464A; --oscuro:#1C1612; --panel:#F7F3EC; --ic:#F7F3EC; --verde:#2f7d4f;
+    --pos:#3D7C88; --wa:#5E7F52; --google:#A2702C; --ig:#A3656F; --atelier:#8A7B70; }
   * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
   body { margin:0; background:var(--escondite); color:var(--oscuro); font-family:'Jost',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif; }
   .caja { max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
   .tapa { background:#4A3F35 url('https://cdn.shopify.com/s/files/1/0827/7635/9129/files/mails-fondo-teca.jpg?v=1789414736&width=900') center/cover; padding:16px 16px 12px; }
@@ -21,29 +25,32 @@
   .donde { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:12px; }
   h1 { margin:6px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:27px; line-height:1.2; }
   h1 i { font-style:italic; }
-  .cuerpo { padding:14px 14px 26px; flex:1; }
-  .tit { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--noble); margin:14px 6px 8px; font-weight:500; }
-  .tarj { background:var(--blanco); border-radius:24px; padding:16px; margin-bottom:10px; }
-  .vivo { display:inline-flex; align-items:center; gap:7px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--verde); font-weight:500; margin-bottom:8px; }
-  .vivo i { width:8px; height:8px; border-radius:50%; background:var(--verde); animation:late 1.2s infinite; }
-  .vivo.off { color:var(--greige); } .vivo.off i { background:var(--greige); animation:none; }
-  @keyframes late { 50% { opacity:.25; } }
-  .tarj p { margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--noble); }
-  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; background:var(--oscuro); color:var(--blanco); border:none; border-radius:999px; padding:15px 20px; font-family:inherit; font-size:12px; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; text-align:center; text-decoration:none; }
-  .lista { display:flex; flex-direction:column; gap:8px; }
-  .link { display:flex; align-items:center; gap:14px; background:var(--blanco); border-radius:999px; padding:12px 18px 12px 12px; color:var(--oscuro); text-decoration:none; border:1px solid transparent; transition:border-color .15s, transform .1s; }
-  .link:active { transform:scale(.985); } .link:hover { border-color:var(--beige); }
-  .link .ic { width:44px; height:44px; border-radius:50%; background:var(--panel); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
-  .link .ic svg { width:22px; height:22px; fill:none; stroke:var(--oscuro); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-  .link .tx { flex:1; min-width:0; }
-  .link b { display:block; font-weight:500; font-size:14.5px; }
-  .link span { display:block; font-size:12px; color:var(--greige); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .link .fl { color:var(--beige); font-size:18px; line-height:1; }
-  .link.g .ic { background:#FFF4E5; } .link.ig .ic { background:#FBEAF0; } .link.at .ic { background:var(--arena); }
-  .estr { color:#E0A526; letter-spacing:.08em; font-size:12px; }
-  .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:18px 16px 26px; }
+
+  /* ── el rosetón: la moneda de la compra en el centro y las otras cuatro alrededor ── */
+  .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 0 20px; }
+  .escena { position:relative; width:340px; height:400px; --R:46px; }
+  .mod { position:absolute; z-index:2; width:calc(var(--R) * 2); height:calc(var(--R) * 2); left:calc(50% + var(--x) - var(--R)); top:calc(50% + var(--y) - var(--R)); text-decoration:none; color:var(--oscuro); -webkit-tap-highlight-color:transparent; }
+  .mod.centro { --R:60px; z-index:3; }
+  .mod.oculto { display:none; }
+  .bola { position:relative; display:block; width:100%; height:100%; border-radius:50%; perspective:420px; }
+  .bola svg { width:calc(var(--R) * .86); height:calc(var(--R) * .86); display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+  .moneda { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(20deg) rotateY(0deg); }
+  .canto { position:absolute; inset:0; border-radius:50%; background:color-mix(in srgb, var(--c) 58%, #000); }
+  .canto.b { background:color-mix(in srgb, var(--c) 72%, #000); }
+  .cara { position:absolute; inset:0; border-radius:50%; display:grid; place-items:center; color:var(--ic); -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    background:radial-gradient(circle at 34% 28%, color-mix(in srgb, #fff 30%, var(--c)) 0%, var(--c) 55%, color-mix(in srgb, #000 16%, var(--c)) 100%);
+    box-shadow:inset 0 0 0 2.5px color-mix(in srgb, #fff 24%, var(--c)), inset 0 0 0 4.5px color-mix(in srgb, #000 12%, var(--c)); }
+  .piso { position:absolute; left:12%; right:12%; bottom:-10px; height:12px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.26), transparent); pointer-events:none; }
+  .nom { position:absolute; left:50%; top:calc(100% + 11px); transform:translateX(-50%); width:104px; text-align:center; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; line-height:1.3; color:var(--noble); }
+  .nom small { display:block; text-transform:none; letter-spacing:0; font-size:10.5px; color:var(--greige); margin-top:2px; }
+  /* la moneda del centro late cuando hay un ticket en vivo en el puesto */
+  .mod.vivo .cara { animation:late 1.6s infinite; }
+  @keyframes late { 50% { filter:brightness(1.18); } }
+  .mod.vivo .nom { color:var(--verde); }
+  .mod.vivo .nom small { color:var(--verde); }
+  .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:4px 16px 26px; }
   .pie small { display:block; font-family:'Jost',sans-serif; font-style:normal; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--greige); margin-top:8px; }
-  .ocul { display:none !important; }
+  @media (max-width:360px) { .escena { width:300px; height:380px; --R:42px; } .mod.centro { --R:54px; } }
 </style>
 </head>
 <body>
@@ -55,78 +62,88 @@
     <h1>Hola, <i>qué bueno tenerte</i></h1>
   </div></div>
 
-  <div class="cuerpo">
-    <div class="tarj" id="compra">
-      <div class="vivo off" id="vivo"><i></i><span id="vivo-t">Tu compra</span></div>
-      <p id="compra-t">Mirá lo que te estamos cobrando mientras armamos tu ticket, y dejanos tus datos para recibir la factura.</p>
-      <a class="btn" id="compra-b" href="#">Seguí tu compra</a>
-    </div>
-
-    <div class="tit">Contanos cómo te fue</div>
-    <div class="lista" id="resenas"></div>
-
-    <div class="tit">Seguinos</div>
-    <div class="lista">
-      <a class="link ig" href="https://www.instagram.com/claudiaadornooficial" target="_blank" rel="noopener">
-        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></span>
-        <span class="tx"><b>Instagram Claudia Adorno</b><span>@claudiaadornooficial</span></span><span class="fl">›</span></a>
-      <a class="link ig" href="https://www.instagram.com/atelier.claudiaadorno" target="_blank" rel="noopener">
-        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></span>
-        <span class="tx"><b>Instagram Atelier</b><span>@atelier.claudiaadorno · mobiliario y deco</span></span><span class="fl">›</span></a>
-    </div>
-
-    <div class="tit">Visitanos online</div>
-    <div class="lista">
-      <a class="link" href="https://www.claudiaadorno.com" target="_blank" rel="noopener">
-        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
-        <span class="tx"><b>Tienda Claudia Adorno</b><span>claudiaadorno.com · baño, cocina y hogar</span></span><span class="fl">›</span></a>
-      <a class="link at" href="https://atelierclaudiaadorno.com" target="_blank" rel="noopener">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-6 8 6v11"/><path d="M9 20v-6h6v6"/></svg></span>
-        <span class="tx"><b>Claudia Adorno Atelier</b><span>atelierclaudiaadorno.com · mobiliario y diseño</span></span><span class="fl">›</span></a>
-    </div>
-  </div>
+  <div class="cuerpo"><div class="escena" id="escena"></div></div>
 
   <div class="pie">Lo que elegís, te acompaña.<small>Claudia Adorno</small></div>
 </div>
 
 <script>
   const SUPA = 'https://jfwtiagteuwmyvblgwms.supabase.co', KEY = 'sb_publishable_udSPma98Sw9eskeeLCgdCw_S2vIX0Fk';
-  // Fichas de Google de cada local (place id de Google Maps). El atelier de Libertador todavía no tiene ficha: usa la de Alcorta.
+  // Por local: WhatsApp (el mismo del QR que hoy escanean en el local) y ficha de Google (place id de Google Maps).
+  // El atelier de Libertador todavía no tiene ficha ni WhatsApp propio: usa los de Alcorta.
   const LOC = {
-    alcorta:    { nombre: 'Alcorta Shopping', donde: 'Claudia Adorno · Alcorta',    place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
-    unicenter:  { nombre: 'Unicenter',        donde: 'Claudia Adorno · Unicenter',  place: 'ChIJId6XovGwvJURSLgGOu_Xb0s' },
-    libertador: { nombre: 'Atelier Libertador', donde: 'Claudia Adorno Atelier',   place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
-    oficina:    { nombre: 'Compra online',    donde: 'Claudia Adorno · Online',     place: null }
+    alcorta:    { donde: 'Claudia Adorno · Alcorta',   wa: '5491169784643', wa_t: 'WhatsApp Alcorta',   place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
+    unicenter:  { donde: 'Claudia Adorno · Unicenter', wa: '5491169784741', wa_t: 'WhatsApp Unicenter', place: 'ChIJId6XovGwvJURSLgGOu_Xb0s' },
+    libertador: { donde: 'Claudia Adorno Atelier',     wa: '5491169784643', wa_t: 'WhatsApp Atelier',   place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
+    oficina:    { donde: 'Claudia Adorno · Online',    wa: '5491169784561', wa_t: 'WhatsApp Online',    place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' }
+  };
+  const I = {
+    compra: '<svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+    wa: '<svg viewBox="0 0 24 24"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z"/><path d="M9 10a.5.5 0 0 0 1 0v-1a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>',
+    google: '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'
   };
   const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const q = new URLSearchParams(location.search), C = (q.get('c') || '').trim(); let local = (q.get('l') || '').trim().toLowerCase();
-  const resena = pid => 'https://search.google.com/local/writereview?placeid=' + pid;
+  const L = () => LOC[local] || LOC.alcorta;
 
-  function pintarResenas() {
-    const ids = local && LOC[local] && LOC[local].place ? [local] : ['alcorta', 'unicenter'];
-    $('resenas').innerHTML = ids.map(k => `<a class="link g" href="${resena(LOC[k].place)}" target="_blank" rel="noopener">
-      <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
-      <span class="tx"><b>Dejanos tu reseña en Google</b><span><span class="estr">★★★★★</span> ${ids.length > 1 ? esc(LOC[k].nombre) : 'Nos ayuda muchísimo'}</span></span><span class="fl">›</span></a>`).join('');
+  // moneda gruesa igual a la del Hub: discos de 1 px apilados (el canto) y una cara adelante y otra atrás con el ícono
+  function moneda(ic) {
+    const T = 10; let capas = '';
+    for (let i = 0; i < T; i++) capas += `<span class="canto${i % 2 ? ' b' : ''}" style="transform:translateZ(${(i - (T - 1) / 2).toFixed(1)}px);"></span>`;
+    return `<span class="moneda">${capas}<span class="cara" style="transform:translateZ(${T / 2}px);">${ic}</span><span class="cara" style="transform:rotateY(180deg) translateZ(${T / 2}px);">${ic}</span></span><span class="piso"></span>`;
   }
-  function pintarLocal() { if (local && LOC[local]) $('donde').textContent = LOC[local].donde; pintarResenas(); }
+  // las cuatro de alrededor, en los puntos de un rombo (arriba-izquierda, arriba-derecha, abajo-izquierda, abajo-derecha)
+  const ALR = [[-108, -122], [108, -122], [-108, 122], [108, 122]];
+  function pintar() {
+    const l = L(), conCompra = C.length >= 32;
+    const mods = [
+      { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: 'clienta.html?c=' + encodeURIComponent(C), oculto: !conCompra },
+      { id: 'wa', c: 'var(--wa)', ic: I.wa, nom: l.wa_t, sub: 'escribinos al local', href: 'https://wa.me/' + l.wa },
+      { id: 'google', c: 'var(--google)', ic: I.google, nom: 'Tu reseña', sub: 'en Google ★★★★★', href: 'https://search.google.com/local/writereview?placeid=' + l.place },
+      { id: 'ig', c: 'var(--ig)', ic: I.ig, nom: 'Instagram', sub: '@claudiaadornooficial', href: 'https://www.instagram.com/claudiaadornooficial' },
+      { id: 'atelier', c: 'var(--atelier)', ic: I.ig, nom: 'Instagram Atelier', sub: '@atelier.claudiaadorno', href: 'https://www.instagram.com/atelier.claudiaadorno' }
+    ];
+    let k = 0;
+    $('escena').innerHTML = mods.map(m => {
+      const xy = m.centro ? [0, 0] : ALR[k++];
+      return `<a class="mod${m.centro ? ' centro' : ''}${m.oculto ? ' oculto' : ''}" id="m-${m.id}" href="${esc(m.href)}" style="--c:${m.c};--x:${xy[0]}px;--y:${xy[1]}px" draggable="false">
+        <span class="bola">${moneda(m.ic)}</span><span class="nom">${esc(m.nom)}<small id="s-${m.id}">${esc(m.sub)}</small></span></a>`;
+    }).join('');
+    // sin código no hay compra: las cuatro se acomodan en cuadrado alrededor del centro vacío (quedan igual, el centro queda libre)
+    $('escena').querySelectorAll('.mod').forEach(m => m.addEventListener('click', e => { e.preventDefault(); girarYAbrir(m); }));
+    if (LOC[local]) $('donde').textContent = LOC[local].donde;
+  }
+
+  // como en el Hub (v67): al tocar, la moneda pega una vuelta y recién ahí abre
+  const _rot = a => `rotateX(20deg) rotateY(${a}deg)`;
+  function girarYAbrir(m) {
+    if (m._abriendo) return; m._abriendo = true;
+    let listo = false;
+    const ir = () => { if (listo) return; listo = true; m._abriendo = false; const ext = /^https?:/.test(m.href) && !m.href.startsWith(location.origin); if (ext) window.open(m.href, '_blank', 'noopener'); else location.href = m.href; };
+    const mon = m.querySelector('.moneda');
+    if (!mon || !mon.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { ir(); return; }
+    const a = m._ang || 0, hasta = Math.ceil((a + 300) / 180) * 180;
+    mon.style.transform = _rot(hasta % 360);
+    const anim = mon.animate([{ transform: _rot(a) }, { transform: _rot(hasta) }], { duration: 480, easing: 'cubic-bezier(.45, 0, .25, 1)' });
+    anim.onfinish = () => { m._ang = hasta % 360; ir(); };
+    setTimeout(ir, 1000);
+  }
 
   async function ver() {
     try {
       const r = await fetch(SUPA + '/rest/v1/rpc/pos_espejo_ver', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_codigo: C }) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const v = await r.json(); if (!v) return;
-      if (!local && v.local) { local = v.local; pintarLocal(); }
-      const vivo = v.fase === 'ticket' || v.fase === 'emitida';
-      $('vivo').className = 'vivo' + (vivo ? '' : ' off');
-      $('vivo-t').textContent = v.fase === 'ticket' ? 'Tu compra, en vivo' : v.fase === 'emitida' ? 'Tu compra, lista' : 'Tu compra';
-      $('compra-t').textContent = v.fase === 'ticket' ? 'Ya estamos armando tu ticket: tocá para verlo en tu celular.' : v.fase === 'emitida' ? 'Tu factura está lista: tocá para verla y descargarla.'
-        : 'Mirá lo que te estamos cobrando mientras armamos tu ticket, y dejanos tus datos para recibir la factura.';
-    } catch (e) { /* sin red o puesto dado de baja: la tarjeta queda igual */ }
+      if (!local && v.local && LOC[v.local]) { local = v.local; pintar(); }
+      const vivo = v.fase === 'ticket' || v.fase === 'emitida', m = $('m-compra');
+      m.classList.toggle('vivo', vivo);
+      $('s-compra').textContent = v.fase === 'ticket' ? 'tu ticket, en vivo' : v.fase === 'emitida' ? 'tu factura está lista' : 'lo que te estamos cobrando';
+    } catch (e) { /* sin red o puesto dado de baja: queda como está */ }
   }
 
-  if (C.length >= 32) { $('compra-b').href = 'clienta.html?c=' + encodeURIComponent(C); ver(); setInterval(ver, 5000); }
-  else $('compra').classList.add('ocul');
-  pintarLocal();
+  pintar();
+  if (C.length >= 32) { ver(); setInterval(ver, 5000); }
 </script>
 </body>
 </html>
