@@ -18,17 +18,20 @@
   html, body { overflow-x: hidden; }
   body { margin:0; background:var(--escondite); color:var(--oscuro); font-family:'Jost',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif; }
   .caja { max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
-  .tapa { padding:22px 16px 6px; }
+  .tapa { padding:22px 16px 0; }
   .ppanel { padding:0 16px; text-align:center; }
   .ppanel img { width:136px; height:auto; display:block; margin:0 auto; }
+  .ppanel img.ca { width:150px; margin-top:6px; filter:brightness(.45); }
+  .donde img { height:22px; width:auto; vertical-align:middle; margin-right:8px; }
+  .donde img.alc { filter:brightness(.35); }
   .raya { width:40px; height:1px; background:var(--beige); margin:10px auto; }
-  .donde { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:12px; }
+  .donde { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--oscuro); min-height:22px; display:flex; align-items:center; justify-content:center; }
   h1 { margin:6px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:27px; line-height:1.2; }
   h1 i { font-style:italic; }
 
   /* ── las monedas en tres filas de dos (JP 4-dic: «distribución vertical, 3 x 2») ── */
-  .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 0 20px; }
-  .escena { position:relative; width:340px; height:520px; --R:46px; }
+  .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:0 0 12px; }
+  .escena { position:relative; width:340px; height:500px; --R:46px; }
   .mod { position:absolute; z-index:2; width:calc(var(--R) * 2); height:calc(var(--R) * 2); left:calc(50% + var(--x) - var(--R)); top:calc(50% + var(--y) - var(--R)); text-decoration:none; color:var(--oscuro); -webkit-tap-highlight-color:transparent; }
   .mod.centro { z-index:3; }
   .mod.oculto { display:none; }
@@ -55,7 +58,7 @@
 <body>
 <div class="caja">
   <div class="tapa"><div class="ppanel">
-    <img src="https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png" alt="Claudia Adorno Atelier">
+    <img id="logo" src="https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png" alt="Claudia Adorno Atelier">
     <div class="raya"></div>
     <div class="donde" id="donde">Claudia Adorno</div>
     <h1>Hola, <i>qué bueno tenerte</i></h1>
@@ -71,8 +74,8 @@
   // Por local: WhatsApp (el mismo del QR que hoy escanean en el local) y ficha de Google (place id de Google Maps).
   // El atelier de Libertador todavía no tiene ficha ni WhatsApp propio: usa los de Alcorta.
   const LOC = {
-    alcorta:    { donde: 'Claudia Adorno · Alcorta',   wa: '5491169784643', wa_t: 'WhatsApp Alcorta',   place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
-    unicenter:  { donde: 'Claudia Adorno · Unicenter', wa: '5491169784741', wa_t: 'WhatsApp Unicenter', place: 'ChIJId6XovGwvJURSLgGOu_Xb0s' },
+    alcorta:    { donde: 'Alcorta', logo: 'https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-alcorta.png', cls: 'alc', wa: '5491169784643', wa_t: 'WhatsApp Alcorta',   place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
+    unicenter:  { donde: 'Unicenter', logo: 'https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-unicenter-marca.svg', wa: '5491169784741', wa_t: 'WhatsApp Unicenter', place: 'ChIJId6XovGwvJURSLgGOu_Xb0s' },
     libertador: { donde: 'Claudia Adorno Atelier',     wa: '5491169784643', wa_t: 'WhatsApp Atelier',   place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' },
     oficina:    { donde: 'Claudia Adorno · Online',    wa: '5491169784561', wa_t: 'WhatsApp Online',    place: 'ChIJQ1AEa2W1vJURkQcQqo_r39k' }
   };
@@ -116,7 +119,12 @@
     }).join('');
     // sin código no hay compra: las cuatro se acomodan en cuadrado alrededor del centro vacío (quedan igual, el centro queda libre)
     $('escena').querySelectorAll('.mod').forEach(m => m.addEventListener('click', e => { e.preventDefault(); girarYAbrir(m); }));
-    if (LOC[local]) $('donde').textContent = LOC[local].donde;
+    if (LOC[local]) {
+      const l = LOC[local], ca = !!l.logo;  // Alcorta y Unicenter: logo Claudia Adorno arriba y el local con su logo abajo (JP 4-dic); Atelier y Online: el logo del Atelier
+      $('logo').src = ca ? 'logo-ca.png' : 'https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png';
+      $('logo').alt = ca ? 'Claudia Adorno' : 'Claudia Adorno Atelier'; $('logo').className = ca ? 'ca' : '';
+      $('donde').innerHTML = (ca ? `<img src="${l.logo}" alt="" class="${l.cls || ''}">` : '') + esc(l.donde);
+    }
   }
 
   // como en el Hub (v67): al tocar, la moneda pega una vuelta y recién ahí abre
