@@ -956,6 +956,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid #cbd5e1; border-top-color: var(--primary); border-radius: 50%; animation: gir 1s linear infinite; vertical-align: middle; margin-right: 6px; } @keyframes gir { to { transform: rotate(360deg); } }
 .cl-res { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow: auto; } .cl-res.sug { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 50; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.14); } .cli { position: relative; }
 .cl-it { display: flex; gap: 10px; align-items: center; text-align: left; background: #f8fafc; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; } .cl-it:hover { border-color: var(--primary); } .cl-it .ico { color: var(--muted); }
+.cl-it.cl-wa { background: #f0fdf4; } .cl-it.cl-wa > svg { flex: none; color: #15803d; } .cl-it.cl-wa:hover { border-color: #16a34a; }
+#v-cli-doc.pide-dni::placeholder { color: #15803d; font-weight: 600; }
+.cli-mail .cm-tog.falta-wa { position: relative; } .cli-mail .cm-tog.falta-wa::after { content: ''; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 999px; background: #f59e0b; border: 2px solid #fff; }
 .medios { display: flex; flex-direction: column; gap: 6px; }
 /* (JP 6-nov) El renglón de pago va SIEMPRE en una sola línea: medio · ícono · zona (Point, vale, dólares) · importe · botón; si no entra, se desplaza a lo ancho */
 .medios { overflow-x: auto; overflow-y: hidden; } .medio { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin-bottom: 4px; }
@@ -4485,8 +4488,9 @@ function usarCliente(c) {
   if (T.tipo === 'NC' && !T.nc_de && T.letra !== 'X' && T.letra !== LETRA_COND[T.cliente.cond_iva]) vTipo('NC', LETRA_COND[T.cliente.cond_iva]);   // NC sin factura: la letra la da el cliente
   vRender(); document.getElementById('v-q').focus();
   vSenasOfrecer(T.cliente); vRemitosOfrecer(T.cliente);
+  waCtUnir();
 }
-function quitarCliente() { T.cliente = null; T.puntos = 0; if (T.tipo === 'FC' && T.letra === 'A') vTipo('FC', 'B'); vRender(); document.getElementById('v-cli-doc').focus(); }
+function quitarCliente() { T.cliente = null; T.puntos = 0; waCtSoltar(); if (T.tipo === 'FC' && T.letra === 'A') vTipo('FC', 'B'); vRender(); document.getElementById('v-cli-doc').focus(); }
 // Desplegable con las 5 coincidencias mientras escribe (JP 6-nov): nombre, DNI o CUIT; Enter toma la primera
 const cuitGuion = d => d.length === 11 ? d.slice(0, 2) + '-' + d.slice(2, 10) + '-' + d.slice(10) : d;
 const cuitesDe = d => d.length === 11 ? [d, cuitGuion(d)] : [d];   // el CUIT puede estar guardado con o sin guiones
@@ -4498,11 +4502,33 @@ function cliSugerir() {
     const dig = q.replace(/\D/g, ''); const soloNum = dig.length === q.replace(/[\s.-]/g, '').length;
     // (25-nov, Clientes con OK de JP) por la función con índice: con la sesión del local (RLS) el ilike directo no usa los índices
     const qq = sb.rpc('crm_buscar_clientes', soloNum ? { p_dni_empieza: dig, p_cuit_contiene: cuitesDe(dig), p_orden: 'ultima', p_limite: 5 } : { p_texto: q, p_campos: ['nombre'], p_orden: 'ultima', p_limite: 5 });
-    const { data } = await qq; if (document.getElementById('v-cli-doc').value.trim() !== q) return;
-    _cliSug = data || []; const b = document.getElementById('v-cli-sug'); if (!b) return;
-    if (!_cliSug.length) { b.style.display = ''; b.innerHTML = `<div class="mini" style="padding:6px 10px">Ningún cliente con «${esc(q)}»${soloNum && dig.length >= 7 ? ' · Enter para darlo de alta' : ''}</div>`; return; }
-    b.style.display = ''; b.innerHTML = _cliSug.map((c, i) => `<button class="cl-it" onclick="cliSugElegir(${i})">${_i('user') || ''}<span><b>${esc(c.nombre_completo || (c.apellido + ' ' + c.nombre))}</b><div class="mini">${c.dni ? 'DNI ' + esc(c.dni) : c.cuit ? 'CUIT ' + esc(c.cuit) : 'sin documento'}${c.ultima_compra_fecha ? ' · última compra ' + fechaAR(String(c.ultima_compra_fecha).slice(0, 10)) : ''}${c.celular ? ' · ' + esc(c.celular) : ''}</div></span></button>`).join('');
+    // (JP 3-dic) por nombre también trae a quienes le escribieron al WhatsApp del local y todavía no tienen ficha: se eligen y se les pide el DNI
+    const [{ data }, wr] = await Promise.all([qq, soloNum ? { data: [] } : sb.rpc('pos_wa_contactos', { p_local: LOCAL, p_texto: q }).then(r => r, () => ({ data: [] }))]); if (document.getElementById('v-cli-doc').value.trim() !== q) return;
+    _cliSug = data || []; _waSug = Array.isArray(wr && wr.data) ? wr.data : []; const b = document.getElementById('v-cli-sug'); if (!b) return;
+    const waHtml = _waSug.map((w, i) => `<button class="cl-it cl-wa" onclick="waCtElegir(${i})" title="Le escribió al WhatsApp del local y todavía no tiene ficha: elegila y pedile el DNI">${WA_SVG}<span><b>${esc(tit(w.nombre))}</b><div class="mini">escribió por WhatsApp${w.ultima ? ' el ' + fechaAR(String(w.ultima).slice(0, 10)) : ''} · ${esc(pdWaFmt(w.celular))} · sin ficha</div></span></button>`).join('');
+    if (!_cliSug.length) { b.style.display = ''; b.innerHTML = `<div class="mini" style="padding:6px 10px">Ningún cliente con «${esc(q)}»${soloNum && dig.length >= 7 ? ' · Enter para darlo de alta' : ''}</div>` + waHtml; return; }
+    b.style.display = ''; b.innerHTML = waHtml; b.insertAdjacentHTML('afterbegin', _cliSug.map((c, i) => `<button class="cl-it" onclick="cliSugElegir(${i})">${_i('user') || ''}<span><b>${esc(c.nombre_completo || (c.apellido + ' ' + c.nombre))}</b><div class="mini">${c.dni ? 'DNI ' + esc(c.dni) : c.cuit ? 'CUIT ' + esc(c.cuit) : 'sin documento'}${c.ultima_compra_fecha ? ' · última compra ' + fechaAR(String(c.ultima_compra_fecha).slice(0, 10)) : ''}${c.celular ? ' · ' + esc(c.celular) : ''}</div></span></button>`).join(''));
   }, 300);
+}
+// ── WhatsApp ↔ ficha (JP 3-dic) ── el hilo es el número: quien le escribió al local queda unido a su ficha cuando el celular entra en la ficha.
+// Se elige el contacto en el desplegable, se pide el DNI y: si la ficha existe se le guarda ese celular; si es nueva, nace con el nombre y el celular.
+let _waSug = [], WA_CT = null;
+const waCtVive = () => WA_CT && Date.now() - WA_CT.at < 10 * 60000 ? WA_CT : (WA_CT = null);
+function waCtPh() { const d = document.getElementById('v-cli-doc'); if (!d) return; const w = waCtVive(); d.placeholder = w ? 'DNI de ' + tit(w.nombre) + ' · escribilo o escaneá el DNI' : 'Cliente: DNI, CUIT o nombre · o escaneá el DNI'; d.classList.toggle('pide-dni', !!w); }
+function waCtSoltar() { WA_CT = null; waCtPh(); }
+function waCtElegir(i) { const w = _waSug[i]; if (!w) return; WA_CT = { nombre: w.nombre, celular: String(w.celular || '').replace(/\D/g, '').slice(-10), at: Date.now() }; const d = document.getElementById('v-cli-doc'); d.value = ''; cliSugCerrar(); waCtPh(); d.focus(); toast('Pedile el DNI a ' + tit(w.nombre) + ': con eso su WhatsApp queda unido a la ficha', 'info'); }
+async function waCtUnir() {   // el cliente ya está en el ticket (ficha existente)
+  const w = waCtVive(), c = T.cliente; if (!w || !c || c.nuevo) return; waCtSoltar();
+  const f = c.ficha, tiene = String(c.celular || '').replace(/\D/g, '').slice(-10), quien = pila(c.nombre || '') || 'la clienta';
+  if (tiene === w.celular) { toast('El WhatsApp de la charla ya estaba en la ficha de ' + quien, 'success'); return; }
+  if (tiene) { toast('La ficha de ' + quien + ' ya tiene otro WhatsApp (' + pdWaFmt(tiene) + '). Si cambió de número, cambialo en la casilla de WhatsApp: el de la charla es ' + pdWaFmt(w.celular), 'error'); return; }
+  if (!f || !c.doc) { toast('No pude guardar el WhatsApp en la ficha de ' + quien + ': cargalo en la casilla de WhatsApp (' + pdWaFmt(w.celular) + ')', 'error'); return; }
+  const p = { globalid: c.globalid || null, local: LOCAL, doc_tipo: c.doc_tipo, doc: c.doc, cond_iva: c.cond_iva, apellido: f.apellido || f.nombre_completo || c.nombre, nombre: f.apellido ? f.nombre : '', email: f.email, celular: w.celular,
+    fecha_nacimiento: f.fecha_nacimiento || null, sexo: f.sexo, direccion: f.direccion, localidad: f.localidad, provincia: f.provincia, codigo_postal: f.codigo_postal };
+  const { data, error } = await sb.rpc('pos_cliente_guardar', { p });
+  if (error) { toast('No pude guardar el WhatsApp en la ficha: ' + error.message.replace(/^.*?: /, ''), 'error'); return; }
+  if (T.cliente !== c) return; c.celular = w.celular; if (data) c.ficha = data;
+  toast('Listo: el WhatsApp de la charla quedó unido a la ficha de ' + quien, 'success'); vRender();
 }
 function cliSugElegir(i) { const c = _cliSug[i]; if (!c) return; document.getElementById('v-cli-doc').value = ''; cliSugCerrar(); usarCliente(c); }
 function cliEnter() { const q = document.getElementById('v-cli-doc').value.trim(); if (parseDNI(q)) { cliSugCerrar(); cliBuscar(); return; } const dig = q.replace(/\D/g, ''); if (_cliSug.length && (dig.length < 7 || !/^[\d.\s-]+$/.test(q))) { cliSugElegir(0); return; } cliSugCerrar(); cliBuscar(); }
@@ -4523,7 +4549,9 @@ async function cliBuscar(txt) {
   // (JP 9-nov) alta rápida: queda el DNI en el ticket y abajo las casillas de nombre y mail; la ficha completa se abre tocando el cliente
   T.cliente = { globalid: null, nombre: '', doc_tipo: 'DNI', doc: dig, cond_iva: 'CF', email: null, celular: null, facturar_a_nombre: false, nuevo: true, scan: dni || null }; T.sin_cliente = false;
   if (T.tipo === 'FC' && T.letra !== 'B') vTipo('FC', 'B');
+  const wct = waCtVive(); if (wct) { T.cliente.celular = wct.celular; T.cliente.deWa = true; waCtSoltar(); }
   vRender();
+  if (wct && !(dni && dni.apellido)) { const nn = document.getElementById('v-nom'); nn.value = tit(wct.nombre); nn.focus(); nn.select(); toast('Cliente nuevo con el WhatsApp de la charla: revisá el nombre y dale Enter', 'info'); return; }
   if (dni && dni.apellido) { document.getElementById('v-nom').value = [dni.nombre, dni.apellido].filter(Boolean).join(' '); T.cliente.partes = { apellido: dni.apellido, nombre: dni.nombre || '' }; await nomGuardar(); document.getElementById('v-q').focus(); }
   else document.getElementById('v-nom').focus();
 }
@@ -4712,11 +4740,11 @@ function mailRender() {
   box.style.display = c ? '' : 'none'; if (!c) return;
   const wa = T.canal === 'wa', tog = document.getElementById('v-mail-tog');
   box.classList.toggle('wa', wa); document.getElementById('v-mail-ico').innerHTML = wa ? WA_SVG : _i('mail');
-  tog.innerHTML = wa ? _i('mail') : WA_SVG; tog.title = wa ? 'Volver a mandarlo por mail' : 'Mandarlo por WhatsApp';
+  tog.innerHTML = wa ? _i('mail') : WA_SVG; tog.title = wa ? 'Volver a mandarlo por mail' : c.celular ? 'Mandarlo por WhatsApp' : 'Esta clienta no tiene WhatsApp cargado: pedíselo y cargalo acá'; tog.classList.toggle('falta-wa', !wa && !c.celular && !c.nuevo);
   inp.type = wa ? 'tel' : 'email'; inp.inputMode = wa ? 'tel' : 'email'; inp.placeholder = wa ? 'WhatsApp del cliente: código de área y número · acá se manda el comprobante' : 'Mail del cliente (opcional) · acá se manda la factura';
   if (document.activeElement !== inp) inp.value = (wa ? c.celular : c.email) || '';
   if (!wa && T.sinMail && document.activeElement !== inp) inp.value = '';
-  box.classList.remove('falta'); box.classList.remove('mal'); st.textContent = !wa && T.sinMail ? 'sale sin mail' : (wa ? c.celular : c.email) ? '' : 'opcional';
+  box.classList.remove('falta'); box.classList.remove('mal'); st.textContent = !wa && T.sinMail ? 'sale sin mail' : (wa ? c.celular : c.email) ? '' : wa ? 'pedile el WhatsApp' : 'opcional';
 }
 const WA_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>';
 async function canalToggle() {
@@ -4738,6 +4766,7 @@ async function celGuardar() {
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
   c.celular = v; if (data) { c.ficha = data; if (data.globalid) c.globalid = data.globalid; }
   toast('WhatsApp guardado en la ficha', 'success'); vRender();
+  sb.rpc('pos_wa_contactos', { p_local: LOCAL, p_celular: v }).then(({ data: ya }) => { if (Array.isArray(ya) && ya.length) toast('Ese WhatsApp ya le escribió al local' + (ya[0].nombre ? ' (agendado como ' + tit(ya[0].nombre) + ')' : '') + ': la charla quedó unida a esta ficha', 'success'); }, () => {});
 }
 // Después de emitir (o desde el comprobante abierto): espera el PDF y lo manda por el WhatsApp DEL LOCAL con el sistema de Clientes
 // (JP 25-nov: «tiene que ir al módulo de clientes, donde pusimos el sistema de mensajes»): Edge wa-enviar, accion 'comprobante'.
@@ -4853,7 +4882,7 @@ async function mailGuardar() {
   toast('Mail guardado en la ficha', 'success'); vRender();
 }
 function cliRender(t) {
-  mailRender();
+  mailRender(); waCtPh();
   const c = T.cliente;
   document.getElementById('v-cli').classList.toggle('con', !!c);
   document.getElementById('v-cli-sin').style.display = c ? 'none' : '';
@@ -6748,7 +6777,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=264"></script>
+<script src="manual.js?v=265"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
