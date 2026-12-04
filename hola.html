@@ -17,21 +17,21 @@
   * { box-sizing: border-box; }
   html, body { overflow-x: hidden; }
   body { margin:0; background:var(--escondite); color:var(--oscuro); font-family:'Jost',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif; }
-  .caja { max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
-  .tapa { padding:22px 16px 0; }
+  .caja { max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  .tapa { padding:18px 16px 0; }
   .ppanel { padding:0 16px; text-align:center; }
   .ppanel img { width:136px; height:auto; display:block; margin:0 auto; }
   .ppanel img.ca { width:150px; margin-top:6px; filter:brightness(.45); }
   .donde img { display:inline-block; height:22px; width:auto; margin:0 8px 0 0; }
   .donde img.alc { filter:brightness(.35); }
-  .raya { width:40px; height:1px; background:var(--beige); margin:10px auto; }
+  .raya { width:40px; height:1px; background:var(--beige); margin:14px auto; }
   .donde { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--oscuro); min-height:22px; display:flex; align-items:center; justify-content:center; }
-  h1 { margin:6px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:27px; line-height:1.2; }
+  h1 { margin:14px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:27px; line-height:1.2; }
   h1 i { font-style:italic; }
 
   /* ── las monedas en tres filas de dos (JP 4-dic: «distribución vertical, 3 x 2») ── */
-  .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:0 0 12px; }
-  .escena { position:relative; width:340px; height:500px; --R:46px; }
+  .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:0; }
+  .escena { position:relative; width:340px; height:450px; --R:46px; }
   .mod { position:absolute; z-index:2; width:calc(var(--R) * 2); height:calc(var(--R) * 2); left:calc(50% + var(--x) - var(--R)); top:calc(50% + var(--y) - var(--R)); text-decoration:none; color:var(--oscuro); -webkit-tap-highlight-color:transparent; }
   .mod.centro { z-index:3; }
   .mod.oculto { display:none; }
@@ -51,8 +51,8 @@
   @keyframes late { 50% { filter:brightness(1.18); } }
   .mod.vivo .nom { color:var(--verde); }
   .mod.vivo .nom small { color:var(--verde); }
-  .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:4px 16px 26px; }
-  @media (max-width:360px) { .escena { width:300px; height:500px; --R:42px; } }
+  .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:0 16px 12px; }
+  @media (max-width:360px) { .escena { width:300px; height:430px; --R:42px; } }
 </style>
 </head>
 <body>
@@ -99,7 +99,7 @@
     return `<span class="moneda">${capas}<span class="cara" style="transform:translateZ(${T / 2}px);">${ic}</span><span class="cara" style="transform:rotateY(180deg) translateZ(${T / 2}px);">${ic}</span></span><span class="piso"></span>`;
   }
   // tres filas de dos, todas del mismo tamaño; las que faltan (sin código) corren un lugar
-  const ALR = [[-80, -172], [80, -172], [-80, 0], [80, 0], [-80, 172], [80, 172]];
+  const ALR = [[-80, -150], [80, -150], [-80, 0], [80, 0], [-80, 150], [80, 150]];
   function pintar() {
     const l = L(), conCompra = C.length >= 32;
     const mods = [
