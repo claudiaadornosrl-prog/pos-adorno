@@ -809,6 +809,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-pts { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; border: 1px solid #f59e0b; background: #fde68a; color: #78350f; font-size: 14px; white-space: nowrap; cursor: default; }
 .pts-fila .pts-usar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pts-fila .pts-usar > svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .pts-fila .dval { width: 92px; text-align: right; }
 .cli-tope { border-color: #7dd3fc; background: #e0f2fe; color: #075985; flex-direction: column; align-items: flex-start; gap: 0; border-radius: 16px; line-height: 1.2; } .cli-tope .mini { font-size: 12px; color: #075985; }
+.cli-tags { flex: none; display: inline-flex; gap: 6px; flex-wrap: wrap; } .cli-tag { padding: 5px 12px; border-radius: 999px; border: 1px solid #c4b5fd; background: #ede9fe; color: #5b21b6; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tope-fila { margin: -2px 0 6px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #dcfce7; color: #166534; } .tope-fila.pasa { background: #fee2e2; color: #991b1b; }
 .cli-pts svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .cli-pts b { font-size: 15px; } .cli-pts .pts-lib { margin-left: 4px; padding-left: 8px; border-left: 1px solid #f59e0b; font-size: 12.5px; }
 @media (max-width: 700px) { .cli-con:has(.cli-pts:not([style*="none"])) { flex-wrap: wrap; } .cli-pts { order: 9; flex: 1 0 100%; justify-content: center; margin-top: 6px; } }   /* en el celular la pastilla va en su propio renglón: al lado aplastaba los datos */
@@ -1087,6 +1088,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div><div class="cli-veto" id="v-cli-veto" style="display:none"></div></div>
               <span class="cli-pts" id="v-cli-pts" style="display:none" onclick="event.stopPropagation()"></span>
               <span class="cli-pts cli-tope" id="v-cli-tope" style="display:none" onclick="event.stopPropagation()"></span>
+              <span class="cli-tags" id="v-cli-tags" style="display:none" onclick="event.stopPropagation()"></span>
               <label class="mini cli-chk" id="v-cli-anombre-lb" style="display:none" onclick="event.stopPropagation()" title="Solo si el cliente pide la factura con sus datos"><input type="checkbox" id="v-cli-anombre" onchange="T.cliente.facturar_a_nombre=this.checked;vRender()"> a su nombre</label>
               <button class="btn ico chico cli-x" onclick="event.stopPropagation();quitarCliente()" title="Sacar el cliente del ticket" aria-label="Sacar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
             <div id="v-cli-sug" class="cl-res sug" style="display:none"></div>
@@ -4901,7 +4903,7 @@ function cliRender(t) {
   document.getElementById('v-cli').classList.toggle('con', !!c); if (!c) document.getElementById('v-cli').classList.remove('vetado');
   document.getElementById('v-cli-sin').style.display = c ? 'none' : '';
   document.getElementById('v-cli-con').style.display = c ? '' : 'none';
-  cliPuntos(); cliTope();
+  cliPuntos(); cliTope(); cliTags();
   if (!c) return;
   document.getElementById('v-cli-nombre').textContent = c.nombre || 'Cliente nuevo';
   { const ve = document.getElementById('v-cli-veto'); document.getElementById('v-cli').classList.toggle('vetado', !!c.veto); ve.style.display = c.veto ? '' : 'none'; ve.textContent = c.veto ? 'VETADO · no se le puede facturar · ' + (c.veto.motivo || 'sin motivo cargado') : ''; }
@@ -5043,13 +5045,19 @@ async function topeTraer(gid) {
   try { const { data, error } = await sb.rpc('crm_descuento_tope', { p_globalid: gid }); if (!error) fila = Array.isArray(data) ? data[0] : data; } catch (e) {}
   if (TOPE_C.clave !== gid) return; TOPE_C.fila = fila || null; vRender();
 }
+// (JP 4-dic) las etiquetas de la ficha (VIP, Frecuente…) al lado de los puntos y del descuento
+function cliTags() {
+  const el = document.getElementById('v-cli-tags'); if (!el) return; const f = T.cliente && T.cliente.ficha, tg = f && Array.isArray(f.tags) ? f.tags.filter(Boolean) : [];
+  el.style.display = tg.length ? '' : 'none'; el.innerHTML = tg.map(x => '<span class="cli-tag">' + esc(x) + '</span>').join('');
+}
 function cliTope() {
   const el = document.getElementById('v-cli-tope'); if (!el) return; const gid = ptsGid();
   if (!gid) { el.style.display = 'none'; TOPE_C = { clave: null, fila: null }; return; }
   if (TOPE_C.clave !== gid) { TOPE_C = { clave: gid, fila: null }; topeTraer(gid); }
   const f = TOPE_C.fila; if (!f) { el.style.display = 'none'; return; }
   const pct = Number(f.tope_pct) || 0;
-  el.innerHTML = '<b>' + (pct ? 'Descuento hasta ' + pctTxt(pct) + ' %' : 'Sin descuento por compras') + '</b>' + (f.falta != null && f.proximo_pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
+  if (pct <= 0) { el.style.display = 'none'; return; }   // (JP 4-dic) si no tiene descuento, no se muestra nada
+  el.innerHTML = '<b>Descuento hasta ' + pctTxt(pct) + ' %</b>' + (f.falta != null && f.proximo_pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
   el.title = 'Compró ' + plata(f.gastado) + ' en los últimos ' + (f.dias || 360) + ' días. Por eso se le puede hacer hasta ' + pctTxt(pct) + ' % de descuento.';
   el.style.display = '';
 }
@@ -5059,7 +5067,7 @@ function topeFila(t) {
   if (!usa) { el.style.display = 'none'; return; }
   const pct = Number(f.tope_pct) || 0, pasa = usa > pct + 0.005;
   el.className = 'tope-fila' + (pasa ? ' pasa' : ''); el.style.display = '';
-  el.textContent = pasa ? 'El descuento de este ticket (' + pctTxt(usa) + ' %) pasa lo que se le puede hacer a esta clienta (' + pctTxt(pct) + ' %) · al emitir va a pedir autorización' : 'Descuento de ' + pctTxt(usa) + ' %: dentro de lo que se le puede hacer (hasta ' + pctTxt(pct) + ' %)';
+  el.textContent = pasa && pct <= 0 ? 'Esta clienta todavía no tiene descuento por compras: el descuento de este ticket (' + pctTxt(usa) + ' %) va a pedir autorización al emitir' : pasa ? 'El descuento de este ticket (' + pctTxt(usa) + ' %) pasa lo que se le puede hacer a esta clienta (' + pctTxt(pct) + ' %) · al emitir va a pedir autorización' : 'Descuento de ' + pctTxt(usa) + ' %: dentro de lo que se le puede hacer (hasta ' + pctTxt(pct) + ' %)';
 }
 function cliPuntos() {
   const el = document.getElementById('v-cli-pts'); if (!el) return;
@@ -5091,7 +5099,7 @@ async function ptsTraer(gid, clave) {
   let fila = null;
   try { const { data, error } = await sb.rpc('crm_puntos_saldo', { p_globalid: gid, p_prueba: MODO === 'prueba' }); if (!error) fila = Array.isArray(data) ? data[0] : data; } catch (e) {}
   if (PTS.clave !== clave) return;   // mientras tanto cambiaron la clienta o el local
-  PTS.saldo = fila || null; cliPuntos();
+  PTS.saldo = fila || null; vRender();   // (4-dic) todo el ticket: el renglón «Usar puntos» depende del saldo y antes no aparecía hasta tocar otra cosa
 }
 function preguntarCliente() {
   // (JP 14-nov) sin texto explicativo: panel celeste con las dos salidas
@@ -6921,7 +6929,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=271"></script>
+<script src="manual.js?v=272"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
