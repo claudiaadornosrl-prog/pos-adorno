@@ -26,9 +26,9 @@
   h1 { margin:6px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:27px; line-height:1.2; }
   h1 i { font-style:italic; }
 
-  /* ── las monedas en dos filas de tres (JP 3-dic: «mejor dos filas x 3») ── */
+  /* ── las monedas en tres filas de dos (JP 4-dic: «distribución vertical, 3 x 2») ── */
   .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 0 20px; }
-  .escena { position:relative; width:340px; height:330px; --R:46px; }
+  .escena { position:relative; width:340px; height:520px; --R:46px; }
   .mod { position:absolute; z-index:2; width:calc(var(--R) * 2); height:calc(var(--R) * 2); left:calc(50% + var(--x) - var(--R)); top:calc(50% + var(--y) - var(--R)); text-decoration:none; color:var(--oscuro); -webkit-tap-highlight-color:transparent; }
   .mod.centro { z-index:3; }
   .mod.oculto { display:none; }
@@ -49,7 +49,7 @@
   .mod.vivo .nom { color:var(--verde); }
   .mod.vivo .nom small { color:var(--verde); }
   .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:4px 16px 26px; }
-  @media (max-width:360px) { .escena { width:300px; height:320px; --R:42px; } }
+  @media (max-width:360px) { .escena { width:300px; height:500px; --R:42px; } }
 </style>
 </head>
 <body>
@@ -95,8 +95,8 @@
     for (let i = 0; i < T; i++) capas += `<span class="canto${i % 2 ? ' b' : ''}" style="transform:translateZ(${(i - (T - 1) / 2).toFixed(1)}px);"></span>`;
     return `<span class="moneda">${capas}<span class="cara" style="transform:translateZ(${T / 2}px);">${ic}</span><span class="cara" style="transform:rotateY(180deg) translateZ(${T / 2}px);">${ic}</span></span><span class="piso"></span>`;
   }
-  // dos filas de tres, todas del mismo tamaño; las que faltan (sin código) corren un lugar
-  const ALR = [[-112, -92], [0, -92], [112, -92], [-112, 88], [0, 88], [112, 88]];
+  // tres filas de dos, todas del mismo tamaño; las que faltan (sin código) corren un lugar
+  const ALR = [[-80, -172], [80, -172], [-80, 0], [80, 0], [-80, 172], [80, 172]];
   function pintar() {
     const l = L(), conCompra = C.length >= 32;
     const mods = [
