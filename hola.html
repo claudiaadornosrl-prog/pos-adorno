@@ -26,11 +26,11 @@
   h1 { margin:6px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:27px; line-height:1.2; }
   h1 i { font-style:italic; }
 
-  /* ── el rosetón: la moneda de la compra en el centro y las otras cinco alrededor ── */
+  /* ── las monedas en dos filas de tres (JP 3-dic: «mejor dos filas x 3») ── */
   .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 0 20px; }
-  .escena { position:relative; width:340px; height:470px; --R:46px; }
+  .escena { position:relative; width:340px; height:330px; --R:46px; }
   .mod { position:absolute; z-index:2; width:calc(var(--R) * 2); height:calc(var(--R) * 2); left:calc(50% + var(--x) - var(--R)); top:calc(50% + var(--y) - var(--R)); text-decoration:none; color:var(--oscuro); -webkit-tap-highlight-color:transparent; }
-  .mod.centro { --R:60px; z-index:3; }
+  .mod.centro { z-index:3; }
   .mod.oculto { display:none; }
   .bola { position:relative; display:block; width:100%; height:100%; border-radius:50%; perspective:420px; }
   .bola svg { width:calc(var(--R) * .86); height:calc(var(--R) * .86); display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
@@ -49,7 +49,7 @@
   .mod.vivo .nom { color:var(--verde); }
   .mod.vivo .nom small { color:var(--verde); }
   .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:4px 16px 26px; }
-  @media (max-width:360px) { .escena { width:300px; height:450px; --R:42px; } .mod.centro { --R:54px; } }
+  @media (max-width:360px) { .escena { width:300px; height:320px; --R:42px; } }
 </style>
 </head>
 <body>
@@ -95,22 +95,22 @@
     for (let i = 0; i < T; i++) capas += `<span class="canto${i % 2 ? ' b' : ''}" style="transform:translateZ(${(i - (T - 1) / 2).toFixed(1)}px);"></span>`;
     return `<span class="moneda">${capas}<span class="cara" style="transform:translateZ(${T / 2}px);">${ic}</span><span class="cara" style="transform:rotateY(180deg) translateZ(${T / 2}px);">${ic}</span></span><span class="piso"></span>`;
   }
-  // las cinco de alrededor: dos arriba, dos a los costados (un poco más abajo del centro) y una en el medio abajo; sin la de Mercado Pago, las que siguen corren un lugar
-  const ALR = [[-110, -132], [110, -132], [-120, 30], [120, 30], [0, 178]];
+  // dos filas de tres, todas del mismo tamaño; las que faltan (sin código) corren un lugar
+  const ALR = [[-112, -92], [0, -92], [112, -92], [-112, 88], [0, 88], [112, 88]];
   function pintar() {
     const l = L(), conCompra = C.length >= 32;
     const mods = [
       { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: 'clienta.html?c=' + encodeURIComponent(C), oculto: !conCompra },
+      { id: 'mp', c: 'var(--mp)', ic: I.mp, nom: 'Pagá con Mercado Pago', sub: 'el QR de esta caja', href: 'https://mpago.la/pos/' + MPQR[C], oculto: !MPQR[C] },
       { id: 'wa', c: 'var(--wa)', ic: I.wa, nom: l.wa_t, sub: 'escribinos al local', href: 'https://wa.me/' + l.wa },
       { id: 'google', c: 'var(--google)', ic: I.google, nom: 'Tu reseña', sub: 'en Google ★★★★★', href: 'https://search.google.com/local/writereview?placeid=' + l.place },
-      { id: 'mp', c: 'var(--mp)', ic: I.mp, nom: 'Pagá con Mercado Pago', sub: 'el QR de esta caja', href: 'https://mpago.la/pos/' + MPQR[C], oculto: !MPQR[C] },
       { id: 'ig', c: 'var(--ig)', ic: I.ig, nom: 'Instagram', sub: '@claudiaadornooficial', href: 'https://www.instagram.com/claudiaadornooficial' },
       { id: 'atelier', c: 'var(--atelier)', ic: I.ig, nom: 'Instagram Atelier', sub: '@atelier.claudiaadorno', href: 'https://www.instagram.com/atelier.claudiaadorno' }
     ];
     let k = 0;
     $('escena').innerHTML = mods.map(m => {
-      if (m.oculto && !m.centro) return '';
-      const xy = m.centro ? [0, 0] : ALR[k++];
+      if (m.oculto) return '';
+      const xy = ALR[k++];
       return `<a class="mod${m.centro ? ' centro' : ''}${m.oculto ? ' oculto' : ''}" id="m-${m.id}" href="${esc(m.href)}" style="--c:${m.c};--x:${xy[0]}px;--y:${xy[1]}px" draggable="false">
         <span class="bola">${moneda(m.ic)}</span><span class="nom">${esc(m.nom)}<small id="s-${m.id}">${esc(m.sub)}</small></span></a>`;
     }).join('');
@@ -140,7 +140,7 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const v = await r.json(); if (!v) return;
       if (!local && v.local && LOC[v.local]) { local = v.local; pintar(); }
-      const vivo = v.fase === 'ticket' || v.fase === 'emitida', m = $('m-compra');
+      const vivo = v.fase === 'ticket' || v.fase === 'emitida', m = $('m-compra'); if (!m) return;
       m.classList.toggle('vivo', vivo);
       $('s-compra').textContent = v.fase === 'ticket' ? 'tu ticket, en vivo' : v.fase === 'emitida' ? 'tu factura está lista' : 'lo que te estamos cobrando';
     } catch (e) { /* sin red o puesto dado de baja: queda como está */ }
