@@ -817,6 +817,8 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-mail { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; padding: 6px 10px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
 .cli-mail input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--text); padding: 2px 0; }
 .cli-mail input, .cli-sin input, .buscador input { border-radius: 0 !important; padding-left: 4px !important; }   /* la punta redonda de la casilla le comía la primera letra */
+.cli-veto { color: #b91c1c; font-size: 13px; font-weight: 700; } .cli.con.vetado { border: 2px solid #dc2626; background: #fef2f2; } .cli-per .cli-veto { margin-left: 6px; }
+.cartel-pil.veto { background: #fee2e2; border-color: #fca5a5; color: #991b1b; border-radius: 32px; padding: 16px 20px 16px 24px; max-width: 640px; } .cartel-pil.veto .t .mini { color: #7f1d1d; font-size: 14px; } .cartel-pil.veto .btn.ico { color: #991b1b; }
 .cli-per { position: relative; } .cli-per.falta { border-color: var(--amber); background: #fffbeb; color: #92400e; } .cli-per #v-per-con { flex: 1; min-width: 0; color: var(--text); font-size: 15px; } .cli-per #v-per-st { white-space: nowrap; } .cli-per .btn.ico { flex: none; margin: -3px -6px -3px 0; }
 .cli-mail .cm-ico { display: inline-flex; } .cli-mail.wa { border-color: #86efac; background: #dcfce7; color: #15803d; }
 .cli-mail .cm-tog { flex: none; width: 34px; height: 34px; margin: -3px -6px -3px 0; padding: 0; border-radius: 999px; border: 1px solid #86efac; background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -1080,7 +1082,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           </div>
           <div class="cli" id="v-cli">
             <div class="cli-sin" id="v-cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-cli-doc" placeholder="Cliente: DNI, CUIT o nombre · o escaneá el DNI" autocomplete="off" oninput="cliSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();cliEnter();} if(event.key==='Escape'){cliSugCerrar()}"><button class="btn ico chico" onclick="buscarPorNombre()" title="Buscar por nombre" aria-label="Buscar por nombre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
-            <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div></div>
+            <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div><div class="cli-veto" id="v-cli-veto" style="display:none"></div></div>
               <span class="cli-pts" id="v-cli-pts" style="display:none" onclick="event.stopPropagation()"></span>
               <label class="mini cli-chk" id="v-cli-anombre-lb" style="display:none" onclick="event.stopPropagation()" title="Solo si el cliente pide la factura con sus datos"><input type="checkbox" id="v-cli-anombre" onchange="T.cliente.facturar_a_nombre=this.checked;vRender()"> a su nombre</label>
               <button class="btn ico chico cli-x" onclick="event.stopPropagation();quitarCliente()" title="Sacar el cliente del ticket" aria-label="Sacar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
@@ -4488,12 +4490,12 @@ function cliDeFicha(c) {
 function usarCliente(c) {
   T.cliente = cliDeFicha(c); T.sin_cliente = false; T.persona = null;
   // (JP 4-dic) empresa: si recién habían cargado a la clienta y la cambiaron por la empresa, la clienta queda como «quién compra»
-  if (esEmpresa(T.cliente)) { const pv = PER_PREV; PER_PREV = null; if (pv && Date.now() - pv.at < 5 * 60000 && perSirve(pv.ficha)) T.persona = perDeFicha(pv.ficha); else perTraer(); }
+  if (esEmpresa(T.cliente)) { const pv = PER_PREV; PER_PREV = null; if (pv && Date.now() - pv.at < 5 * 60000 && perSirve(pv.ficha)) { T.persona = perDeFicha(pv.ficha); vetoMirar(T.persona); } else perTraer(); }
   if (T.tipo === 'FC' && T.letra !== LETRA_COND[T.cliente.cond_iva]) vTipo('FC', LETRA_COND[T.cliente.cond_iva]);
   if (T.tipo === 'NC' && !T.nc_de && T.letra !== 'X' && T.letra !== LETRA_COND[T.cliente.cond_iva]) vTipo('NC', LETRA_COND[T.cliente.cond_iva]);   // NC sin factura: la letra la da el cliente
   vRender(); document.getElementById('v-q').focus();
   vSenasOfrecer(T.cliente); vRemitosOfrecer(T.cliente);
-  waCtUnir();
+  waCtUnir(); vetoMirar(T.cliente);
 }
 function quitarCliente() { PER_PREV = T.cliente && !esEmpresa(T.cliente) && T.cliente.ficha && T.cliente.globalid ? { ficha: T.cliente.ficha, at: Date.now() } : null; T.cliente = null; T.persona = null; T.puntos = 0; waCtSoltar(); if (T.tipo === 'FC' && T.letra === 'A') vTipo('FC', 'B'); vRender(); document.getElementById('v-cli-doc').focus(); }
 // Desplegable con las 5 coincidencias mientras escribe (JP 6-nov): nombre, DNI o CUIT; Enter toma la primera
@@ -4892,12 +4894,13 @@ async function mailGuardar() {
 function cliRender(t) {
   mailRender(); waCtPh(); perRender();
   const c = T.cliente;
-  document.getElementById('v-cli').classList.toggle('con', !!c);
+  document.getElementById('v-cli').classList.toggle('con', !!c); if (!c) document.getElementById('v-cli').classList.remove('vetado');
   document.getElementById('v-cli-sin').style.display = c ? 'none' : '';
   document.getElementById('v-cli-con').style.display = c ? '' : 'none';
   cliPuntos();
   if (!c) return;
   document.getElementById('v-cli-nombre').textContent = c.nombre || 'Cliente nuevo';
+  { const ve = document.getElementById('v-cli-veto'); document.getElementById('v-cli').classList.toggle('vetado', !!c.veto); ve.style.display = c.veto ? '' : 'none'; ve.textContent = c.veto ? 'VETADO · no se le puede facturar · ' + (c.veto.motivo || 'sin motivo cargado') : ''; }
   document.getElementById('v-cli-det').textContent = [c.doc ? c.doc_tipo + ' ' + c.doc : 'sin documento', COND[c.cond_iva], c.email || '', c.celular ? '📱 ' + c.celular : ''].filter(Boolean).join(' · ');
   // Consumidor final: abajo del tope de ARCA la factura sale sin datos (el cliente queda en nuestra base), salvo que pida "a su nombre"; arriba del tope, identificada sí o sí
   const lb = document.getElementById('v-cli-anombre-lb'), chk = document.getElementById('v-cli-anombre'), arca = document.getElementById('v-cli-arca');
@@ -4930,7 +4933,31 @@ const perSirve = f => !!(f && f.globalid && !(T.cliente && f.globalid === T.clie
 const perDeFicha = (f, sug) => ({ globalid: f.globalid, nombre: f.nombre_completo || [f.apellido, f.nombre].filter(Boolean).join(', '), dni: soloDig(f.dni), cuit: soloDig(f.cuit), sug: !!sug });
 function perPoner(f, sug) {
   if (!perSirve(f)) { toast('Acá va la persona que compra (con su DNI), no otra empresa', 'error'); return false; }
-  T.persona = perDeFicha(f, sug); T.puntos = 0; perSugCerrar(); const i = document.getElementById('v-per'); if (i) i.value = ''; vRender(); return true;
+  T.persona = perDeFicha(f, sug); vetoMirar(T.persona); T.puntos = 0; perSugCerrar(); const i = document.getElementById('v-per'); if (i) i.value = ''; vRender(); return true;
+}
+// ── Cliente vetado (JP 4-dic: «cuando el sistema lo cargue, no lo deje facturar… que le explique por qué tiene el veto») ──
+//    El veto y el motivo son de Clientes (crm_cliente_veto). Acá: cartel al cargarlo, renglón rojo y no deja emitir factura ni X.
+//    Vale para el cliente y para quien compra por una empresa. La nota de crédito y la modificación de una factura sí salen. pos_emitir frena igual.
+async function vetoMirar(o) {
+  if (!o || !o.globalid) return;
+  try { const { data, error } = await sb.rpc('crm_cliente_veto', { p_globalid: o.globalid }); if (error) return; o.veto = data && data.vetado ? data : null; } catch (e) { return; }
+  if (o.veto && (o === T.cliente || o === T.persona)) { vRender(); vetoCartel(o); }
+}
+function vetoCartel(o) {
+  const v = o.veto || {}, esPer = o === T.persona, f = v.desde ? fechaAR(String(v.desde).slice(0, 10)) : '';
+  modal(`<div class="cartel-pil veto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg>
+    <div class="t"><b>${esPer ? 'Clienta vetada' : 'Cliente vetado'}: no se le puede facturar</b><span>${esc(o.nombre || '')}</span><span class="mini"><b>Motivo:</b> ${esc(v.motivo || 'sin motivo cargado')}</span>${f || v.por ? `<span class="mini">${f ? 'Desde el ' + f : ''}${f && v.por ? ' · ' : ''}${v.por ? 'lo cargó ' + esc(v.por) : ''}</span>` : ''}<span class="mini">El veto lo sacan administración o la encargada, desde Clientes.</span></div>
+    <button class="btn primary" onclick="cerrarModal();${esPer ? 'perQuitar()' : 'quitarCliente()'}">Sacar del ticket</button><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>`, 'pastilla');
+}
+// justo antes de emitir se vuelve a mirar (el cliente pudo entrar por un presupuesto, un remito o una seña, o lo vetaron recién)
+async function vetoFrena() {
+  if (!(T.tipo === 'FC' || T.tipo === 'MA') || T.modif) return false;
+  for (const o of [T.cliente, perGid() ? T.persona : null]) {
+    if (!o || !o.globalid) continue;
+    try { const { data, error } = await sb.rpc('crm_cliente_veto', { p_globalid: o.globalid }); if (!error) o.veto = data && data.vetado ? data : null; } catch (e) {}
+    if (o.veto) { vRender(); vetoCartel(o); return true; }
+  }
+  return false;
 }
 function perQuitar() { T.persona = null; T.puntos = 0; vRender(); const i = document.getElementById('v-per'); if (i) i.focus(); }
 function perRender() {
@@ -4938,14 +4965,14 @@ function perRender() {
   const p = T.persona, con = document.getElementById('v-per-con'), inp = document.getElementById('v-per');
   con.style.display = p ? '' : 'none'; inp.style.display = p ? 'none' : ''; document.getElementById('v-per-x').style.display = p ? '' : 'none'; document.getElementById('v-per-st').style.display = p ? 'none' : '';
   box.classList.toggle('falta', !p);
-  if (p) con.innerHTML = 'Compra: <b>' + esc(p.nombre || 'Clienta') + '</b>' + (p.dni ? ' <span class="mini">DNI ' + esc(p.dni) + (p.sug ? ' · la que compró antes por esta empresa' : '') + '</span>' : '');
+  if (p) con.innerHTML = 'Compra: <b>' + esc(p.nombre || 'Clienta') + '</b>' + (p.dni ? ' <span class="mini">DNI ' + esc(p.dni) + (p.sug ? ' · la que compró antes por esta empresa' : '') + '</span>' : '') + (p.veto ? '<span class="cli-veto">VETADA</span>' : '');
 }
 // la clienta que ya compró por esa empresa (vínculo de Clientes): se propone sola; si la función todavía no existe, no pasa nada
 async function perTraer() {
   const c = T.cliente; if (!esEmpresa(c)) return;
   try { const { data, error } = await sb.rpc('crm_empresa_persona', { p_empresa: c.globalid }); const r = Array.isArray(data) ? data[0] : data;
     if (error || !r || !r.persona_globalid || T.cliente !== c || T.persona) return;
-    T.persona = { globalid: r.persona_globalid, nombre: r.nombre || '', dni: soloDig(r.dni), cuit: '', sug: true }; vRender(); } catch (e) {}
+    T.persona = { globalid: r.persona_globalid, nombre: r.nombre || '', dni: soloDig(r.dni), cuit: '', sug: true }; vetoMirar(T.persona); vRender(); } catch (e) {}
 }
 // al reabrir una factura (modificar): vuelve la clienta que tenía
 async function perDeComp(k) {
@@ -5085,6 +5112,7 @@ function pLimpiar() { pMontar(); }
 async function emitirTicket() {
   if (promoClave() !== _prKey || _prProm) { const antes = vTotales().tot; await promoAhora(); if (Math.abs(vTotales().tot - antes) > 0.5) { vRender(); toast('Cambiaron las promociones del ticket: revisá el total y el pago, y volvé a tocar Emitir', 'error'); return; } }
   const t = vTotales(); if (!T.items.length) return;
+  if (await vetoFrena()) return;
   { const nc = [...new Set(T.items.concat(T.sena ? T.sena.items : []).filter(i => esNoCom(i.sku)).map(i => i.sku))];   // lo que entró por un presupuesto, un remito, una seña o un pedido web
     if (nc.length) { toast((nc.length === 1 ? nc[0] + ' ' + NOCOM_TXT : nc.join(', ') + ' no son comercializables: no se pueden vender ni tomar en cambio o devolución') + '. Sacalo del ticket para seguir', 'error'); return; } }
   if (T.items.some(i => i.sku === TR_SKU && !(i.precio_unit > 0))) { toast('Poné el importe de la tarjeta de regalo', 'error'); return; }
@@ -6860,7 +6888,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=269"></script>
+<script src="manual.js?v=270"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
