@@ -18,8 +18,8 @@
   html, body { overflow-x: hidden; }
   body { margin:0; background:var(--escondite); color:var(--oscuro); font-family:'Jost',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif; }
   .caja { max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
-  .tapa { background:#4A3F35 url('https://cdn.shopify.com/s/files/1/0827/7635/9129/files/mails-fondo-teca.jpg?v=1789414736&width=900') center/cover; padding:16px 16px 12px; }
-  .ppanel { background:rgba(250,247,242,.93); border-radius:22px; padding:18px 16px; text-align:center; }
+  .tapa { padding:22px 16px 6px; }
+  .ppanel { padding:0 16px; text-align:center; }
   .ppanel img { width:136px; height:auto; display:block; margin:0 auto; }
   .raya { width:40px; height:1px; background:var(--beige); margin:10px auto; }
   .donde { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:12px; }
@@ -49,7 +49,6 @@
   .mod.vivo .nom { color:var(--verde); }
   .mod.vivo .nom small { color:var(--verde); }
   .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:4px 16px 26px; }
-  .pie small { display:block; font-family:'Jost',sans-serif; font-style:normal; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--greige); margin-top:8px; }
   @media (max-width:360px) { .escena { width:300px; height:380px; --R:42px; } .mod.centro { --R:54px; } }
 </style>
 </head>
@@ -64,7 +63,7 @@
 
   <div class="cuerpo"><div class="escena" id="escena"></div></div>
 
-  <div class="pie">Lo que elegís, te acompaña.<small>Claudia Adorno</small></div>
+  <div class="pie">Lo que elegís, te acompaña.</div>
 </div>
 
 <script>
