@@ -956,7 +956,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid #cbd5e1; border-top-color: var(--primary); border-radius: 50%; animation: gir 1s linear infinite; vertical-align: middle; margin-right: 6px; } @keyframes gir { to { transform: rotate(360deg); } }
 .cl-res { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow: auto; } .cl-res.sug { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 50; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.14); } .cli { position: relative; }
 .cl-it { display: flex; gap: 10px; align-items: center; text-align: left; background: #f8fafc; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; } .cl-it:hover { border-color: var(--primary); } .cl-it .ico { color: var(--muted); }
-.cl-it.cl-wa { background: #f0fdf4; } .cl-it.cl-wa > svg { flex: none; color: #15803d; } .cl-it.cl-wa:hover { border-color: #16a34a; }
+.cl-it.cl-wa { background: #f0fdf4; } .cl-it.cl-wa > svg { flex: none; color: #15803d; } .cl-it.cl-wa:hover { border-color: #16a34a; } .cl-it .cl-nota { color: #92400e; font-weight: 600; }
 #v-cli-doc.pide-dni::placeholder { color: #15803d; font-weight: 600; }
 .cli-mail .cm-tog.falta-wa { position: relative; } .cli-mail .cm-tog.falta-wa::after { content: ''; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 999px; background: #f59e0b; border: 2px solid #fff; }
 .medios { display: flex; flex-direction: column; gap: 6px; }
@@ -4505,7 +4505,7 @@ function cliSugerir() {
     // (JP 3-dic) por nombre también trae a quienes le escribieron al WhatsApp del local y todavía no tienen ficha: se eligen y se les pide el DNI
     const [{ data }, wr] = await Promise.all([qq, soloNum ? { data: [] } : sb.rpc('pos_wa_contactos', { p_local: LOCAL, p_texto: q }).then(r => r, () => ({ data: [] }))]); if (document.getElementById('v-cli-doc').value.trim() !== q) return;
     _cliSug = data || []; _waSug = Array.isArray(wr && wr.data) ? wr.data : []; const b = document.getElementById('v-cli-sug'); if (!b) return;
-    const waHtml = _waSug.map((w, i) => `<button class="cl-it cl-wa" onclick="waCtElegir(${i})" title="Le escribió al WhatsApp del local y todavía no tiene ficha: elegila y pedile el DNI">${WA_SVG}<span><b>${esc(tit(w.nombre))}</b><div class="mini">escribió por WhatsApp${w.ultima ? ' el ' + fechaAR(String(w.ultima).slice(0, 10)) : ''} · ${esc(pdWaFmt(w.celular))} · sin ficha</div></span></button>`).join('');
+    const waHtml = _waSug.map((w, i) => `<button class="cl-it cl-wa" onclick="waCtElegir(${i})" title="Le escribió al WhatsApp del local y todavía no tiene ficha: elegila y pedile el DNI">${WA_SVG}<span><b>${esc(tit(w.nombre))}</b><div class="mini">escribió por WhatsApp${w.ultima ? ' el ' + fechaAR(String(w.ultima).slice(0, 10)) : ''} · ${esc(pdWaFmt(w.celular))} · sin ficha</div>${w.nota ? `<div class="mini cl-nota">Nota: ${esc(w.nota)}</div>` : ''}</span></button>`).join('');
     if (!_cliSug.length) { b.style.display = ''; b.innerHTML = `<div class="mini" style="padding:6px 10px">Ningún cliente con «${esc(q)}»${soloNum && dig.length >= 7 ? ' · Enter para darlo de alta' : ''}</div>` + waHtml; return; }
     b.style.display = ''; b.innerHTML = waHtml; b.insertAdjacentHTML('afterbegin', _cliSug.map((c, i) => `<button class="cl-it" onclick="cliSugElegir(${i})">${_i('user') || ''}<span><b>${esc(c.nombre_completo || (c.apellido + ' ' + c.nombre))}</b><div class="mini">${c.dni ? 'DNI ' + esc(c.dni) : c.cuit ? 'CUIT ' + esc(c.cuit) : 'sin documento'}${c.ultima_compra_fecha ? ' · última compra ' + fechaAR(String(c.ultima_compra_fecha).slice(0, 10)) : ''}${c.celular ? ' · ' + esc(c.celular) : ''}</div></span></button>`).join(''));
   }, 300);
@@ -4516,7 +4516,7 @@ let _waSug = [], WA_CT = null;
 const waCtVive = () => WA_CT && Date.now() - WA_CT.at < 10 * 60000 ? WA_CT : (WA_CT = null);
 function waCtPh() { const d = document.getElementById('v-cli-doc'); if (!d) return; const w = waCtVive(); d.placeholder = w ? 'DNI de ' + tit(w.nombre) + ' · escribilo o escaneá el DNI' : 'Cliente: DNI, CUIT o nombre · o escaneá el DNI'; d.classList.toggle('pide-dni', !!w); }
 function waCtSoltar() { WA_CT = null; waCtPh(); }
-function waCtElegir(i) { const w = _waSug[i]; if (!w) return; WA_CT = { nombre: w.nombre, celular: String(w.celular || '').replace(/\D/g, '').slice(-10), at: Date.now() }; const d = document.getElementById('v-cli-doc'); d.value = ''; cliSugCerrar(); waCtPh(); d.focus(); toast('Pedile el DNI a ' + tit(w.nombre) + ': con eso su WhatsApp queda unido a la ficha', 'info'); }
+function waCtElegir(i) { const w = _waSug[i]; if (!w) return; WA_CT = { nombre: w.nombre, celular: String(w.celular || '').replace(/\D/g, '').slice(-10), at: Date.now() }; const d = document.getElementById('v-cli-doc'); d.value = ''; cliSugCerrar(); waCtPh(); d.focus(); toast('Pedile el DNI a ' + tit(w.nombre) + ': con eso su WhatsApp queda unido a la ficha' + (w.nota ? ' · Nota de la charla: ' + w.nota : ''), 'info'); }
 async function waCtUnir() {   // el cliente ya está en el ticket (ficha existente)
   const w = waCtVive(), c = T.cliente; if (!w || !c || c.nuevo) return; waCtSoltar();
   const f = c.ficha, tiene = String(c.celular || '').replace(/\D/g, '').slice(-10), quien = pila(c.nombre || '') || 'la clienta';
@@ -6777,7 +6777,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=265"></script>
+<script src="manual.js?v=266"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
