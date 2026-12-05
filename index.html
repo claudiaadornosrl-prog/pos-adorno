@@ -5483,14 +5483,17 @@ async function linkCrear(b) {
   //  (v337) Se mira en el momento qué carteles tienen un celular delante. Nadie mirando: venta a distancia, se abre la ventana de WhatsApp como siempre.
   //  El cartel de esta compu (o el único con un celular, si la compu no eligió) está mirando: el ticket se muestra solo. Si el celular está en OTRO cartel
   //  que el elegido en esta compu, o hay dos mirando sin elegir, pregunta en qué puesto está la clienta (JP 5-dic: escaneó el cartel de la otra caja).
-  let eligiendo = false;
+  //  (v338, JP: «probé de las dos landing y en ninguna aparecía») Si no se detecta ningún celular pero esta compu tiene su cartel elegido, el ticket
+  //  va igual a ese cartel (la landing lo toma apenas mire) y además se abre la ventana de WhatsApp: ya no depende de justo estar mirando.
+  let eligiendo = false, sinMirar = false;
   if (!ESP.sesion && espSirve()) {
     try { const { data: pd } = await sb.rpc('pos_espejo_puestos', { p_local: LOCAL }); if (Array.isArray(pd)) ESP.puestos = pd; } catch (e) {}
     const pm = espMio(), mir = ESP.puestos.filter(x => x.mirando && !x.sesion);
     if (pm ? pm.mirando && !pm.sesion : mir.length === 1) await espMostrar();
     else if (mir.length) { eligiendo = true; espPreguntar(); }
+    else if (pm && !pm.sesion) { await espMostrar(); sinMirar = !!ESP.sesion; }
   }
-  if (ESP.sesion) { espTocar(); toast('El botón para pagar ya está en el celular de la clienta', 'success'); cobroVerificar(row); }
+  if (ESP.sesion) { espTocar(); if (!sinMirar) toast('El botón para pagar ya está en el celular de la clienta', 'success'); cobroVerificar(row); if (sinMirar) linkVer(row); }
   else if (eligiendo) toast('Elegí la caja del cartel que escaneó la clienta: el botón para pagar le aparece en su celular', 'success');
   else linkVer(row);
 }
@@ -6975,7 +6978,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=277"></script>
+<script src="manual.js?v=278"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
