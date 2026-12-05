@@ -1155,6 +1155,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
       </div>
       <div class="kpis" id="k-kpis"></div>
       <div id="k-tabla"></div>
+      <div id="k-puntos"></div>
     </section>
     <section id="content-pedidos" class="tab-content">
       <div class="filters" id="pd-filtros">
@@ -1233,7 +1234,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
       <div class="card"><h3>Mi Point en esta caja</h3>
         <div class="mini" style="margin-bottom:8px">Elegí la terminal Mercado Pago Point que está en esta caja. Queda guardado en esta computadora o tablet; cada caja elige la suya.</div>
         <div id="a-point" class="pils"></div></div>
-      <div class="card"><h3>Mi QR en esta caja</h3>
+      <div class="card" id="a-qr-card"><h3>Mi QR en esta caja</h3>
         <div class="mini" style="margin-bottom:8px">Elegí a qué QR del local se manda el importe cuando se cobra con Mercado Pago QR integrado: tiene que ser el del cartel que el cliente tiene delante en esta caja. Queda guardado en esta computadora o tablet. Si no se elige, usa el de la Point de esta caja.</div>
         <div id="a-qr" class="pils"></div></div>
       <div class="card"><h3>El ticket en el celular de la clienta</h3>
@@ -5207,7 +5208,10 @@ async function cargarTerminales() { if (!TERMS.length) { const { data } = await 
 function miPoint() { const id = localStorage.getItem('pos_point_' + LOCAL); return TERMS.find(t => t.terminal_id === id && t.local === LOCAL) || null; }
 // QR de esta caja: el elegido en Ajustes; si no hay, el de la Point de esta caja
 function miQr() { const id = localStorage.getItem('pos_qr_' + LOCAL); const q = TERMS.find(t => t.terminal_id === id && t.local === LOCAL && t.external_pos_id); if (q) return q; const p = miPoint(); return p && p.external_pos_id ? p : null; }
+// (JP 5-dic) el QR se cobra desde la Point (QR en su pantalla): con el medio «Mercado Pago QR» apagado en Ajustes no se ofrece nada del QR de la caja
+const qrOn = () => MEDIOS.some(m => m.clave === 'mp_qr');
 function qrAjustes() {
+  { const cd = document.getElementById('a-qr-card'); if (cd) cd.style.display = qrOn() ? '' : 'none'; }
   const mios = TERMS.filter(t => t.local === LOCAL && t.external_pos_id); const id = localStorage.getItem('pos_qr_' + LOCAL), propio = mios.find(t => t.terminal_id === id), pt = miPoint();
   for (const box of [document.getElementById('a-qr'), document.getElementById('c-qr')]) if (box) box.innerHTML = mios.length ? mios.map(t => `<button class="pil ${propio && propio.terminal_id === t.terminal_id ? 'on' : ''}" onclick="qrElegir('${t.terminal_id}')" title="QR ${esc(t.external_pos_id)}">QR ${esc(t.nombre)}</button>`).join('') + `<button class="pil ${propio ? '' : 'on'}" onclick="qrElegir('')">${pt && pt.external_pos_id ? 'El de mi Point (' + esc(pt.nombre) + ')' : 'Sin QR'}</button>`
     : '<div class="mini">Este local no tiene QR dados de alta.</div>';
@@ -5223,10 +5227,10 @@ async function cajaElegir() {
   await cargarTerminales();
   if (!TERMS.some(t => t.local === LOCAL)) { toast('Este local no tiene terminales Point ni QR dados de alta', 'error'); return; }
   if (!PERFIL.es_admin) { const aid = await autorizar('caja', 'Elegir el Point y el QR de esta caja · ' + (LOCALES[LOCAL] || LOCAL)); if (aid === null) return; }
-  modal(`<div class="m-head"><h3>Point y QR de esta caja</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
+  modal(`<div class="m-head"><h3>${qrOn() ? 'Point y QR de esta caja' : 'Point de esta caja'}</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
     <div class="mini" style="margin:4px 0 8px">Queda guardado en esta computadora o tablet. Cada caja elige los suyos.</div>
     <div class="mini"><b>Point</b> · la terminal que está en esta caja</div><div id="c-point" class="pils" style="margin:6px 0 12px"></div>
-    <div class="mini"><b>QR</b> · el del cartel que el cliente tiene delante</div><div id="c-qr" class="pils" style="margin-top:6px"></div>
+    ${qrOn() ? '<div class="mini"><b>QR</b> · el del cartel que el cliente tiene delante</div><div id="c-qr" class="pils" style="margin-top:6px"></div>' : ''}
     <div class="m-foot"><span class="spacer"></span><button class="btn primary" onclick="cerrarModal()">Listo</button></div>`);
   pointAjustes();
 }
@@ -5303,7 +5307,7 @@ window.ADORNO_ACCIONES = [{
     switchTab('vender'); vVaciar(); if (p.comprobante === 'presupuesto') vTipo('PR', 'X');
     for (const e of enc) { T.pend = e.n; vAgregar(e.a.sku); }
     const cliTxt = await clodiCliente(clodiDoc(p));
-    const t = vTotales(); const medio = p.comprobante === 'presupuesto' ? null : CLODI_MEDIOS[p.medio_pago];
+    const t = vTotales(); let medio = p.comprobante === 'presupuesto' ? null : CLODI_MEDIOS[p.medio_pago]; if (medio === 'mp_qr' && !qrOn()) medio = 'mp_point';   // el QR ahora se cobra desde la Point
     if (medio && pMedios().some(m => m.clave === medio)) { const row = document.querySelector('#v-pagos .medio'); const sel = row.querySelector('.med'); sel.value = medio; pMedio(sel); if (medio !== 'efectivo_usd') row.querySelector('.imp').value = plata(t.tot); pRender(); }
     const sinStock = enc.filter(e => Number(e.a.stock) < e.n).map(e => e.a.sku);
     return { ok: true, resumen: (p.comprobante === 'presupuesto' ? 'Presupuesto' : 'Factura') + ' con ' + enc.map(e => e.n + ' × ' + e.a.sku).join(', ') + ' · total ' + plata(t.tot) + (medio ? ' · ' + ((MEDIOS.find(m => m.clave === medio) || {}).nombre || medio) : '') + (sinStock.length ? ' · ojo, sin stock suficiente: ' + sinStock.join(', ') : '') + cliTxt };
@@ -6906,7 +6910,7 @@ async function cargarCaja() {
   const f = document.getElementById('k-fecha').value;
   const [{ data: caja, error }, { data: comps }] = await Promise.all([
     sb.rpc('pos_caja_dia', { p_local: LOCAL, p_fecha: f }),
-    sb.from('pos_comprobantes').select('tipo,letra,signo,total,estado').eq('local', LOCAL).eq('fecha', f)]);
+    sb.from('pos_comprobantes').select('tipo,letra,signo,total,estado,punto_venta,numero,hora,cliente_nombre,vendedora_nombre,puntos_canje,puntos_desc,es_prueba').eq('local', LOCAL).eq('fecha', f)]);
   if (error) { toast(error.message, 'error'); return; }
   const em = (comps || []).filter(c => c.estado === 'emitido');
   const tot = em.reduce((s, c) => s + c.signo * Number(c.total), 0);
@@ -6921,6 +6925,11 @@ async function cargarCaja() {
   document.getElementById('k-tabla').innerHTML = filas.length ? `<table><thead><tr><th>Medio de pago</th><th class="num">Operaciones</th><th class="num">Importe</th></tr></thead><tbody>` +
     filas.map(r => `<tr><td>${esc(r.nombre)}</td><td class="num">${r.cantidad}</td><td class="num"><b>${plata(r.importe)}</b></td></tr>`).join('') + `<tr class="nivel1"><td>Total</td><td class="num">${filas.reduce((s, r) => s + Number(r.cantidad), 0)}</td><td class="num">${plata(filas.reduce((s, r) => s + Number(r.importe), 0))}</td></tr></tbody></table>`
     : '<div class="empty">Sin movimientos ese día.</div>';
+  // (JP 5-dic) puntos canjeados ese día: qué comprobante, de quién, cuántos puntos y cuánta plata se descontó. (Hoy la NC no guarda puntos_canje: si algún día lo hace, resta sola por el signo.)
+  const pc = em.filter(c => Number(c.puntos_canje) && !!c.es_prueba === (MODO === 'prueba')).sort((a, b) => String(a.hora || '').localeCompare(String(b.hora || ''))), miles = n => Math.round(Number(n) || 0).toLocaleString('es-AR');
+  document.getElementById('k-puntos').innerHTML = !(pc.length || ptsOn()) ? '' : `<h3 style="margin:18px 0 8px">Puntos canjeados</h3>` + (pc.length ? `<table><thead><tr><th>Hora</th><th>Comprobante</th><th>Cliente</th><th>Vendió</th><th class="num">Puntos</th><th class="num">Descuento</th></tr></thead><tbody>` +
+    pc.map(c => `<tr><td>${esc(String(c.hora || '').slice(0, 5))}</td><td>${esc((TIPO_NOM[c.tipo] || c.tipo) + ' ' + c.letra + ' ' + fmtNum(c.punto_venta, c.numero))}</td><td>${esc(c.cliente_nombre || '')}</td><td>${esc(c.vendedora_nombre || '')}</td><td class="num">${miles(c.signo * Number(c.puntos_canje))}</td><td class="num"><b>${plata(c.signo * Number(c.puntos_desc || 0))}</b></td></tr>`).join('') +
+    `<tr class="nivel1"><td>Total</td><td>${pc.length} ${pc.length === 1 ? 'comprobante' : 'comprobantes'}</td><td></td><td></td><td class="num">${miles(pc.reduce((s, c) => s + c.signo * Number(c.puntos_canje), 0))}</td><td class="num">${plata(pc.reduce((s, c) => s + c.signo * Number(c.puntos_desc || 0), 0))}</td></tr></tbody></table>` : '<div class="empty">Ningún cliente canjeó puntos ese día.</div>');
 }
 
 // ═══ Ajustes (admin) ═══════════════════════════════════════════════════
@@ -6954,7 +6963,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=275"></script>
+<script src="manual.js?v=276"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
