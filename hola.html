@@ -51,6 +51,7 @@
   @keyframes late { 50% { filter:brightness(1.18); } }
   .mod.vivo .nom { color:var(--verde); }
   .mod.vivo .nom small { color:var(--verde); }
+  .cajalin { text-align:center; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:14px; padding:0 16px 8px; }
   .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:0 16px 12px; }
   @media (max-width:360px) { .escena { width:300px; height:430px; --R:42px; } }
 </style>
@@ -66,6 +67,7 @@
 
   <div class="cuerpo"><div class="escena" id="escena"></div></div>
 
+  <div class="cajalin" id="caja"></div>
   <div class="pie">Lo que elegís, te acompaña.</div>
 </div>
 
@@ -124,7 +126,8 @@
       const l = LOC[local], ca = !!l.logo;  // Alcorta y Unicenter: logo Claudia Adorno arriba y el local con su logo abajo (JP 4-dic); Atelier y Online: el logo del Atelier
       $('logo').src = ca ? 'logo-ca.png' : 'https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png';
       $('logo').alt = ca ? 'Claudia Adorno' : 'Claudia Adorno Atelier'; $('logo').className = ca ? 'ca' : '';
-      $('donde').innerHTML = (ca ? `<img src="${l.logo}" alt="" class="${l.cls || ''}">` : '') + esc(l.donde) + (PUESTO ? ' · ' + esc(PUESTO) : '');  // (5-dic, JP) «Unicenter · Caja 1»: la caja en la que está parada
+      $('donde').innerHTML = (ca ? `<img src="${l.logo}" alt="" class="${l.cls || ''}">` : '') + esc(l.donde);
+      $('caja').textContent = PUESTO;  // (5-dic, JP) la caja en la que está parada, abajo de las monedas
     }
   }
 
