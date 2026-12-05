@@ -809,6 +809,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-pts { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; border: 1px solid #f59e0b; background: #fde68a; color: #78350f; font-size: 14px; white-space: nowrap; cursor: default; }
 .pts-fila .pts-usar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pts-fila .pts-usar > svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .pts-fila .dval { width: 92px; text-align: right; }
 .cli-tope { border-color: #7dd3fc; background: #e0f2fe; color: #075985; flex-direction: column; align-items: flex-start; gap: 0; border-radius: 16px; line-height: 1.2; } .cli-tope .mini { font-size: 12px; color: #075985; }
+.cartel-pil.dni-esc { border-radius: 32px; padding: 16px 20px 16px 24px; max-width: 560px; } .cartel-pil.dni-esc input { margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 2px solid #7dd3fc; font-size: 15px; font-family: inherit; outline: none; background: #fff; color: #0f172a; } .pts-falta-dni .btn.chico { margin-left: 8px; }
 .cli-tags { flex: none; display: inline-flex; gap: 6px; flex-wrap: wrap; } .cli-tag { padding: 5px 12px; border-radius: 999px; border: 1px solid #c4b5fd; background: #ede9fe; color: #5b21b6; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tope-fila { margin: -2px 0 6px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #dcfce7; color: #166534; } .tope-fila.pasa { background: #fee2e2; color: #991b1b; }
 .cli-pts svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .cli-pts b { font-size: 15px; } .cli-pts .pts-lib { margin-left: 4px; padding-left: 8px; border-left: 1px solid #f59e0b; font-size: 12.5px; }
@@ -5020,12 +5021,30 @@ const ptsDni = () => { const c = T.cliente, e = DNI_ESC; if (!c || !e || Date.no
   return (pe ? [pe.dni, pe.cuit] : [c.doc, f.dni, f.cuit]).map(x => String(x || '').replace(/\D/g, '')).some(x => x && (x === e.doc || x.padStart(8, '0') === d8 || (x.length === 11 && x.slice(2, 10) === d8))); };
 const ptsPuede = () => ptsBase() && ptsDni();
 const ptsBase = () => !!(ptsOn() && T.cliente && T.cliente.globalid && PTS.saldo && Number(PTS.saldo.disponible) > 0 && PTS.clave && PTS.clave.startsWith(ptsGid() + '|') && (T.tipo === 'FC' || T.tipo === 'MA') && !T.sena && !T.gift && !T.modif);
+// (JP 4-dic) botón «Escanear DNI»: cartel que espera la lectura, para no depender de dónde quedó el cursor. Sirve para el cliente ya cargado
+// (habilita sus puntos y completa la ficha) y para la persona de «¿Quién compra?» en una factura a empresa.
+function dniPedir() {
+  const per = perGid() ? T.persona : null, quien = pila((per ? per.nombre : T.cliente && T.cliente.nombre) || '') || 'la clienta';
+  modal(`<div class="cartel-pil dni-esc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 10h3M15 14h3"/></svg>
+    <div class="t"><b>Escaneá el DNI de ${esc(quien)}</b><span class="mini">Pasalo por el lector: el físico o el del celular (Mi Argentina). Se habilitan sus puntos y se completa la ficha.</span>
+    <input id="dni-esc" autocomplete="off" placeholder="Esperando el lector…" onkeydown="if(event.key==='Enter'){event.preventDefault();dniLeido(this.value)}"></div>
+    <button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>`, 'pastilla');
+  setTimeout(() => { const i = document.getElementById('dni-esc'); if (i) i.focus(); }, 50);
+}
+function dniLeido(v) {
+  const d = parseDNI(v), c = T.cliente, i = document.getElementById('dni-esc');
+  if (!d || d.doc.length < 7) { if (i) { i.value = ''; i.focus(); } toast('Eso no es un DNI leído por el lector: pasá el código del DNI', 'error'); return; }
+  if (perVa()) { cerrarModal(); perBuscar(v); return; }   // factura a empresa: es el DNI de quien compra
+  const antes = DNI_ESC; DNI_ESC = { doc: d.doc, at: Date.now() };
+  if (c && !ptsDni()) { DNI_ESC = antes; if (i) { i.value = ''; i.focus(); } toast('Ese DNI (' + d.doc + ') no es el de ' + (pila(c.nombre || '') || 'este cliente') + ': escaneá el suyo, o sacalo del ticket y cargá a la otra persona', 'error'); return; }
+  cerrarModal(); cliBuscar(v);   // vuelve a traer la ficha y le completa lo que falte con los datos del documento
+}
 function ptsUsar(v) { T.puntos = v === 'todo' ? 1e12 : Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0); vRender(); }
 function ptsFila(t) {
   const f = document.getElementById('v-pts-fila'); if (!f) return;
   if (ptsBase() && !ptsDni()) {   // tiene puntos pero falta el documento
     if (T.puntos) T.puntos = 0; f.style.display = '';
-    f.innerHTML = `<span class="pts-usar pts-falta-dni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>Tiene ${ptsNum(Math.floor(Number(PTS.saldo.disponible) || 0))} puntos <span class="mini">para usarlos, escaneá su DNI con el lector (el físico o el del celular)</span></span><b class="dmonto">$ 0</b>`; return; }
+    f.innerHTML = `<span class="pts-usar pts-falta-dni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>Tiene ${ptsNum(Math.floor(Number(PTS.saldo.disponible) || 0))} puntos <span class="mini">para usarlos, escaneá su DNI (el físico o el del celular)</span><button class="btn chico" onclick="dniPedir()" title="Abre un cartel que espera el DNI: pasalo por el lector">Escanear DNI</button></span><b class="dmonto">$ 0</b>`; return; }
   if (!ptsPuede()) { f.style.display = 'none'; f.innerHTML = ''; if (T.puntos) T.puntos = 0; return; }
   if ((Number(T.puntos) || 0) !== t.pts) T.puntos = t.pts;   // nunca más de lo que tiene ni de lo que queda por pagar
   const disp = Math.floor(Number(PTS.saldo.disponible) || 0), en = document.getElementById('v-pts-in');
@@ -5057,8 +5076,9 @@ function cliTope() {
   const f = TOPE_C.fila; if (!f) { el.style.display = 'none'; return; }
   const pct = Number(f.tope_pct) || 0;
   if (pct <= 0) { el.style.display = 'none'; return; }   // (JP 4-dic) si no tiene descuento, no se muestra nada
-  el.innerHTML = '<b>Descuento hasta ' + pctTxt(pct) + ' %</b>' + (f.falta != null && f.proximo_pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
-  el.title = 'Compró ' + plata(f.gastado) + ' en los últimos ' + (f.dias || 360) + ' días. Por eso se le puede hacer hasta ' + pctTxt(pct) + ' % de descuento.';
+  el.innerHTML = '<b>Descuento hasta ' + pctTxt(pct) + ' %</b>' + (f.falta != null && Number(f.proximo_pct) > pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
+  const aMano = f.especial_pct != null && Number(f.especial_pct) >= pct;   // tope cargado a mano en Clientes (Descuento máximo)
+  el.title = aMano ? 'Tiene un descuento especial cargado a mano: hasta ' + pctTxt(pct) + ' %.' : 'Compró ' + plata(f.gastado) + ' en los últimos ' + (f.dias || 360) + ' días. Por eso se le puede hacer hasta ' + pctTxt(pct) + ' % de descuento.';
   el.style.display = '';
 }
 const topeCli = () => TOPE_C.fila && T.cliente && TOPE_C.clave === ptsGid() ? Number(TOPE_C.fila.tope_pct) || 0 : null;   // null = sin clienta o todavía no se sabe
@@ -6929,7 +6949,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=272"></script>
+<script src="manual.js?v=273"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
