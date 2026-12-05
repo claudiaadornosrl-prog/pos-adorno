@@ -91,6 +91,7 @@
   const TK = 'clienta.html?c=' + encodeURIComponent((new URLSearchParams(location.search).get('c') || '').trim()) + '&t=1', MP_SIN = 'pedí el link en la caja';
   const q = new URLSearchParams(location.search), C = (q.get('c') || '').trim(); let local = (q.get('l') || '').trim().toLowerCase();
   const L = () => LOC[local] || LOC.alcorta;
+  let PUESTO = '';  // nombre de la caja (pos_espejo_ver → puesto)
 
   // moneda gruesa igual a la del Hub: discos de 1 px apilados (el canto) y una cara adelante y otra atrás con el ícono
   function moneda(ic) {
@@ -123,7 +124,7 @@
       const l = LOC[local], ca = !!l.logo;  // Alcorta y Unicenter: logo Claudia Adorno arriba y el local con su logo abajo (JP 4-dic); Atelier y Online: el logo del Atelier
       $('logo').src = ca ? 'logo-ca.png' : 'https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png';
       $('logo').alt = ca ? 'Claudia Adorno' : 'Claudia Adorno Atelier'; $('logo').className = ca ? 'ca' : '';
-      $('donde').innerHTML = (ca ? `<img src="${l.logo}" alt="" class="${l.cls || ''}">` : '') + esc(l.donde);
+      $('donde').innerHTML = (ca ? `<img src="${l.logo}" alt="" class="${l.cls || ''}">` : '') + esc(l.donde) + (PUESTO ? ' · ' + esc(PUESTO) : '');  // (5-dic, JP) «Unicenter · Caja 1»: la caja en la que está parada
     }
   }
 
@@ -147,6 +148,7 @@
       const r = await fetch(SUPA + '/rest/v1/rpc/pos_espejo_ver', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_codigo: C }) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const v = await r.json(); if (!v) return;
+      if (v.puesto && v.puesto !== PUESTO) { PUESTO = v.puesto; if (local) pintar(); }
       if (!local && v.local && LOC[v.local]) { local = v.local; pintar(); }
       const pg = v.fase === 'ticket' && v.ticket ? v.ticket.pago : null, mp = $('m-mp'), hay = !!pg && String(pg.url || '').startsWith('https://');
       if (mp) { mp.href = hay && !pg.pagado ? pg.url : TK; mp.classList.toggle('vivo', hay && !pg.pagado);
