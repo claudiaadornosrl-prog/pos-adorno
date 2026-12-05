@@ -9,7 +9,7 @@
 <style>
   /* (3-dic-2026, pedido de JP) Landing del QR / tag NFC del puesto, en MONEDAS como el rosetón del Hub (misma moneda gruesa:
      discos apilados + dos caras, gira al tocar y recién ahí abre). Un solo código por puesto que junta: Seguí tu compra
-     (clienta.html?c=código), WhatsApp del local, reseña de Google del local, «Pagá con Mercado Pago» (el QR de la caja: https://mpago.la/pos/<id de la caja en MP>, mapa MPQR), Instagram oficial e Instagram Atelier.
+     (clienta.html?c=código), WhatsApp del local, reseña de Google del local, «Pagá con Mercado Pago» (JP 5-dic: el LINK DE PAGO que la vendedora genera en el ticket; llega en ticket.pago de pos_espejo_ver. Antes abría https://mpago.la/pos/<id>, que en el navegador da «unauthorized»), Instagram oficial e Instagram Atelier.
      Es estática: no la genera _generar.py. Se abre con ?c=código (el mismo de clienta.html; el local sale de pos_espejo_ver).
      ?l=alcorta|unicenter fuerza el local (para probar). JP (3-dic): sin las páginas web; el WhatsApp es el del local, como el QR de hoy. */
   :root { --blanco:#FFFFFF; --escondite:#EDEAE4; --arena:#E9E2D5; --beige:#C8B89A; --greige:#95867B; --noble:#43464A; --oscuro:#1C1612; --panel:#F7F3EC; --ic:#F7F3EC; --verde:#2f7d4f;
@@ -87,8 +87,8 @@
     ig: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'
   };
   const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // caja de Mercado Pago de cada puesto (id de GET /pos, los mismos de pos_terminales.external_pos_id); el QR impreso de la caja lleva https://mpago.la/pos/<id>
-  const MPQR = { cb439f2469094abebdef91579d4845de: 6830219, e9fa7b0a78d8406681a36ed82fd2252f: 6830086, ce93c8a75b13437e9cb1b85f47cb90dd: 6678833, '837cc9e11649414cab59ecf4441b36db': 6679781 };
+  // (JP 5-dic) «Pagá con Mercado Pago» = el link de pago que la vendedora genera en el ticket del POS (viaja en ticket.pago). Sin link todavía, lleva al ticket.
+  const TK = 'clienta.html?c=' + encodeURIComponent((new URLSearchParams(location.search).get('c') || '').trim()) + '&t=1', MP_SIN = 'pedí el link en la caja';
   const q = new URLSearchParams(location.search), C = (q.get('c') || '').trim(); let local = (q.get('l') || '').trim().toLowerCase();
   const L = () => LOC[local] || LOC.alcorta;
 
@@ -103,8 +103,8 @@
   function pintar() {
     const l = L(), conCompra = C.length >= 32;
     const mods = [
-      { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: 'clienta.html?c=' + encodeURIComponent(C) + '&t=1', oculto: !conCompra },
-      { id: 'mp', c: 'var(--mp)', ic: I.mp, nom: 'Pagá con Mercado Pago', sub: 'el QR de esta caja', href: 'https://mpago.la/pos/' + MPQR[C], oculto: !MPQR[C] },
+      { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: TK, oculto: !conCompra },
+      { id: 'mp', c: 'var(--mp)', ic: I.mp, nom: 'Pagá con Mercado Pago', sub: MP_SIN, href: TK, oculto: !conCompra },
       { id: 'wa', c: 'var(--wa)', ic: I.wa, nom: l.wa_t, sub: 'escribinos al local', href: 'https://wa.me/' + l.wa },
       { id: 'google', c: 'var(--google)', ic: I.google, nom: 'Tu reseña', sub: 'en Google ★★★★★', href: 'https://search.google.com/local/writereview?placeid=' + l.place },
       { id: 'ig', c: 'var(--ig)', ic: I.ig, nom: 'Instagram', sub: '@claudiaadornooficial', href: 'https://www.instagram.com/claudiaadornooficial' },
@@ -148,6 +148,9 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const v = await r.json(); if (!v) return;
       if (!local && v.local && LOC[v.local]) { local = v.local; pintar(); }
+      const pg = v.fase === 'ticket' && v.ticket ? v.ticket.pago : null, mp = $('m-mp'), hay = !!pg && String(pg.url || '').startsWith('https://');
+      if (mp) { mp.href = hay && !pg.pagado ? pg.url : TK; mp.classList.toggle('vivo', hay && !pg.pagado);
+        $('s-mp').textContent = !hay ? MP_SIN : pg.pagado ? 'pago recibido ✓' : 'tocá y pagá $ ' + Math.round(Number(pg.importe) || 0).toLocaleString('es-AR'); }
       const vivo = v.fase === 'ticket' || v.fase === 'emitida', m = $('m-compra'); if (!m) return;
       m.classList.toggle('vivo', vivo);
       $('s-compra').textContent = v.fase === 'ticket' ? 'tu ticket, en vivo' : v.fase === 'emitida' ? 'tu factura está lista' : 'lo que te estamos cobrando';
@@ -155,7 +158,7 @@
   }
 
   pintar();
-  if (C.length >= 32) { ver(); setInterval(ver, 5000); }
+  if (C.length >= 32) { ver(); setInterval(ver, 3000); }
 </script>
 </body>
 </html>
