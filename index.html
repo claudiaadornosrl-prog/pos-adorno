@@ -4482,6 +4482,9 @@ const fIso = s => { const m = /(\d{2})[\/-](\d{2})[\/-](\d{4})/.exec(s || ''); r
 function parseDNI(s) {
   // (JP 9-nov) con el teclado de Windows en español el lector escribe comillas (") en vez de @ y guiones en vez de barras: se toma igual
   s = String(s || '').replace(/"/g, '@'); if (!s.includes('@')) return null; const p = s.split('@');
+  // (JP 5-dic) DNI nuevo (tarjeta con QR atrás): trámite@apellido@nombre@DNI@letra@nacimiento dd/mm/aa@emisión@firma. No trae el sexo (la letra no lo es).
+  if (p.length >= 7 && /^\d{6,}$/.test(p[0].trim()) && /^\d{7,8}$/.test(p[3].trim())) { const m = /^(\d{2})[\/-](\d{2})[\/-](\d{2})$/.exec(p[5].trim()), hoy = new Date().getFullYear() % 100;
+    return { doc: p[3].trim(), apellido: tit(p[1]), nombre: tit(p[2]), fecha_nacimiento: m ? `${Number(m[3]) > hoy ? 19 : 20}${m[3]}-${m[2]}-${m[1]}` : fIso(p[5]) }; }
   if (p.length >= 8 && /^\d{6,}$/.test(p[0].trim())) return { doc: p[4].replace(/\D/g, ''), apellido: tit(p[1]), nombre: tit(p[2]), sexo: sexoDNI(p[3]), fecha_nacimiento: fIso(p[6]) };
   if (p.length >= 9 && /^\d{7,8}\s*$/.test(p[1])) return { doc: p[1].replace(/\D/g, ''), apellido: tit(p[4]), nombre: tit(p[5]), fecha_nacimiento: fIso(p[7]), sexo: sexoDNI(p[8]) };
   return null;
@@ -6949,7 +6952,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=273"></script>
+<script src="manual.js?v=274"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
