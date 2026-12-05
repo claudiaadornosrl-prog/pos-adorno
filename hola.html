@@ -132,7 +132,7 @@
   function girarYAbrir(m) {
     if (m._abriendo) return; m._abriendo = true;
     let listo = false;
-    const ir = () => { if (listo) return; listo = true; m._abriendo = false; const ext = /^https?:/.test(m.href) && !m.href.startsWith(location.origin); if (ext) window.open(m.href, '_blank', 'noopener'); else location.href = m.href; };
+    const ir = () => { if (listo) return; listo = true; m._abriendo = false; location.href = m.href; };  // (5-dic) siempre en la misma pestaña: el window.open después del giro lo bloquea el celular como emergente (JP: Instagram no abría)
     const mon = m.querySelector('.moneda');
     if (!mon || !mon.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { ir(); return; }
     const a = m._ang || 0, hasta = Math.ceil((a + 300) / 180) * 180;
