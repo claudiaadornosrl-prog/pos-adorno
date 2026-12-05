@@ -4322,16 +4322,16 @@ function espPago() {
   const row = [...document.querySelectorAll('#v-pagos .medio')].find(x => x.dataset.m === 'link' && x.dataset.link); if (!row) return undefined;
   try { const L = JSON.parse(row.dataset.link); return { url: L.url, importe: L.importe, pagado: !!row.dataset.mov }; } catch (e) { return undefined; }
 }
+function espPreguntar() {
+  modal(`<div class="m-head"><h3>¿En qué puesto está la clienta?</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
+    <div class="mini" style="margin:4px 0 10px">Elegí el del cartel que tiene delante. Queda guardado para esta computadora (se cambia en Ajustes).</div>
+    <div class="pils">${ESP.puestos.map(x => `<button class="pil${x.mirando ? ' on' : ''}" onclick="espMostrar('${x.codigo}')">${esc(x.nombre)}${x.mirando ? ' · hay un celular mirando' : ''}</button>`).join('')}</div>`);
+}
 async function espMostrar(cod) {
   if (ESP.ocupado || !ESP.puestos.length) return;
   const mir = ESP.puestos.filter(x => x.mirando);
   const p = cod ? ESP.puestos.find(x => x.codigo === cod) : espMio() || (mir.length === 1 ? mir[0] : null);
-  if (!p) {   // varios puestos y esta computadora todavía no eligió el suyo
-    modal(`<div class="m-head"><h3>¿En qué puesto está la clienta?</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
-      <div class="mini" style="margin:4px 0 10px">Elegí el del cartel que tiene delante. Queda guardado para esta computadora (se cambia en Ajustes).</div>
-      <div class="pils">${ESP.puestos.map(x => `<button class="pil${x.mirando ? ' on' : ''}" onclick="espMostrar('${x.codigo}')">${esc(x.nombre)}${x.mirando ? ' · hay un celular mirando' : ''}</button>`).join('')}</div>`);
-    return;
-  }
+  if (!p) { espPreguntar(); return; }   // varios puestos y esta computadora todavía no eligió el suyo
   if (cod) { localStorage.setItem('pos_espejo_' + LOCAL, cod); cerrarModal(); espAjustes(); }
   if (p.sesion && !await confirmar('El código de ' + p.nombre + ' ya está mostrando otro ticket, de otra ventana. ¿Lo cambio por este?')) return;
   ESP.ocupado = true; const tk = espTicket(); const { data, error } = await sb.rpc('pos_espejo_mostrar', { p_puesto: p.codigo, p_ticket: tk }); ESP.ocupado = false;
@@ -5426,7 +5426,8 @@ function cobroZonas() {
     if (r.dataset.m === 'mp_qr' && r.dataset.mp) { const d = JSON.parse(r.dataset.mp); imp.readOnly = true; r.querySelector('.ref').style.display = 'none'; z.innerHTML = `<span class="chip green" title="Operación ${esc(d.payment_id || '')}">✔ pagado por QR${d.metodo ? ' · ' + esc(d.metodo) : ''}</span>`; continue; }
     r.querySelector('.ref').style.display = r.dataset.sinverif ? '' : 'none';   // la referencia la pone sola la verificación; a mano solo si va sin verificar
     if (r.dataset.mov) { const m = JSON.parse(r.dataset.mov); imp.readOnly = true; z.innerHTML = `<span class="chip green" title="${esc(m.codigo || '')}${m.detalle ? ' · ' + esc(m.detalle) : ''}">✔ en Mercado Pago · ${esc(m.hora)}</span><button type="button" class="btn ico chico" onclick="cobroSoltar(this)" title="No es este cobro: soltarlo" aria-label="Soltar">${_i('x')}</button>`; continue; }
-    if (r.dataset.buscando) { z.innerHTML = `<span class="mini" title="Buscando ${COBRO_V[r.dataset.m]} de ${plata(v)} en Mercado Pago"><span class="spin"></span>Buscando…</span><button type="button" class="btn ico chico" onclick="cobroCancelar(this)" title="Dejar de buscar" aria-label="Cancelar">${_i('x')}</button>`; continue; }
+    // (JP 5-dic) mientras espera el pago de un link, se puede mandar igual por WhatsApp o copiarlo (abre la misma ventana del link; la espera sigue)
+    if (r.dataset.buscando) { z.innerHTML = (r.dataset.m === 'link' && r.dataset.link ? `<button type="button" class="btn chico" onclick="linkVer(this)" title="Mandar el link por WhatsApp o copiarlo. El POS sigue esperando el pago.">WhatsApp</button>` : '') + `<span class="mini" title="Buscando ${COBRO_V[r.dataset.m]} de ${plata(v)} en Mercado Pago"><span class="spin"></span>Buscando…</span><button type="button" class="btn ico chico" onclick="cobroCancelar(this)" title="Dejar de buscar" aria-label="Cancelar">${_i('x')}</button>`; continue; }
     if (r.dataset.sinverif) { z.innerHTML = `<span class="chip amber" title="Al emitir pide autorización">sin verificar</span><button type="button" class="btn chico" onclick="cobroVerificar(this)">Verificar</button>`; continue; }
     if (r.dataset.m === 'link' && r.dataset.link) { imp.readOnly = true; z.innerHTML = `<button type="button" class="btn chico" onclick="linkVer(this)" title="Link generado por ${plata(JSON.parse(r.dataset.link).importe)}: verlo o mandarlo de nuevo">Link</button><button type="button" class="btn primary chico" onclick="cobroVerificar(this)" title="Le pregunta a Mercado Pago si el cliente ya pagó este link">¿Pagó?</button><button type="button" class="btn ico chico" onclick="linkSoltar(this)" title="Descartar este link (por ejemplo para cambiar el importe)" aria-label="Descartar">${_i('x')}</button>` + (r.dataset.noesta ? `<button type="button" class="btn chico" onclick="cobroSinVerificar(this)" title="Todavía no pagó. Emitir igual: pide autorización" style="color:var(--red)">Sin verificar</button>` : ''); continue; }
     const qrPt = r.dataset.m === 'mp_qr' ? miQr() : null;
@@ -5479,8 +5480,19 @@ async function linkCrear(b) {
   cobroOlvidar(row); row.dataset.link = JSON.stringify({ ext: d.ext, url: d.link, importe: v }); pRender();
   // con el ticket a la vista en el celular de la clienta, el botón de pago le aparece ahí y el POS se queda mirando si pagó
   // (JP 5-dic) si la clienta ya escaneó el cartel de esta caja (landing), el ticket se le muestra solo para que le llegue el botón de pago
-  { const pm = espMio(); if (!ESP.sesion && espSirve() && pm && pm.mirando && !pm.sesion) await espMostrar(); }
-  if (ESP.sesion) { espTocar(); toast('El botón para pagar ya está en el celular de la clienta', 'success'); cobroVerificar(row); } else linkVer(row);
+  //  (v337) Se mira en el momento qué carteles tienen un celular delante. Nadie mirando: venta a distancia, se abre la ventana de WhatsApp como siempre.
+  //  El cartel de esta compu (o el único con un celular, si la compu no eligió) está mirando: el ticket se muestra solo. Si el celular está en OTRO cartel
+  //  que el elegido en esta compu, o hay dos mirando sin elegir, pregunta en qué puesto está la clienta (JP 5-dic: escaneó el cartel de la otra caja).
+  let eligiendo = false;
+  if (!ESP.sesion && espSirve()) {
+    try { const { data: pd } = await sb.rpc('pos_espejo_puestos', { p_local: LOCAL }); if (Array.isArray(pd)) ESP.puestos = pd; } catch (e) {}
+    const pm = espMio(), mir = ESP.puestos.filter(x => x.mirando && !x.sesion);
+    if (pm ? pm.mirando && !pm.sesion : mir.length === 1) await espMostrar();
+    else if (mir.length) { eligiendo = true; espPreguntar(); }
+  }
+  if (ESP.sesion) { espTocar(); toast('El botón para pagar ya está en el celular de la clienta', 'success'); cobroVerificar(row); }
+  else if (eligiendo) toast('Elegí la caja del cartel que escaneó la clienta: el botón para pagar le aparece en su celular', 'success');
+  else linkVer(row);
 }
 let _linkTxt = '';
 const LK_IC = { link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
@@ -6963,7 +6975,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=276"></script>
+<script src="manual.js?v=277"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
