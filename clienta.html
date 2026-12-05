@@ -88,7 +88,10 @@
   const IC_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>';
   const IC_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.2 19z"/><path d="M9.5 9c0 3 2.5 5.5 5.5 5.5"/></svg>';
   const IC_DOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M5 18h14"/></svg>';
-  const C = (new URLSearchParams(location.search).get('c') || '').trim();
+  // (5-dic, JP en Unicenter: los carteles ya estaban impresos) el QR del cartel entra acá, pero la bienvenida es hola.html (las monedas):
+  // sin la marca t=1 se va a la landing; la moneda «Seguí tu compra» vuelve con t=1 y recién ahí se muestra el ticket.
+  const _q = new URLSearchParams(location.search), C = (_q.get('c') || '').trim();
+  if (C && _q.get('t') !== '1') location.replace('hola.html?c=' + encodeURIComponent(C));
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plata = n => (n < 0 ? '− $ ' : '$ ') + Math.round(Math.abs(Number(n) || 0)).toLocaleString('es-AR');

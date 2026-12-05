@@ -103,7 +103,7 @@
   function pintar() {
     const l = L(), conCompra = C.length >= 32;
     const mods = [
-      { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: 'clienta.html?c=' + encodeURIComponent(C), oculto: !conCompra },
+      { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: 'clienta.html?c=' + encodeURIComponent(C) + '&t=1', oculto: !conCompra },
       { id: 'mp', c: 'var(--mp)', ic: I.mp, nom: 'Pagá con Mercado Pago', sub: 'el QR de esta caja', href: 'https://mpago.la/pos/' + MPQR[C], oculto: !MPQR[C] },
       { id: 'wa', c: 'var(--wa)', ic: I.wa, nom: l.wa_t, sub: 'escribinos al local', href: 'https://wa.me/' + l.wa },
       { id: 'google', c: 'var(--google)', ic: I.google, nom: 'Tu reseña', sub: 'en Google ★★★★★', href: 'https://search.google.com/local/writereview?placeid=' + l.place },
