@@ -999,7 +999,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .medios { display: flex; flex-direction: column; gap: 6px; }
 /* (JP 6-nov) El renglón de pago va SIEMPRE en una sola línea: medio · ícono · zona (Point, vale, dólares) · importe · botón; si no entra, se desplaza a lo ancho */
 .medios { overflow-x: auto; overflow-y: hidden; } .medio { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin-bottom: 4px; }
-.medio .med { flex: 1 1 170px; min-width: 150px; order: 1; background: var(--primary-bg); border-color: #7dd3fc !important; } .medio .med-ico { order: 2; flex: none; } .medio .seg { order: 3; flex: none; }
+.medio .med { flex: 1 1 170px; min-width: 150px; order: 1; background: var(--primary-bg); border-color: #7dd3fc !important; } .medio .med-ico { order: 2; flex: none; } .medio .usd-btn { order: 3; flex: none; margin: 0 0 4px 10px; padding: 4px 12px; border: 1.5px solid #15803d; border-radius: 999px; background: #fff; color: #15803d; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; } .medio .usd-btn:hover { background: #dcfce7; } .medio .usd-btn.on { background: #15803d; color: #fff; }
+.fb-per-v { min-height: 40px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 999px; color: #78350f; font-size: 15px; } .fb-per-v .mini { color: #92400e; }
+.medio .seg { order: 3; flex: none; }
 .medio .ref { order: 4; flex: 0 1 150px; min-width: 100px; } .medio .mp-zona { order: 5; flex: 0 0 auto; flex-basis: auto; grid-column: unset; flex-wrap: nowrap; } .medio .mp-zona, .medio .mp-zona * { white-space: nowrap; } .medio .mp-zona .mini { white-space: nowrap; }
 .medio .imp { order: 6; flex: 0 0 130px; width: 130px; } .medio .btn.ico, .medio .mas { order: 7; flex: none; }
 #v-pagos .medio { flex-wrap: nowrap !important; } #v-pagos .medio .seg { flex: 0 0 auto; width: auto; flex-basis: auto !important; margin: 0; } #v-pagos .medio .seg button { padding: 4px 8px; font-size: 11px; } .medio .mp-btn { padding: 5px 10px !important; }
@@ -4688,12 +4690,14 @@ function abrirFichaCliente(c, editar) {
         ${f('cf-nom', 'Nombre', `<input id="cf-nom" value="${esc(c.nombre || '')}" oninput="fbResumen()">`)}
         ${f('cf-cond', 'Condición IVA', `<select id="cf-cond" onchange="cfCond()">${Object.entries(COND).map(([k, v]) => `<option value="${k}"${(c.cond_iva || 'CF') === k ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
         ${f('cf-fnac', 'Fecha de nacimiento', `<input id="cf-fnac" type="date" value="${esc(c.fecha_nacimiento || '')}">`)}
+        ${f('cf-dto', 'Descuento especial %', `<input id="cf-dto" inputmode="decimal" autocomplete="off" placeholder="sin descuento especial" title="Lo carga la encargada o un administrador" oninput="this.value = this.value.replace(/[^0-9,.]/g, '')">`)}
       </div>
       <div class="fb-sec">Contacto</div>
       <div class="fb-g">
         ${f('cf-email', 'Mail', `<input id="cf-email" type="email" value="${esc(c.email || '')}" autocomplete="off" placeholder="por acá se le manda la factura">`)}
         ${f('cf-cel', 'Celular (WhatsApp)', `<input id="cf-cel" value="${esc(c.celular || '')}" inputmode="tel" placeholder="11 1234 5678">`)}
         ${f('cf-sexo', 'Sexo', `<select id="cf-sexo"><option value=""></option><option value="Femenino"${sel('sexo', 'Femenino')}>Femenino</option><option value="Masculino"${sel('sexo', 'Masculino')}>Masculino</option><option value="X"${sel('sexo', 'X')}>X</option></select>`)}
+        <div class="fb-f c2 fb-per" id="cf-per" style="display:none"><label>Persona relacionada</label><div class="fb-per-v" id="cf-per-v"></div></div>
       </div>
       <div class="fb-sec">Domicilio</div>
       <div class="fb-g">
@@ -4708,7 +4712,7 @@ function abrirFichaCliente(c, editar) {
     </div>
     <div class="fb-foot"><button class="btn" onclick="cerrarModal()">Cancelar</button><span class="spacer"></span><button class="btn primary" id="cf-ok" onclick="guardarFicha('${esc(c.globalid || '')}')">${editar ? 'Guardar' : 'Dar de alta y usar'}</button></div>
     </div></div>`, 'ficha');
-  fbResumen(); fbTagsAbrir(c);
+  fbResumen(); fbTagsAbrir(c); fbExtras(c);
   document.getElementById(!c.apellido ? 'cf-ap' : !c.email ? 'cf-email' : 'cf-cel').focus();
   if (c.doc_tipo === 'CUIT' && !editar) cfPadron();
   if (c.globalid) cargarHistorial(c.globalid);
@@ -4836,6 +4840,40 @@ async function cfPadron() {
   };
   _padT = setTimeout(poll, 2000);
 }
+// (JP 7-dic: «en la ficha de alta de cliente también ponemos un campo de descuento… el descuento especial solo lo puede setear la encargada
+// o el administrador» y «en la ficha… del CUIT, en la parte que dice contacto, me vas a poner la persona física que está relacionada»)
+// El descuento especial es el de Clientes (crm_descuento_especial): se lee con pos_cliente_dto_especial y se guarda con el botón de la
+// ficha (pos_cliente_dto_especial_guardar); quien no lo puede cargar sola pide la autorización de la encargada (acción 'dtoesp').
+// La persona relacionada es el vínculo empresa → persona que arma «¿Quién compra?» (crm_empresa_persona): acá solo se muestra.
+var FB_DTO = { gid: '', antes: 0, listo: false };
+const fbDtoVal = () => { const i = document.getElementById('cf-dto'); return i ? Math.round(num(i.value) * 100) / 100 : 0; };
+async function fbExtras(c) {
+  const gid = c.globalid || ''; FB_DTO = { gid, antes: 0, listo: !gid };
+  if (!gid) return;
+  sb.rpc('pos_cliente_dto_especial', { p_globalid: gid }).then(({ data, error }) => {
+    if (FB_DTO.gid !== gid) return; const i = document.getElementById('cf-dto'); if (error || !i) return;
+    FB_DTO.antes = Number(data && data.pct) || 0; FB_DTO.listo = true; if (!i.value && FB_DTO.antes) i.value = pctTxt(FB_DTO.antes);
+  }, () => {});
+  const cuit = soloDig(c.cuit || (c.doc_tipo === 'CUIT' ? c.doc : '')); if (!/^3[034]\d{9}$/.test(cuit)) return;
+  const box = document.getElementById('cf-per'), v = document.getElementById('cf-per-v'); if (!box || !v) return;
+  box.style.display = ''; v.textContent = 'Buscando…';
+  try {
+    const { data, error } = await sb.rpc('crm_empresa_persona', { p_empresa: gid }); if (error) throw error; if (FB_DTO.gid !== gid || !document.getElementById('cf-per-v')) return;
+    const p = Array.isArray(data) ? data[0] : data;
+    v.innerHTML = p && p.persona_globalid ? '<b>' + esc(tit(p.nombre || 'Sin nombre')) + '</b>' + (p.dni ? ' · DNI ' + esc(p.dni) : '') : '<span class="mini">Todavía no tiene: queda sola con la primera factura que cargue «¿Quién compra?»</span>';
+  } catch (e) { v.innerHTML = '<span class="mini">No pude traerla</span>'; }
+}
+// después de guardar la ficha: si cambió el descuento especial, se guarda (con autorización si hace falta). Devuelve false si quedó sin guardar.
+async function fbDtoGuardar(gid, nombre) {
+  const i = document.getElementById('cf-dto'); if (!i || !gid || !FB_DTO.listo) return true;
+  const n = fbDtoVal(); if (Math.abs(n - FB_DTO.antes) < 0.005) return true;
+  if (n > 100) { toast('El descuento especial no puede pasar el 100 %', 'error'); return false; }
+  let aid = 0;
+  if (hubF('pos.descuento_especial') !== 'h') { aid = await autorizar('dtoesp', (n ? 'Descuento especial del ' + pctTxt(n) + ' % a ' : 'Sacarle el descuento especial a ') + nombre + (FB_DTO.antes ? ' (tenía ' + pctTxt(FB_DTO.antes) + ' %)' : ''), true); if (aid === null) return false; }
+  const { error } = await sb.rpc('pos_cliente_dto_especial_guardar', { p_local: LOCAL, p_globalid: gid, p_pct: n, p_autorizacion_id: aid || null });
+  if (error) { toast('El descuento especial no se guardó: ' + error.message.replace(/^.*?: /, ''), 'error'); return false; }
+  TOPE_C = { clave: null, fila: null }; return true;
+}
 async function guardarFicha(globalid) {
   const g = id => document.getElementById(id).value; const btn = document.getElementById('cf-ok'); btn.disabled = true;
   const p = { globalid: globalid || null, local: LOCAL, doc_tipo: g('cf-tipo'), doc: g('cf-doc').replace(/\D/g, ''), cond_iva: g('cf-cond'), apellido: g('cf-ap'), nombre: g('cf-nom'), email: g('cf-email'), celular: g('cf-cel'),
@@ -4847,7 +4885,8 @@ async function guardarFicha(globalid) {
     const { data: tg, error: e2 } = await sb.rpc('pos_cliente_etiquetas', { p_globalid: data.globalid, p_tags: FB_TAG.sel });
     if (e2) toast('La ficha se guardó, pero las etiquetas no: ' + e2.message.replace(/^.*?: /, ''), 'error'); else if (Array.isArray(tg)) data.tags = tg;
   }
-  cerrarModal(); toast(data.nueva ? 'Cliente dado de alta' : 'Ficha guardada', 'success');
+  const dtoOk = data.globalid ? await fbDtoGuardar(data.globalid, tit(data.nombre_completo || [data.apellido, data.nombre].filter(Boolean).join(', ') || 'este cliente')) : true;
+  cerrarModal(); toast((data.nueva ? 'Cliente dado de alta' : 'Ficha guardada') + (dtoOk ? '' : ' · el descuento especial quedó como estaba'), dtoOk ? 'success' : 'error');
   usarCliente(data);
 }
 let _clLista = [];
@@ -5330,7 +5369,7 @@ function pAgregar(medio) {
   const falta = Math.max(0, r2(t.tot - pPagos().reduce((s, p) => s + p.importe, 0)));
   const ms = pMedios(); const sel = medio || '';   // sin medio por defecto: la cajera lo elige, así la factura no se cierra sin querer
   const div = document.createElement('div'); div.className = 'medio';
-  div.innerHTML = `<select class="med" onchange="pMedio(this)"><option value="">Elegí el medio…</option>${ms.map(m => `<option value="${m.clave}"${m.clave === sel ? ' selected' : ''}>${esc(m.nombre)} ${mIco(m.clave)}</option>`).join('')}</select><span class="med-ico" aria-hidden="true"></span><span class="seg" style="display:none"><button type="button" class="on" data-v="" onclick="pSeg(this)">Integrado</button><button type="button" data-v="_ni" onclick="pSeg(this)">No integrado</button></span>
+  div.innerHTML = `<select class="med" onchange="pMedio(this)"><option value="">Elegí el medio…</option>${ms.map(m => m.clave === 'efectivo_usd' ? `<option value="efectivo_usd" hidden${m.clave === sel ? ' selected' : ''}>${esc((ms.find(x => x.clave === 'efectivo') || m).nombre)} ${mIco(m.clave)}</option>` : `<option value="${m.clave}"${m.clave === sel ? ' selected' : ''}>${esc(m.nombre)} ${mIco(m.clave)}</option>`).join('')}</select><span class="med-ico" aria-hidden="true"></span><button type="button" class="usd-btn" style="display:none" onclick="pUsd(this)" title="Cobrar este efectivo en dólares">Dólares</button><span class="seg" style="display:none"><button type="button" class="on" data-v="" onclick="pSeg(this)">Integrado</button><button type="button" data-v="_ni" onclick="pSeg(this)">No integrado</button></span>
     <input class="imp din" inputmode="decimal" placeholder="$ 0" oninput="pRender()" onfocus="dinFoco(this)" onblur="dinBlur(this)" title="Importe"${n && falta ? ` value="${plata(falta)}"` : ''}>
     <input class="ref" placeholder="Nº cupón / ref." style="display:none"><span class="mp-zona"></span>
     ${n ? `<button class="btn ico chico" onclick="pQuitar(this)" title="Sacar este renglón" aria-label="Sacar">${_i('x')}</button>` : `<button class="btn ico chico mas" onclick="pAgregar()" title="Agregar otra forma de pago" aria-label="Agregar forma de pago">+</button>`}`;
@@ -5348,10 +5387,13 @@ function pMedio(sel) {
   delete row.dataset.vale; delete row.dataset.valeErr; cobroOlvidar(row); delete row.dataset.link;
   // ícono del medio al lado del desplegable: cambia y hace un saltito cada vez que se elige
   const ico = row.querySelector('.med-ico'); ico.textContent = sel.value ? mIco(sel.value) : ''; ico.classList.remove('pop'); void ico.offsetWidth; ico.classList.add('pop');
+  // (JP 7-dic: «que esté efectivo y que dentro de efectivo yo pueda decir que son dólares») el medio efectivo_usd ya no está en la lista: se prende con este botón
+  { const ub = row.querySelector('.usd-btn'); if (ub) { const hay = [...sel.options].some(o => o.value === 'efectivo_usd') && [...sel.options].some(o => o.value === 'efectivo'); ub.style.display = hay && (sel.value === 'efectivo' || sel.value === 'efectivo_usd') ? '' : 'none'; ub.classList.toggle('on', sel.value === 'efectivo_usd'); ub.setAttribute('aria-pressed', sel.value === 'efectivo_usd'); } }
   const seg = row.querySelector('.seg'); const ni = pTieneNI(sel.value); seg.style.display = ni ? '' : 'none';
   if (!ni) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === ''));
   row.dataset.m = sel.value ? sel.value + (ni && seg.querySelector('button.on').dataset.v || '') : ''; pRender();
 }
+function pUsd(btn) { const row = btn.closest('.medio'), sel = row.querySelector('.med'), era = sel.value === 'efectivo_usd'; sel.value = era ? 'efectivo' : 'efectivo_usd'; if (era) row.querySelector('.imp').value = ''; pMedio(sel); }
 function pSeg(btn) { const seg = btn.closest('.seg'); seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn)); pMedio(seg.closest('.medio').querySelector('.med')); }
 function pQuitar(btn) { const box = document.getElementById('v-pagos'); btn.closest('.medio').remove(); if (!box.children.length) pAgregar(); pRender(); }
 function pLimpiar() { pMontar(); }
@@ -6350,7 +6392,7 @@ async function vlAnular(codigo) {
 const ACCION_NOM = { nc: 'una nota de crédito', ma: 'un comprobante X', re: 'un remito', anular: 'una anulación' };
 const pila = n => n ? tit((String(n).split(',')[1] || n).trim()) : '';
 let AUT = null;
-const AUT_SOLO_ENC = ['mov', 'recibir', 'precio', 'veto'];
+const AUT_SOLO_ENC = ['mov', 'recibir', 'precio', 'veto', 'dtoesp'];
 // (JP 18-nov) el mayor % de descuento que recibe un artículo: su descuento combinado con el general (igual que pos_dto_max_pct en la base)
 function dtoMaxPct(t) {
   const its = T.items.filter(x => !x.fijo && !x.promo && Number(x.precio_unit) > 0 && Number(x.cantidad) > 0);
@@ -7214,7 +7256,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=291"></script>
+<script src="manual.js?v=292"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
