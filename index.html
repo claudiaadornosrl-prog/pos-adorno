@@ -986,6 +986,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .aut-pils .aut-pil { height: 50px; padding: 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; } .aut-pil .ap-n { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .aut-pil .ap-s { font-size: 11px; font-weight: 400; letter-spacing: .02em; }
 .aut-pil.sin { border-style: dashed; border-color: #9ca3af; background: #fff; color: #6b7280; } .aut-pil.cam { border-color: #9ca3af; color: var(--text, #374151); } .aut-caja.sin { background: #fee2e2; } .aut-caja.ok { background: #dcfce7; }
 .aut-p { display: flex; align-items: center; gap: 8px; padding: 5px 0; } .aut-p .nom { flex: 1; } .aut-p .nom .mini { display: block; } .aut-clave { display: flex; gap: 8px; margin-top: 12px; } .aut-clave input { flex: 1; border: 1.5px solid var(--border); border-radius: 999px; padding: 8px 12px; font-family: inherit; font-size: 14px; }
+.cf-arca { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.45); }
+.cf-arca-p { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 40px; background: #fff; border: 2px solid #0e7490; border-radius: 24px; box-shadow: 0 18px 40px rgba(15,23,42,.35); color: #0f172a; font-size: 20px; }
+.cf-arca-p .spin { width: 42px; height: 42px; border-width: 5px; border-color: #bae6fd; border-top-color: #0e7490; margin: 0; } .cf-arca-p .btn { border-radius: 999px; }
 .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid #cbd5e1; border-top-color: var(--primary); border-radius: 50%; animation: gir 1s linear infinite; vertical-align: middle; margin-right: 6px; } @keyframes gir { to { transform: rotate(360deg); } }
 .cl-res { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow: auto; } .cl-res.sug { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 50; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.14); } .cli { position: relative; }
 .cl-it { display: flex; gap: 10px; align-items: center; text-align: left; background: #f8fafc; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; } .cl-it:hover { border-color: var(--primary); } .cl-it .ico { color: var(--muted); }
@@ -4795,6 +4798,15 @@ function cfCond() {
 }
 // Padrón de ARCA (misma cola que Compras, la atiende arca_padron.py): con CUIT trae razón social, condición y domicilio
 let _padT = null;
+// (JP 7-dic: «cuando esté buscando la información de ARCA ponga una subventana diciendo buscando en ARCA, para que la gente no… se ponga
+// a poner los datos a mano») cartel encima de la ficha mientras dura la consulta. Va dentro de #ov: si se cierra la ficha, se va con ella.
+function cfArca(on) {
+  let d = document.getElementById('cf-arca'); if (!on) { if (d) d.remove(); return; }
+  const ov = document.getElementById('ov'); if (d || !ov || !document.getElementById('cf-doc')) return;
+  d = document.createElement('div'); d.id = 'cf-arca'; d.className = 'cf-arca';
+  d.innerHTML = '<div class="cf-arca-p"><div class="spin"></div><b>Buscando en ARCA…</b><button type="button" class="btn" onclick="cfArca(false)">Cargar a mano</button></div>';
+  ov.appendChild(d);
+}
 async function cfPadron() {
   const cuit = document.getElementById('cf-doc').value.replace(/\D/g, ''); const msg = document.getElementById('cf-msg');
   if (cuit.length !== 11 || document.getElementById('cf-tipo').value !== 'CUIT') return;
@@ -4814,13 +4826,13 @@ async function cfPadron() {
   };
   const { data: ya } = await sb.from('compras_arca_consultas').select('*').eq('cuit', cuit).maybeSingle();
   if (ya && ya.consultado_at && Date.now() - new Date(ya.consultado_at) < 30 * 864e5 && pinta(ya)) return;
-  msg.textContent = 'Consultando el padrón de ARCA…';
-  { const { error } = await sb.rpc('pos_arca_pedir', { p_cuit: cuit }); if (error) { msg.textContent = 'No pude consultar ARCA: ' + error.message.replace(/^.*?: /, '') + '. Cargalo a mano.'; return; } }
+  msg.textContent = 'Consultando el padrón de ARCA…'; cfArca(true);
+  { const { error } = await sb.rpc('pos_arca_pedir', { p_cuit: cuit }); if (error) { cfArca(false); msg.textContent = 'No pude consultar ARCA: ' + error.message.replace(/^.*?: /, '') + '. Cargalo a mano.'; return; } }
   let n = 0; const poll = async () => {
     if (!document.getElementById('cf-doc')) return;
     const { data } = await sb.from('compras_arca_consultas').select('*').eq('cuit', cuit).maybeSingle();
-    if (data && data.consultado_at && Date.now() - new Date(data.consultado_at) < 5 * 60e3) { if (!pinta(data)) msg.textContent = 'ARCA no devolvió datos para ese CUIT' + (data.error ? ': ' + data.error : '') + '. Cargalo a mano.'; return; }
-    if (++n < 15) _padT = setTimeout(poll, 2000); else msg.textContent = 'El padrón de ARCA no respondió (¿está corriendo el servicio?). Cargalo a mano.';
+    if (data && data.consultado_at && Date.now() - new Date(data.consultado_at) < 5 * 60e3) { cfArca(false); if (!pinta(data)) msg.textContent = 'ARCA no devolvió datos para ese CUIT' + (data.error ? ': ' + data.error : '') + '. Cargalo a mano.'; return; }
+    if (++n < 15) _padT = setTimeout(poll, 2000); else { cfArca(false); msg.textContent = 'El padrón de ARCA no respondió (¿está corriendo el servicio?). Cargalo a mano.'; }
   };
   _padT = setTimeout(poll, 2000);
 }
@@ -7189,7 +7201,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=289"></script>
+<script src="manual.js?v=290"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
