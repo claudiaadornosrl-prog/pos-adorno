@@ -851,6 +851,9 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .fb-main h3 { margin: 0 0 2px; font-size: 17px; }
 .fb-sec { font-size: 12px; font-weight: 700; color: var(--primary); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .06em; } .fb-sec::after { content: ""; flex: 1; height: 1px; background: var(--primary-bg); }
 .fb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.fb-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .fb-tag { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #c4b5fd; background: #fff; color: #5b21b6; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fb-tag:hover { background: #f5f3ff; } .fb-tag.on { background: #6d28d9; border-color: #6d28d9; color: #fff; } .fb-tag.auto { cursor: default; background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+.fb-tag-otra { flex: 1 1 180px; min-width: 160px; max-width: 260px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--borde, #d1d5db); font: inherit; font-size: 14px; } .fb-tag-nota { flex-basis: 100%; color: #5b21b6; }
 .fb-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .fb-f label { font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap; } .fb-f .req { color: var(--red); }
 .fb-f input, .fb-f select { width: 100%; box-sizing: border-box; background: #f1f5f9; border: none; border-bottom: 2px solid #cbd5e1; border-radius: 8px 8px 0 0; padding: 0 12px; height: 40px; font-size: 15px; font-family: inherit; color: var(--text); }
 .fb-f input:focus, .fb-f select:focus { outline: none; border-bottom-color: var(--primary); background: #ecfeff; }
@@ -4661,14 +4664,47 @@ function abrirFichaCliente(c, editar) {
         ${f('cf-prov', 'Provincia', `<input id="cf-prov" value="${esc(c.provincia || '')}">`)}
         ${f('cf-cp', 'Código postal', `<input id="cf-cp" value="${esc(c.codigo_postal || '')}">`)}
       </div>
+      <div class="fb-sec">Etiquetas</div>
+      <div class="fb-tags" id="fb-tags"></div>
       <div class="mini" id="cf-msg" style="margin-top:8px"></div>
     </div>
     <div class="fb-foot"><button class="btn" onclick="cerrarModal()">Cancelar</button><span class="spacer"></span><button class="btn primary" id="cf-ok" onclick="guardarFicha('${esc(c.globalid || '')}')">${editar ? 'Guardar' : 'Dar de alta y usar'}</button></div>
     </div></div>`, 'ficha');
-  fbResumen();
+  fbResumen(); fbTagsAbrir(c);
   document.getElementById(!c.apellido ? 'cf-ap' : !c.email ? 'cf-email' : 'cf-cel').focus();
   if (c.doc_tipo === 'CUIT' && !editar) cfPadron();
   if (c.globalid) cargarHistorial(c.globalid);
+}
+// ── Etiquetas en la ficha del POS (JP 7-dic: «desde la ficha del cliente del pos, dejame que también pueda asignarles las etiquetas») ──
+//    Las mismas de Clientes (clientes.tags). VIP y Frecuente las pone sola la base cada noche: se ven pero no se tocan.
+//    Se guardan con el botón de la ficha (pos_cliente_etiquetas), y queda anotado quién las cambió.
+const TAG_AUTO = ['vip', 'frecuente'], TAG_FIJAS = ['Hoteles', 'Mayorista', 'Decoradora', 'Reposición', 'Problemático', 'Lista negra'];
+var FB_TAG = { antes: [], sel: [] };
+const tagAuto = t => TAG_AUTO.includes(String(t || '').trim().toLowerCase()), tagIgual = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+function fbTagsAbrir(c) {
+  const tg = Array.isArray(c.tags) ? c.tags.filter(Boolean) : []; FB_TAG = { antes: tg.slice(), sel: tg.filter(t => !tagAuto(t)) }; fbTagsPinta();
+  // la ficha del ticket puede venir sin las etiquetas (o viejas): se leen frescas
+  if (c.globalid) sb.from('clientes').select('tags').eq('globalid', c.globalid).maybeSingle().then(({ data }) => {
+    if (!data || !document.getElementById('fb-tags') || fbTagsCambio()) return; const t2 = Array.isArray(data.tags) ? data.tags.filter(Boolean) : [];
+    FB_TAG = { antes: t2.slice(), sel: t2.filter(t => !tagAuto(t)) }; fbTagsPinta(); }, () => {});
+}
+const fbTagsCambio = () => { const a = FB_TAG.antes.filter(t => !tagAuto(t)); return a.length !== FB_TAG.sel.length || a.some((t, i) => t !== FB_TAG.sel[i]); };
+function fbTagsPinta() {
+  const el = document.getElementById('fb-tags'); if (!el) return; const tiene = t => FB_TAG.sel.some(x => tagIgual(x, t));
+  const auto = FB_TAG.antes.filter(tagAuto), otras = FB_TAG.sel.filter(t => !TAG_FIJAS.some(f => tagIgual(f, t)));
+  el.innerHTML = auto.map(t => `<span class="fb-tag on auto" title="La pone y la saca sola el sistema, según sus compras">${esc(t)}</span>`).join('')
+    + TAG_FIJAS.map((t, i) => `<button type="button" class="fb-tag${tiene(t) ? ' on' : ''}" onclick="fbTagToggle(TAG_FIJAS[${i}])" aria-pressed="${tiene(t)}">${esc(t)}</button>`).join('')
+    + otras.map((t, i) => `<button type="button" class="fb-tag on" onclick="fbTagToggle(FB_TAG.sel[${FB_TAG.sel.indexOf(t)}])" title="Tocá para sacarla" aria-pressed="true">${esc(t)} ✕</button>`).join('')
+    + `<input class="fb-tag-otra" id="fb-tag-otra" placeholder="Otra etiqueta y Enter" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();fbTagOtra();}">`
+    + (tiene('Hoteles') ? `<div class="mini fb-tag-nota">Hoteles: le habilita ${HOTEL.pct} % de descuento cuando la compra supera USD ${HOTEL.usd.toLocaleString('es-AR')} + IVA.</div>` : '');
+}
+function fbTagToggle(t) { const i = FB_TAG.sel.findIndex(x => tagIgual(x, t)); if (i >= 0) FB_TAG.sel.splice(i, 1); else FB_TAG.sel.push(t); fbTagsPinta(); }
+function fbTagOtra() {
+  const inp = document.getElementById('fb-tag-otra'), v = (inp.value || '').trim().replace(/\s+/g, ' '); if (!v) return;
+  if (tagAuto(v)) { toast(v + ' la pone sola el sistema según las compras: no se carga a mano', 'error'); inp.value = ''; return; }
+  const fija = TAG_FIJAS.find(f => tagIgual(f, v)), t = fija || v;
+  if (!FB_TAG.sel.some(x => tagIgual(x, t))) FB_TAG.sel.push(t);
+  fbTagsPinta(); const n = document.getElementById('fb-tag-otra'); if (n) n.focus();
 }
 // Panel izquierdo de la ficha: se actualiza mientras se escribe
 function fbResumen() {
@@ -4735,6 +4771,11 @@ async function guardarFicha(globalid) {
     fecha_nacimiento: g('cf-fnac') || null, sexo: g('cf-sexo'), direccion: g('cf-dir'), localidad: g('cf-loc'), provincia: g('cf-prov'), codigo_postal: g('cf-cp') };
   const { data, error } = await sb.rpc('pos_cliente_guardar', { p });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); btn.disabled = false; return; }
+  data.tags = FB_TAG.antes.slice();   // pos_cliente_guardar no devuelve las etiquetas: se conservan las que tenía
+  if (data.globalid && fbTagsCambio()) {
+    const { data: tg, error: e2 } = await sb.rpc('pos_cliente_etiquetas', { p_globalid: data.globalid, p_tags: FB_TAG.sel });
+    if (e2) toast('La ficha se guardó, pero las etiquetas no: ' + e2.message.replace(/^.*?: /, ''), 'error'); else if (Array.isArray(tg)) data.tags = tg;
+  }
   cerrarModal(); toast(data.nueva ? 'Cliente dado de alta' : 'Ficha guardada', 'success');
   usarCliente(data);
 }
@@ -7010,7 +7051,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=279"></script>
+<script src="manual.js?v=280"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
