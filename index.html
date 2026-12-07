@@ -829,7 +829,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 @keyframes espLate { 50% { opacity: .35; } }
 .esp-pil > svg { flex: 0 0 auto; } .esp-pil .esp-t { flex: 1; min-width: 160px; line-height: 1.3; } .esp-pil .esp-t .mini { display: block; color: inherit; opacity: .85; }
 .esp-pil.llama { background: #fef3c7; border-color: #fcd34d; color: #92400e; } .esp-pil.llama .btn.ico { color: #92400e; }
-.cli-mail { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; padding: 6px 10px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+.cli-mail { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; padding: 6px 10px; border: 1px solid #fdba74; border-radius: 999px; background: #ffedd5; color: #c2410c; }   /* (JP 7-dic) naranja claro: el recuadro del cliente ya es celeste */
 .cli-mail input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--text); padding: 2px 0; }
 .cli-mail input, .cli-sin input, .buscador input { border-radius: 0 !important; padding-left: 4px !important; }   /* la punta redonda de la casilla le comía la primera letra */
 .cli-veto { color: #b91c1c; font-size: 13px; font-weight: 700; } .cli.con.vetado { border: 2px solid #dc2626; background: #fef2f2; } .cli-per .cli-veto { margin-left: 6px; }
@@ -837,7 +837,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-per { position: relative; } .cli-per.falta { border-color: var(--amber); background: #fffbeb; color: #92400e; } .cli-per #v-per-con { flex: 1; min-width: 0; color: var(--text); font-size: 15px; } .cli-per #v-per-st { white-space: nowrap; } .cli-per .btn.ico { flex: none; margin: -3px -6px -3px 0; }
 .cli-mail .cm-ico { display: inline-flex; } .cli-mail.wa { border-color: #86efac; background: #dcfce7; color: #15803d; }
 .cli-mail .cm-tog { flex: none; width: 34px; height: 34px; margin: -3px -6px -3px 0; padding: 0; border-radius: 999px; border: 1px solid #86efac; background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.cli-mail.wa .cm-tog { border-color: #7dd3fc; background: #e0f2fe; color: #0369a1; } .cli-mail .cm-tog svg { width: 20px; height: 20px; }
+.cli-mail.wa .cm-tog { border-color: #fdba74; background: #ffedd5; color: #c2410c; } .cli-mail .cm-tog svg { width: 20px; height: 20px; }
 .btn.ico.cm-wa { color: #15803d; } .btn.ico.cm-wa svg { width: 24px; height: 24px; flex: 0 0 auto; }   /* (JP 25-nov: «quedó muy chico») el mismo tamaño que el PDF y la impresora, y que no se achique */
 .pv-wa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; padding: 8px 14px; border: 1px solid #86efac; border-radius: 999px; background: #dcfce7; color: #15803d; font-size: 14px; } .pv-wa span { flex: 1; }
 #v-dias.falta { border-color: var(--amber) !important; background: #fffbeb !important; }
@@ -4716,6 +4716,7 @@ function fbTagsPinta() {
   const auto = FB_TAG.antes.filter(tagAuto), otras = FB_TAG.sel.filter(t => !TAG_FIJAS.some(f => tagIgual(f, t)));
   el.innerHTML = auto.map(t => `<span class="fb-tag on auto" title="La pone y la saca sola el sistema, según sus compras">${esc(t)}</span>`).join('')
     + TAG_FIJAS.map((t, i) => `<button type="button" class="fb-tag${tiene(t) ? ' on' : ''}" onclick="fbTagToggle(TAG_FIJAS[${i}])" aria-pressed="${tiene(t)}">${esc(t)}</button>`).join('')
+    + (FB_VETO.gid && !FB_VETO.veto ? `<button type="button" class="fb-tag veto" onclick="fbVetar()" title="Vetar al cliente: no se le va a poder facturar. Pide el motivo y la autorización de la encargada o de un administrador">Lista Negra</button>` : '')
     + otras.map((t, i) => `<button type="button" class="fb-tag on" onclick="fbTagToggle(FB_TAG.sel[${FB_TAG.sel.indexOf(t)}])" title="Tocá para sacarla" aria-pressed="true">${esc(t)} ✕</button>`).join('')
     + `<input class="fb-tag-otra" id="fb-tag-otra" placeholder="Otra etiqueta y Enter" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();fbTagOtra();}">`
     + fbVetoHtml()
@@ -4726,9 +4727,8 @@ function fbTagsPinta() {
 //    No es una etiqueta: es el veto de Clientes (clientes.vetado). Pide el motivo, y si quien está en el POS no es admin ni encargada,
 //    la autorización de una de ellas (acción 'veto'). Se graba en el momento (pos_cliente_vetar), no con el botón Guardar.
 function fbVetoHtml() {
-  const V = FB_VETO; if (!V.gid) return '';
-  if (V.veto) return `<div class="fb-veto on"><b>EN LISTA NEGRA · VETADO: no se le puede facturar</b><span>Motivo: ${esc(V.veto.motivo || 'sin motivo cargado')}${V.veto.por ? ' · lo cargó ' + esc(V.veto.por) : ''}</span><span>El veto lo sacan administración o la encargada, desde Clientes.</span></div>`;
-  return `<div class="fb-veto"><button type="button" class="fb-tag veto" onclick="fbVetar()">Lista negra · vetar</button><span>No se le va a poder facturar. Pide el motivo y la autorización de la encargada o de un administrador.</span></div>`;
+  const V = FB_VETO; if (!V.gid || !V.veto) return '';
+  return `<div class="fb-veto on"><b>EN LISTA NEGRA · VETADO: no se le puede facturar</b><span>Motivo: ${esc(V.veto.motivo || 'sin motivo cargado')}${V.veto.por ? ' · lo cargó ' + esc(V.veto.por) : ''}</span><span>El veto lo sacan administración o la encargada, desde Clientes.</span></div>`;
 }
 async function fbVetar() {
   const V = FB_VETO; if (!V.gid || V.veto) return;
@@ -7159,7 +7159,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=284"></script>
+<script src="manual.js?v=285"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
