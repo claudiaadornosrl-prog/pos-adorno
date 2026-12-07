@@ -813,6 +813,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-res { font-size: 13.5px; color: var(--text); margin-top: 3px; line-height: 1.35; overflow-wrap: anywhere; } .cli-res b { font-weight: 700; } .cli-res .sep { color: var(--muted); margin: 0 6px; }
 .cli-tags { flex: none; display: inline-flex; gap: 6px; flex-wrap: wrap; } .cli-tag { padding: 5px 12px; border-radius: 999px; border: 1px solid #c4b5fd; background: #ede9fe; color: #5b21b6; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tope-fila { margin: -2px 0 6px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #dcfce7; color: #166534; } .tope-fila.pasa { background: #fee2e2; color: #991b1b; }
+.cli-pts.con-btn { flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 20px; } .cli-pts .pts-l { display: inline-flex; align-items: center; gap: 5px; } .cli-pts .pts-btn { align-self: stretch; padding: 5px 14px; border-radius: 999px; border: 1px solid #b45309; background: #b45309; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; } .cli-pts .pts-btn:hover { background: #92400e; } .cli-pts .pts-btn.on { background: #fff; color: #92400e; }
 .cli-pts svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .cli-pts b { font-size: 15px; } .cli-pts .pts-lib { margin-left: 4px; padding-left: 8px; border-left: 1px solid #f59e0b; font-size: 12.5px; }
 @media (max-width: 700px) { .cli-con:has(.cli-pts:not([style*="none"])) { flex-wrap: wrap; } .cli-pts { order: 9; flex: 1 0 100%; justify-content: center; margin-top: 6px; } }   /* en el celular la pastilla va en su propio renglón: al lado aplastaba los datos */
 .tk-acc .btn.ico.esp-b svg { width: 24px; height: 24px; min-width: 24px; flex: 0 0 auto; } .esp-b.on { color: #16a34a; } .esp-b.llama { color: #d97706; animation: espLate 1.1s ease-in-out infinite; }
@@ -4151,7 +4152,7 @@ function a4HTML(x) {
     return `<div class="a4"><div class="panel">${side}<div class="main">${(c.es_prueba || (c.preview && MODO === 'prueba')) ? `<div style="${FRANJA_PRUEBA}font-size:9.5pt;padding:2mm 4mm;margin-bottom:4mm">PRUEBA · SIN VALOR FISCAL</div>` : ''}<div class="n">${esc(titulo)}</div><div class="nro">${nroK}</div><div class="sep"></div><div class="et2">${esc(enc)}${k > 1 ? ' · continuación' : ''}</div>${pg.map(item).join('')}<div class="tot">${ult ? tot + contacto : ''}${ult ? '' : `<div class="cont">continúa en la hoja ${k + 1} →</div>`}${n > 1 ? `<div class="hoja">Hoja ${k} de ${n}</div>` : ''}</div></div></div></div>`; }).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><style>${A4_CSS}</style></head><body>${hojas}<script>for (const img of document.querySelectorAll('img.qr')) { try { const q = qrcode(0, 'M'); q.addData(img.dataset.qr); q.make(); img.src = q.createDataURL(3, 0); } catch (e) {} }<\/script></body></html>`;
 }
-function vVaciar() { espSoltar(); DNI_ESC = null; T.persona = null; PER_PREV = null; PTS.clave = null; PTS.saldo = null; T.puntos = 0; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
+function vVaciar() { espSoltar(); DNI_ESC = null; T.persona = null; PER_PREV = null; PTS.clave = null; PTS.saldo = null; T.puntos = 0; T.ptsQuiere = false; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
 // Pastillas: una por tipo; la letra (B/A) sale sola del cliente o de la factura que se devuelve y se muestra en el texto
 function vPils() {
   // Manual vive adentro de la pastilla Presupuesto: abajo, junto a la observación, el tilde "Presupuesto" (sin tildar = manual)
@@ -4512,7 +4513,7 @@ function usarCliente(c) {
   vSenasOfrecer(T.cliente); vRemitosOfrecer(T.cliente);
   waCtUnir(); vetoMirar(T.cliente);
 }
-function quitarCliente() { PER_PREV = T.cliente && !esEmpresa(T.cliente) && T.cliente.ficha && T.cliente.globalid ? { ficha: T.cliente.ficha, at: Date.now() } : null; T.cliente = null; T.persona = null; T.puntos = 0; waCtSoltar(); if (T.tipo === 'FC' && T.letra === 'A') vTipo('FC', 'B'); vRender(); document.getElementById('v-cli-doc').focus(); }
+function quitarCliente() { PER_PREV = T.cliente && !esEmpresa(T.cliente) && T.cliente.ficha && T.cliente.globalid ? { ficha: T.cliente.ficha, at: Date.now() } : null; T.cliente = null; T.persona = null; T.puntos = 0; T.ptsQuiere = false; waCtSoltar(); if (T.tipo === 'FC' && T.letra === 'A') vTipo('FC', 'B'); vRender(); document.getElementById('v-cli-doc').focus(); }
 // Desplegable con las 5 coincidencias mientras escribe (JP 6-nov): nombre, DNI o CUIT; Enter toma la primera
 const cuitGuion = d => d.length === 11 ? d.slice(0, 2) + '-' + d.slice(2, 10) + '-' + d.slice(10) : d;
 const cuitesDe = d => d.length === 11 ? [d, cuitGuion(d)] : [d];   // el CUIT puede estar guardado con o sin guiones
@@ -4986,7 +4987,7 @@ const perSirve = f => !!(f && f.globalid && !(T.cliente && f.globalid === T.clie
 const perDeFicha = (f, sug) => ({ globalid: f.globalid, nombre: f.nombre_completo || [f.apellido, f.nombre].filter(Boolean).join(', '), dni: soloDig(f.dni), cuit: soloDig(f.cuit), sug: !!sug });
 function perPoner(f, sug) {
   if (!perSirve(f)) { toast('Acá va la persona que compra (con su DNI), no otra empresa', 'error'); return false; }
-  T.persona = perDeFicha(f, sug); vetoMirar(T.persona); T.puntos = 0; perSugCerrar(); const i = document.getElementById('v-per'); if (i) i.value = ''; vRender(); return true;
+  T.persona = perDeFicha(f, sug); vetoMirar(T.persona); T.puntos = 0; T.ptsQuiere = false; perSugCerrar(); const i = document.getElementById('v-per'); if (i) i.value = ''; vRender(); return true;
 }
 // ── Cliente vetado (JP 4-dic: «cuando el sistema lo cargue, no lo deje facturar… que le explique por qué tiene el veto») ──
 //    El veto y el motivo son de Clientes (crm_cliente_veto). Acá: cartel al cargarlo, renglón rojo y no deja emitir factura ni X.
@@ -5012,7 +5013,7 @@ async function vetoFrena() {
   }
   return false;
 }
-function perQuitar() { T.persona = null; T.puntos = 0; vRender(); const i = document.getElementById('v-per'); if (i) i.focus(); }
+function perQuitar() { T.persona = null; T.puntos = 0; T.ptsQuiere = false; vRender(); const i = document.getElementById('v-per'); if (i) i.focus(); }
 function perRender() {
   const box = document.getElementById('v-cli-per'); if (!box) return; const va = perVa(); box.style.display = va ? '' : 'none'; if (!va) { perSugCerrar(); return; }
   const p = T.persona, con = document.getElementById('v-per-con'), inp = document.getElementById('v-per');
@@ -5069,7 +5070,9 @@ const ptsPuede = () => ptsBase() && ptsDni();
 const ptsBase = () => !!(ptsOn() && T.cliente && T.cliente.globalid && PTS.saldo && Number(PTS.saldo.disponible) > 0 && PTS.clave && PTS.clave.startsWith(ptsGid() + '|') && (T.tipo === 'FC' || T.tipo === 'MA') && !T.sena && !T.gift && !T.modif);
 // (JP 4-dic) botón «Escanear DNI»: cartel que espera la lectura, para no depender de dónde quedó el cursor. Sirve para el cliente ya cargado
 // (habilita sus puntos y completa la ficha) y para la persona de «¿Quién compra?» en una factura a empresa.
-function dniPedir() {
+var PTS_ESP = false;
+function dniPedir(quiere) {
+  PTS_ESP = !!quiere;
   const per = perGid() ? T.persona : null, quien = pila((per ? per.nombre : T.cliente && T.cliente.nombre) || '') || 'la clienta';
   modal(`<div class="cartel-pil dni-esc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 10h3M15 14h3"/></svg>
     <div class="t"><b>Escaneá el DNI de ${esc(quien)}</b><span class="mini">Pasalo por el lector: el físico o el del celular (Mi Argentina). Se habilitan sus puntos y se completa la ficha.</span>
@@ -5083,15 +5086,25 @@ function dniLeido(v) {
   if (perVa()) { cerrarModal(); perBuscar(v); return; }   // factura a empresa: es el DNI de quien compra
   const antes = DNI_ESC; DNI_ESC = { doc: d.doc, at: Date.now() };
   if (c && !ptsDni()) { DNI_ESC = antes; if (i) { i.value = ''; i.focus(); } toast('Ese DNI (' + d.doc + ') no es el de ' + (pila(c.nombre || '') || 'este cliente') + ': escaneá el suyo, o sacalo del ticket y cargá a la otra persona', 'error'); return; }
+  if (PTS_ESP) { PTS_ESP = false; T.ptsQuiere = true; }
   cerrarModal(); cliBuscar(v);   // vuelve a traer la ficha y le completa lo que falte con los datos del documento
 }
-function ptsUsar(v) { T.puntos = v === 'todo' ? 1e12 : Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0); vRender(); }
+// (JP 7-dic) botón «Usar puntos» en la pastilla de puntos de la ficha del ticket: pide el DNI si falta y usa todos los que alcancen.
+//    T.ptsQuiere queda prendida: los puntos acompañan al ticket mientras se cargan artículos, hasta que cambien la cantidad a mano o los saquen.
+function cliPtsUsar() {
+  if (!ptsBase()) return;
+  if (T.ptsQuiere || Number(T.puntos) > 0) { ptsUsar(0); return; }
+  if (!ptsDni()) { dniPedir(true); return; }
+  T.ptsQuiere = true; vRender(); if (!T.items.length) toast('Listo: los puntos se descuentan cuando cargues los artículos', 'success');
+}
+function ptsUsar(v) { T.ptsQuiere = v === 'todo'; T.puntos = v === 'todo' ? 1e12 : Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0); vRender(); }
 function ptsFila(t) {
   const f = document.getElementById('v-pts-fila'); if (!f) return;
   if (ptsBase() && !ptsDni()) {   // tiene puntos pero falta el documento
     if (T.puntos) T.puntos = 0; f.style.display = '';
     f.innerHTML = `<span class="pts-usar pts-falta-dni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>Tiene ${ptsNum(Math.floor(Number(PTS.saldo.disponible) || 0))} puntos <span class="mini">para usarlos, escaneá su DNI (el físico o el del celular)</span><button class="btn chico" onclick="dniPedir()" title="Abre un cartel que espera el DNI: pasalo por el lector">Escanear DNI</button></span><b class="dmonto">$ 0</b>`; return; }
   if (!ptsPuede()) { f.style.display = 'none'; f.innerHTML = ''; if (T.puntos) T.puntos = 0; return; }
+  if (T.ptsQuiere && t.pts < t.ptsMax) { T.puntos = 1e12; return vRender(); }   // «Usar puntos» de la ficha: usa todos los que alcancen
   if ((Number(T.puntos) || 0) !== t.pts) T.puntos = t.pts;   // nunca más de lo que tiene ni de lo que queda por pagar
   const disp = Math.floor(Number(PTS.saldo.disponible) || 0), en = document.getElementById('v-pts-in');
   if (en && document.activeElement === en) { f.querySelector('.dmonto').textContent = t.ptsImp ? '- ' + plata(t.ptsImp) : '$ 0'; return; }
@@ -5177,6 +5190,9 @@ function cliPuntos() {
   const f = s.proximo_vence ? String(s.proximo_vence).slice(0, 10).split('-').reverse().join('/') : '';
   el.title = (disp ? 'Tiene ' + ptsNum(disp) + ' puntos para usar' + (vp === 1 ? '' : ' (' + plata(disp * vp) + ')') + '.' : 'Todavía no tiene puntos para usar.') + (lib ? ' Otros ' + ptsNum(lib) + ' son de compras de esta semana: se liberan a los 7 días.' : '') + (f && s.proximo_vence_puntos ? ' El ' + f + ' vencen ' + ptsNum(s.proximo_vence_puntos) + '.' : '');
   el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><b>' + ptsNum(disp) + '</b> ' + (disp === 1 ? 'punto' : 'puntos') + (lib ? '<span class="pts-lib">+ ' + ptsNum(lib) + ' por liberar</span>' : '');
+  const usa = T.ptsQuiere || Number(T.puntos) > 0, btn = ptsBase();
+  el.classList.toggle('con-btn', btn);
+  if (btn) el.innerHTML = '<span class="pts-l">' + el.innerHTML + '</span><button type="button" class="pts-btn' + (usa ? ' on' : '') + '" onclick="event.stopPropagation();cliPtsUsar()" title="' + (usa ? 'No usar los puntos en este ticket' : ptsDni() ? 'Usa en este ticket todos los puntos que alcancen' : 'Pide escanear el DNI y usa los puntos en este ticket') + '">' + (usa ? '✓ Usando · sacar' : 'Usar puntos') + '</button>';
   el.style.display = '';
 }
 // etapa 2 (v318): pos_emitir devuelve 'puntos' → {sumo, disponible, por_liberar, desde} en una compra; {quitados, devueltos, faltaron} en una nota de crédito; {error} si falló (el comprobante sale igual)
@@ -7051,7 +7067,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=280"></script>
+<script src="manual.js?v=281"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
