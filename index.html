@@ -774,8 +774,11 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 #rm-filtros .pils { display: inline-flex; gap: 4px; } .btn:not(.ico) > svg.ico { vertical-align: middle; position: relative; top: -1px; } #rm-pos .pos { margin-top: 10px; } .rm-ov { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 400; display: flex; align-items: flex-start; justify-content: center; padding: 3vh 2vw; overflow: auto; } .rm-box { background: var(--bg, #f8fafc); border-radius: 18px; padding: 16px 18px 18px; width: min(1180px, 96vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); } .rm-box .m-head { display: flex; align-items: center; } .rm-box .m-head h3 { margin: 0; }
 .pos-ticket.es-nc .renglones table, .pos-ticket.es-pr .renglones table, .pos-ticket.es-ma .renglones table { background: white; }
 .buscador { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; color: var(--muted); }
-.pos-prod > .buscador { background: #e0f2fe; border-color: #7dd3fc; border-radius: 999px; color: #0369a1; }   /* buscador de productos: celeste, bien diferenciado */
-.pos-prod > .buscador input::placeholder { color: #0369a1; opacity: .75; }
+.pos-prod { background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 18px; }   /* (JP 7-dic) el recuadro del buscador, del mismo violeta que «2 Artículos» del ticket */
+.pos-prod > .buscador { background: #fff; border: 1.5px solid #c4b5fd; border-radius: 999px; color: #7c3aed; }
+.pos-prod > .buscador input::placeholder { color: #6d28d9; opacity: .75; }
+.ss-aviso { max-width: 560px; } .ss-aviso h3 { margin: 0 0 6px; color: #b45309; font-size: 18px; } .ss-aviso ul { margin: 8px 0; padding: 10px 14px 10px 30px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 16px; } .ss-aviso li { margin: 3px 0; }
+.ss-ok { border-radius: 999px; padding: 6px 14px; border: 1.5px solid #059669; background: #ecfdf5; color: #047857; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; } .ss-ok:hover { background: #059669; color: #fff; } .ss-ok.des { border-color: #9ca3af; background: #fff; color: #374151; }
 .buscador input { flex: 1; border: none; outline: none; font-size: 16px; font-family: inherit; padding: 6px 0; color: var(--text); background: transparent; }
 .prod-lista { margin-top: 10px; max-height: calc(100vh - 420px); overflow: auto; display: flex; flex-direction: column; gap: 4px; }
 .prod { display: grid; grid-template-columns: 44px 1fr 40px 90px; gap: 8px; align-items: center; text-align: left; border: 1px solid transparent; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; }
@@ -1152,6 +1155,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         <label>Tipo <select id="c-tipo" onchange="cargarComprobantes()"><option value="">Todos</option><option value="FC">Facturas</option><option value="NC">Notas de crédito</option><option value="MA">Facturas manuales</option><option value="PR">Presupuestos</option><option value="RE">Remitos</option></select></label>
         <label>Buscar <input id="c-q" placeholder="lo que sea: cliente, artículo, pago, importe…" oninput="cDebounce()"></label>
         <button class="pil" id="c-sv" onclick="cSinVerif()" title="Facturas con un pago de Point, QR, transferencia o link que se emitió «sin verificar»: para verificarlo cuando llega el comprobante del cliente">Pagos sin verificar<span class="badge" id="c-sv-n" style="display:none"></span></button>
+        <button class="pil" id="c-ss" onclick="cSinStock()" title="Artículos que se facturaron sin tener stock en el local: para revisar qué pasó y corregir el stock. Con «Ya corregido» salen de la lista">Facturados sin stock<span class="badge" id="c-ss-n" style="display:none"></span></button>
         <button class="pil" id="c-enc" onclick="cEncuestas()" style="display:none" title="Lo que contestaron las clientas en la encuesta de un toque del mail y del WhatsApp: por vendedora, con los comentarios">Encuestas</button>
         <button class="pil" id="c-cc" onclick="cCuentaCorriente()" style="display:none" title="Solo Oficina: los clientes que deben en cuenta corriente y los recibos de cobro, con las retenciones que hace el cliente">Cuenta corriente<span class="badge" id="c-cc-n" style="display:none"></span></button>
         <span class="stat" id="c-stat"></span>
@@ -6175,6 +6179,7 @@ async function emitir(esNC) {
   const esMod = !esNC && !!T.modif && T.tipo === 'FC' && !T.sena && !T.gift && !T.sena_usar && !T.remito, modNom = esMod ? T.modif.nom : '';
   if (esMod && t.dev > 0.5 && T.modif.efectivo < t.dev - 0.5) { toast('El total nuevo es ' + plata(t.dev) + ' menor que lo ya cobrado y la factura original no se pagó en efectivo como para devolverlo: eso es una devolución, hacé una nota de crédito por la diferencia', 'error'); btn.disabled = false; return; }
   if (!await artsCartel(esNC)) { btn.disabled = false; return; }
+  if (!esNC && (T.tipo === 'FC' || T.tipo === 'MA') && !T.sena && !T.remito) { const ss = sinStockLista(); if (ss.length && !await sinStockAviso(ss)) { btn.disabled = false; return; } }   // (JP 7-dic) deja facturar, pero avisa
   const ventaAt = !esNC && T.tipo !== 'RE' && LOCAL !== 'oficina';   // en las ventas: quién atendió (no en nota de crédito ni remito; JP 19-nov: en Oficina tampoco, alcanza con quién emite)
   const qe = await quienEmite(false, null, ventaAt); if (!qe) { btn.disabled = false; return; }
   let atendio;
@@ -6483,12 +6488,12 @@ let _cT; function cDebounce() { clearTimeout(_cT); _cT = setTimeout(cargarCompro
 let COMPS = [];
 // (JP 19-nov) pagos que se emitieron «sin verificar» (medios verificables): cartel en la lista y pastilla para verlos todos
 let C_SV = false, PG_PEND = {};
-function cSinVerif() { C_SV = !C_SV; if (C_SV) { C_ENC = false; C_CC = false; } cargarComprobantes(); }
+function cSinVerif() { C_SV = !C_SV; if (C_SV) { C_ENC = false; C_CC = false; C_SS = false; } cargarComprobantes(); }
 // ═══ Encuestas de un toque (JP 25-nov, «Sí, atada a la factura»): cada comprobante que sale por mail o WhatsApp lleva su encuesta
 // (pos-adorno/encuesta.html); acá se ve qué contestaron, por quién atendió, con los comentarios. Solo admin, la oficina que ve
 // todo y las encargadas con su usuario personal (pos_encuestas_puedo); la cuenta del local no la ve.
 let C_ENC = false, ENC_PUEDO = null;
-function cEncuestas() { C_ENC = !C_ENC; if (C_ENC) { C_SV = false; C_CC = false; } cargarComprobantes(); }
+function cEncuestas() { C_ENC = !C_ENC; if (C_ENC) { C_SV = false; C_CC = false; C_SS = false; } cargarComprobantes(); }
 async function encPuedo() {
   if (ENC_PUEDO === null) { try { const { data } = await sb.rpc('pos_encuestas_puedo'); ENC_PUEDO = !!data; } catch (e) { ENC_PUEDO = false; } }
   const b = document.getElementById('c-enc'); if (b) { b.style.display = ENC_PUEDO ? '' : 'none'; b.classList.toggle('on', C_ENC && ENC_PUEDO); }
@@ -6521,8 +6526,56 @@ async function cargarEncuestas() {
         <td><span class="chip ${o[2]}">${o[0]} ${o[1]}</span></td><td>${x.comentario ? esc(x.comentario) : '<span class="mini">—</span>'}</td></tr>`; }).join('') + '</tbody></table>'
     : '<div class="empty">Ninguna respuesta todavía.</div>');
 }
+// ═══ Facturados sin stock (JP 7-dic: «cuando se esté facturando algo que no tiene stock, que el sistema te deje, pero que te dé un aviso…
+// y vamos a crear un apartado que sea facturados sin stock, donde se vaya armando una lista de todo esto, para controlar después, y que
+// tenga un botón de "Ya corregido"») ═══
+// El aviso sale al tocar Emitir (sinStockAviso). La lista la arma la base al emitir (pos_sin_stock, desde pos_emitir): acá se mira y se tilda.
+let C_SS = false, SS = { filas: [], corr: false };
+function cSinStock() { C_SS = !C_SS; if (C_SS) { C_SV = false; C_ENC = false; C_CC = false; } cargarComprobantes(); }
+async function ssPill() {
+  const b = document.getElementById('c-ss'); if (!b) return; b.classList.toggle('on', C_SS);
+  try { const { data, error } = await sb.rpc('pos_sin_stock_lista', { p_local: esTodos() ? null : LOCAL, p_corregidos: false }); if (error) throw error; SS.filas = data || []; } catch (e) { SS.filas = []; }
+  const n = SS.filas.length, k = document.getElementById('c-ss-n'); if (k) { k.textContent = n || ''; k.style.display = n ? '' : 'none'; }
+}
+async function cargarSinStock() {
+  const sv = document.getElementById('c-sv'); if (sv) sv.classList.remove('on');
+  let filas = SS.filas;
+  if (SS.corr) { const { data, error } = await sb.rpc('pos_sin_stock_lista', { p_local: esTodos() ? null : LOCAL, p_corregidos: true }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; } filas = data || []; }
+  const q = document.getElementById('c-q').value.trim();
+  if (q) filas = filas.filter(x => coincide(q, [x.sku, x.descripcion, x.cliente_nombre, x.vendedora_nombre, fmtNum(x.punto_venta, x.numero)].join(' ')));
+  const un = n => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  document.getElementById('c-stat').textContent = (MODO === 'prueba' ? 'De prueba · ' : '') + filas.length + (SS.corr ? ' ya corregidos (últimos 90 días)' : ' para revisar') + (esTodos() ? ' · todos los locales' : ' · ' + (LOCALES[LOCAL] || LOCAL));
+  const cab = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 10px"><h3 style="margin:0">Facturados sin stock</h3><span class="mini">Cada renglón es un artículo que se facturó sin tener stock en el local. Revisá qué pasó, corregí el stock y tocá «Ya corregido».</span><span class="spacer"></span><button class="pil${SS.corr ? ' on' : ''}" onclick="SS.corr=!SS.corr;cargarSinStock()">${SS.corr ? 'Volver a los pendientes' : 'Ver los ya corregidos'}</button></div>`;
+  document.getElementById('c-lista').innerHTML = cab + (!filas.length ? `<div class="empty">${SS.corr ? 'No hay renglones corregidos en los últimos 90 días.' : 'No hay nada para revisar: no se facturó nada sin stock' + (esTodos() ? '' : ' en ' + esc(LOCALES[LOCAL] || LOCAL)) + '.'}</div>` :
+    `<table><thead><tr><th>Cuándo</th>${esTodos() ? '<th>Local</th>' : ''}<th>Comprobante</th><th>Artículo</th><th class="num">Se facturó</th><th class="num">Había</th><th class="num">Stock hoy</th><th>Vendió</th><th></th></tr></thead><tbody>` +
+    filas.map(x => `<tr><td class="mini">${movFecha(x.at)}</td>${esTodos() ? '<td>' + esc(LOCALES[x.local] || x.local) + '</td>' : ''}
+      <td><a href="#" onclick="verComprobante(${x.comprobante_id});return false">${TIPO_NOM[x.tipo] || x.tipo} ${esc(x.letra || '')} ${fmtNum(x.punto_venta, x.numero)}</a>${x.estado === 'anulado' ? ' <span class="chip red">anulado</span>' : ''}<div class="mini">${esc(x.cliente_nombre || '')}</div></td>
+      <td><b>${esc(x.sku)}</b><div class="mini">${esc(x.descripcion || '')}</div></td>
+      <td class="num"><b>${un(x.cantidad)}</b></td><td class="num" style="color:#b91c1c;font-weight:700">${un(x.stock_antes)}</td><td class="num">${x.stock_hoy == null ? '<span class="mini">—</span>' : un(x.stock_hoy)}</td>
+      <td class="mini">${esc(x.vendedora_nombre ? tit(x.vendedora_nombre) : '')}</td>
+      <td class="num">${x.corregido_at ? `<div class="mini">${movFecha(x.corregido_at)}${x.corregido_nombre ? ' · ' + esc(tit(x.corregido_nombre)) : ''}</div>${esTodos() ? '' : `<button class="ss-ok des" onclick="ssCorregir(${x.id}, false)" title="Vuelve a la lista de pendientes">Deshacer</button>`}`
+        : esTodos() ? '<span class="mini">se tilda desde el local</span>' : `<button class="ss-ok" onclick="ssCorregir(${x.id}, true)">✓ Ya corregido</button>`}</td></tr>`).join('') + '</tbody></table>');
+}
+async function ssCorregir(id, ok) {
+  const { error } = await sb.rpc('pos_sin_stock_corregir', { p_id: id, p_corregido: ok }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast(ok ? 'Listo: sale de la lista' : 'Volvió a la lista de pendientes', 'success'); await ssPill(); cargarSinStock();
+}
+// Al emitir una factura o un X: artículos con menos stock en el local del que se está facturando. Deja seguir, pero avisa.
+function sinStockLista() {
+  const por = {}; T.items.forEach(it => { if (it.fijo || it.stock == null || !isFinite(Number(it.stock))) return; const p = por[it.sku] || (por[it.sku] = { sku: it.sku, desc: it.descripcion, cant: 0, stock: Number(it.stock) }); p.cant += Number(it.cantidad) || 0; });
+  return Object.values(por).filter(p => p.cant > 0 && p.stock < p.cant);
+}
+function sinStockAviso(l) {
+  const un = n => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  return new Promise(res => { const d = _dlg(`<div class="ss-aviso"><h3>Ojo: estás facturando sin stock</h3>
+    <div>El sistema dice que en ${esc(LOCALES[LOCAL] || LOCAL)} no hay stock suficiente de:</div>
+    <ul>${l.map(p => `<li><b>${esc(p.sku)}</b> ${esc(p.desc || '')} · facturás <b>${un(p.cant)}</b> y hay <b>${un(p.stock)}</b></li>`).join('')}</ul>
+    <div>Se puede facturar igual. Después <b>hacé stock de ${l.length === 1 ? 'ese artículo' : 'esos artículos'}</b> y revisá qué pasó. Queda anotado en Comprobantes → «Facturados sin stock».</div></div>
+    <div class="m-foot" style="margin-top:12px"><button class="btn" id="dlg-no">Volver al ticket</button><span class="spacer"></span><button class="btn primary" id="dlg-si">Facturar igual</button></div>`);
+    const fin = v => { d.style.display = 'none'; d.innerHTML = ''; res(v); }; d.querySelector('#dlg-no').onclick = () => fin(false); d.querySelector('#dlg-si').onclick = () => fin(true); d.querySelector('#dlg-si').focus(); });
+}
 async function cargarComprobantes() {
-  await ccPill(); if (C_CC) { await encPuedo(); return cargarCC(); }   // (JP 28-nov) cuenta corriente y recibos, solo Oficina
+  await ccPill(); await ssPill(); if (C_SS) { await encPuedo(); const cc = document.getElementById('c-cc'); if (cc) cc.classList.remove('on'); return cargarSinStock(); } if (C_CC) { await encPuedo(); return cargarCC(); }   // (JP 28-nov) cuenta corriente y recibos, solo Oficina
   if (await encPuedo() && C_ENC) { const sv = document.getElementById('c-sv'); if (sv) sv.classList.remove('on'); return cargarEncuestas(); }
   const d = document.getElementById('c-desde').value, h = document.getElementById('c-hasta').value, tipo = document.getElementById('c-tipo').value, q = document.getElementById('c-q').value.trim();
   try { PG_PEND = {}; const rs = await Promise.all((esTodos() ? Object.keys(LOCALES) : [LOCAL]).map(l => sb.rpc('pos_pagos_pendientes', { p_local: l }))); rs.forEach(r => (r.data || []).forEach(x => { PG_PEND[x.comprobante_id] = x; })); } catch (e) { PG_PEND = {}; }
@@ -6568,7 +6621,7 @@ const rcNro = r => 'REC X ' + fmtNum(r.punto_venta, r.numero);
 const rcNum = s => { s = String(s == null ? '' : s).replace(/[$\s]/g, ''); if (!s) return ''; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ''); const n = Number(s); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
 const rcVal = v => (v === '' || v == null || !isFinite(v)) ? '' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const rcOk = v => typeof v === 'number' && isFinite(v) && v > 0;
-function cCuentaCorriente() { C_CC = !C_CC; if (C_CC) { C_SV = false; C_ENC = false; } cargarComprobantes(); }
+function cCuentaCorriente() { C_CC = !C_CC; if (C_CC) { C_SV = false; C_ENC = false; C_SS = false; } cargarComprobantes(); }
 async function ccPill() {
   const b = document.getElementById('c-cc'); if (!b) return;
   if (!ccPuedo()) { b.style.display = 'none'; C_CC = false; return; }
@@ -7106,7 +7159,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=283"></script>
+<script src="manual.js?v=284"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
