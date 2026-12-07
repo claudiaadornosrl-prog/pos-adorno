@@ -3863,7 +3863,7 @@ function vPreviewDatos() {
     else if (T.cliente && !T.re_destino) { const f = T.cliente.ficha || T.cliente; c.cliente_domicilio = [f.direccion, f.localidad, f.provincia].filter(Boolean).join(', ') || null; }
   }
   c.precio_dias = (T.tipo === 'PR' || T.sena) && /^\d+$/.test(document.getElementById('v-dias').value.trim()) ? diasVal() : null;
-  return { c, det, pagos: T.tipo === 'PR' ? [] : pPagos(), rel: null, email: T.cliente && T.cliente.email, sena_items: T.sena ? T.sena.items : null, sena_de: T.sena_usar ? T.sena_usar.letra + ' ' + T.sena_usar.factura : null };
+  return { c, det, pagos: T.tipo === 'PR' ? [] : pPagos(), rel: null, email: T.cliente && cto().email, sena_items: T.sena ? T.sena.items : null, sena_de: T.sena_usar ? T.sena_usar.letra + ' ' + T.sena_usar.factura : null };
 }
 // Vista previa: pestañas Comandera / Hoja A4. Imprimir: la comandera por defecto; la A4 desde su pestaña.
 function vPreview(modo) {
@@ -4868,17 +4868,28 @@ async function buscarClientesNombre() {
 function elegirDeLista(i) { const c = _clLista[i]; cerrarModal(); if (!(c.dni || c.cuit)) { toast('Ese cliente no tiene documento cargado: completalo', 'error'); abrirFichaCliente(c, true); return; } usarCliente(c); }
 function cliPayload() { const c = T.cliente; return c ? { globalid: c.globalid, nombre: c.nombre, doc_tipo: c.doc_tipo, doc: c.doc, cond_iva: c.cond_iva, facturar_a_nombre: !!c.facturar_a_nombre, celular: c.celular || null } : null; }
 // Casilla de mail del cliente (JP: es el dato más importante, por ahí va la factura). Si falta, se carga ahí mismo y se guarda en la ficha.
+// (JP 7-dic: «si yo guardo el mail del cliente, ¿en qué alta se guarda? … La idea es que se guarde en la de la persona física», «lo mismo
+// con el WhatsApp») en la factura a una empresa con «¿Quién compra?» cargado, el mail y el WhatsApp de la casilla son los de ESA persona:
+// se leen y se guardan en su ficha (pos_cliente_contacto) y el comprobante sale ahí (pos_mail_persona en la base). La empresa no se toca.
+const cto = () => (perGid() && T.persona) || T.cliente;
+async function perContacto(d) {
+  const pe = T.persona; if (!pe || !pe.globalid) return;
+  const { data, error } = await sb.rpc('pos_cliente_contacto', { p_globalid: pe.globalid, p_email: d.email || null, p_celular: d.celular || null });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  if (data) { pe.email = data.email || null; pe.celular = d.celular || data.celular || null; }   // el celular queda como se escribió (10 dígitos), igual que en celGuardar
+  toast((d.email ? 'Mail' : 'WhatsApp') + ' guardado en la ficha de ' + (pila(pe.nombre) || 'quien compra'), 'success'); if (T.persona === pe) vRender();
+}
 function mailRender() {
   nomRender();
   const c = T.cliente, box = document.getElementById('v-cli-mail'), inp = document.getElementById('v-mail'), st = document.getElementById('v-mail-st');
   box.style.display = c ? '' : 'none'; if (!c) return;
-  const wa = T.canal === 'wa', tog = document.getElementById('v-mail-tog');
+  const k = cto(), per = k !== c, wa = T.canal === 'wa', tog = document.getElementById('v-mail-tog');
   box.classList.toggle('wa', wa); document.getElementById('v-mail-ico').innerHTML = wa ? WA_SVG : _i('mail');
-  tog.innerHTML = wa ? _i('mail') : WA_SVG; tog.title = wa ? 'Volver a mandarlo por mail' : c.celular ? 'Mandarlo por WhatsApp' : 'Esta clienta no tiene WhatsApp cargado: pedíselo y cargalo acá'; tog.classList.toggle('falta-wa', !wa && !c.celular && !c.nuevo);
-  inp.type = wa ? 'tel' : 'email'; inp.inputMode = wa ? 'tel' : 'email'; inp.placeholder = wa ? 'WhatsApp del cliente: código de área y número · acá se manda el comprobante' : 'Mail del cliente (opcional) · acá se manda la factura';
-  if (document.activeElement !== inp) inp.value = (wa ? c.celular : c.email) || '';
+  tog.innerHTML = wa ? _i('mail') : WA_SVG; tog.title = wa ? 'Volver a mandarlo por mail' : k.celular ? 'Mandarlo por WhatsApp' : 'Esta clienta no tiene WhatsApp cargado: pedíselo y cargalo acá'; tog.classList.toggle('falta-wa', !wa && !k.celular && !c.nuevo);
+  inp.type = wa ? 'tel' : 'email'; inp.inputMode = wa ? 'tel' : 'email'; inp.placeholder = wa ? (per ? 'WhatsApp de quien compra' : 'WhatsApp del cliente') + ': código de área y número · acá se manda el comprobante' : (per ? 'Mail de quien compra' : 'Mail del cliente') + ' (opcional) · acá se manda la factura';
+  if (document.activeElement !== inp) inp.value = (wa ? k.celular : k.email) || '';
   if (!wa && T.sinMail && document.activeElement !== inp) inp.value = '';
-  box.classList.remove('falta'); box.classList.remove('mal'); st.textContent = !wa && T.sinMail ? 'sale sin mail' : (wa ? c.celular : c.email) ? '' : wa ? 'pedile el WhatsApp' : 'opcional';
+  box.classList.remove('falta'); box.classList.remove('mal'); st.textContent = !wa && T.sinMail ? 'sale sin mail' : (wa ? k.celular : k.email) ? '' : wa ? 'pedile el WhatsApp' : 'opcional';
 }
 const WA_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>';
 async function canalToggle() {
@@ -4888,9 +4899,10 @@ async function canalToggle() {
 }
 // WhatsApp del cliente: se guarda en el celular de su ficha
 async function celGuardar() {
-  const c = T.cliente; if (!c) return; const inp = document.getElementById('v-mail'); let v = inp.value.replace(/[^0-9]/g, '');
-  if (!v || v === String(c.celular || '').replace(/[^0-9]/g, '')) { mailRender(); return; }
+  const c = T.cliente; if (!c) return; const k = cto(); const inp = document.getElementById('v-mail'); let v = inp.value.replace(/[^0-9]/g, '');
+  if (!v || v === String(k.celular || '').replace(/[^0-9]/g, '')) { mailRender(); return; }
   { const vr = waVerif(inp.value); if (!vr.ok) { contactoMal(vr); return; } v = vr.num; }
+  if (k !== c) return perContacto({ celular: v });
   if (c.nuevo) { c.celular = v; mailRender(); return; }
   if (!c.ficha && c.globalid) { const { data: fc } = await sb.from('clientes').select('*').eq('globalid', c.globalid).maybeSingle(); if (fc) c.ficha = fc; }
   const f = c.ficha; if (!f) { c.celular = v; mailRender(); toast('El cliente no tiene ficha: el WhatsApp queda solo para este ticket', 'error'); return; }
@@ -4988,22 +5000,23 @@ function waVerif(v) {
 }
 function contactoMal(vr, sinFoco) { const box = document.getElementById('v-cli-mail'), inp = document.getElementById('v-mail'), st = document.getElementById('v-mail-st'); if (box) box.classList.add('mal'); if (st) st.textContent = 'revisar'; toast(vr.msg + (vr.sug ? ': ¿es ' + vr.sug + '?' : ''), 'error'); if (inp && !sinFoco) inp.focus(); }
 async function contactoVerif() {
-  const c = T.cliente, inp = document.getElementById('v-mail'); if (!c) return { ok: true };
-  if (T.canal === 'wa') { const v = (inp.value || c.celular || '').trim(); return v ? waVerif(v) : { ok: true }; }
-  const v = (inp.value || c.email || '').trim(); if (!v || T.sinMail) return { ok: true };
+  const c = T.cliente, inp = document.getElementById('v-mail'); if (!c) return { ok: true }; const k = cto();
+  if (T.canal === 'wa') { const v = (inp.value || k.celular || '').trim(); return v ? waVerif(v) : { ok: true }; }
+  const v = (inp.value || k.email || '').trim(); if (!v || T.sinMail) return { ok: true };
   const vr = await mailVerif(v); if (!vr.ok && !vr.sug) vr.msg += '. Corregilo, o borralo para que este comprobante salga sin mail';
   return vr;
 }
 async function mailGuardar() {
   if (T.canal === 'wa') return celGuardar();
-  const c = T.cliente; if (!c) return; const inp = document.getElementById('v-mail'); const v = inp.value.trim().toLowerCase();
-  if (!v) { if (c.email && !T.sinMail && document.activeElement !== inp && inp.dataset.toco) { T.sinMail = true; toast('Este comprobante sale sin mail (la ficha del cliente no se toca)', 'success'); } inp.dataset.toco = ''; mailRender(); return; }
+  const c = T.cliente; if (!c) return; const k = cto(); const inp = document.getElementById('v-mail'); const v = inp.value.trim().toLowerCase();
+  if (!v) { if (k.email && !T.sinMail && document.activeElement !== inp && inp.dataset.toco) { T.sinMail = true; toast('Este comprobante sale sin mail (la ficha del cliente no se toca)', 'success'); } inp.dataset.toco = ''; mailRender(); return; }
   inp.dataset.toco = '';
-  if (v === (c.email || '').toLowerCase() && !T.sinMail) { const vr0 = await mailVerif(v); if (!vr0.ok) { contactoMal(vr0, true); return; } mailRender(); return; }
+  if (v === (k.email || '').toLowerCase() && !T.sinMail) { const vr0 = await mailVerif(v); if (!vr0.ok) { contactoMal(vr0, true); return; } mailRender(); return; }
   { const vr = await mailVerif(v);
     if (!vr.ok && vr.sug && await confirmar(vr.msg + '. ¿Lo corrijo a ' + vr.sug + '?')) { inp.value = vr.sug; return mailGuardar(); }
     if (!vr.ok) { contactoMal(vr); return; } }
   T.sinMail = false;
+  if (k !== c) return perContacto({ email: v });
   if (c.nuevo) { c.email = v; mailRender(); return; }   // cliente nuevo: el mail se guarda junto con el nombre
   // cliente que vino de una factura anterior (NC / presupuesto): no trae la ficha → se busca por su código para guardar igual
   if (!c.ficha && c.globalid) { const { data: fc } = await sb.from('clientes').select('*').eq('globalid', c.globalid).maybeSingle(); if (fc) c.ficha = fc; }
@@ -5064,7 +5077,7 @@ const perVa = () => esEmpresa(T.cliente) && (T.tipo === 'FC' || T.tipo === 'MA')
 const perGid = () => (perVa() && T.persona && T.persona.globalid) || null;
 const ptsGid = () => perGid() || (T.cliente && T.cliente.globalid) || null;
 const perSirve = f => !!(f && f.globalid && !(T.cliente && f.globalid === T.cliente.globalid) && !(/^3[034]\d{9}$/.test(soloDig(f.cuit)) && !soloDig(f.dni)));   // otra ficha, y de una persona
-const perDeFicha = (f, sug) => ({ globalid: f.globalid, nombre: f.nombre_completo || [f.apellido, f.nombre].filter(Boolean).join(', '), dni: soloDig(f.dni), cuit: soloDig(f.cuit), sug: !!sug });
+const perDeFicha = (f, sug) => ({ globalid: f.globalid, nombre: f.nombre_completo || [f.apellido, f.nombre].filter(Boolean).join(', '), dni: soloDig(f.dni), cuit: soloDig(f.cuit), email: f.email || null, celular: f.celular || null, sug: !!sug });
 function perPoner(f, sug) {
   if (!perSirve(f)) { toast('Acá va la persona que compra (con su DNI), no otra empresa', 'error'); return false; }
   T.persona = perDeFicha(f, sug); vetoMirar(T.persona); T.puntos = 0; T.ptsQuiere = false; perSugCerrar(); const i = document.getElementById('v-per'); if (i) i.value = ''; vRender(); return true;
@@ -6212,7 +6225,7 @@ async function emitir(esNC) {
   const btn = document.getElementById('v-cobrar'); btn.disabled = true;
   if (T.canal === 'wa' && document.activeElement === document.getElementById('v-mail')) await celGuardar();
   { const vr = await contactoVerif(); if (!vr.ok) { btn.disabled = false; contactoMal(vr); return; } }
-  const waEnv = T.canal === 'wa' && T.tipo !== 'RE' && T.cliente && pdWaNum(T.cliente.celular) ? { tel: T.cliente.celular, nombre: T.cliente.nombre } : null;
+  const waEnv = T.canal === 'wa' && T.tipo !== 'RE' && T.cliente && pdWaNum(cto().celular) ? { tel: cto().celular, nombre: cto().nombre } : null;
   const t = vTotales(); let pagos = pPagos(); if (t.ptsResto) pagos = [];   // factura cubierta con puntos: el centavo que queda para ARCA no se cobra
   const esMod = !esNC && !!T.modif && T.tipo === 'FC' && !T.sena && !T.gift && !T.sena_usar && !T.remito, modNom = esMod ? T.modif.nom : '';
   if (esMod && t.dev > 0.5 && T.modif.efectivo < t.dev - 0.5) { toast('El total nuevo es ' + plata(t.dev) + ' menor que lo ya cobrado y la factura original no se pagó en efectivo como para devolverlo: eso es una devolución, hacé una nota de crédito por la diferencia', 'error'); btn.disabled = false; return; }
@@ -7201,7 +7214,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=290"></script>
+<script src="manual.js?v=291"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
