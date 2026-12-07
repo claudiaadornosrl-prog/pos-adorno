@@ -813,6 +813,12 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .cli-res { font-size: 13.5px; color: var(--text); margin-top: 3px; line-height: 1.35; overflow-wrap: anywhere; } .cli-res b { font-weight: 700; } .cli-res .sep { color: var(--muted); margin: 0 6px; }
 .cli-tags { flex: none; display: inline-flex; gap: 6px; flex-wrap: wrap; } .cli-tag { padding: 5px 12px; border-radius: 999px; border: 1px solid #c4b5fd; background: #ede9fe; color: #5b21b6; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tope-fila { margin: -2px 0 6px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #dcfce7; color: #166534; } .tope-fila.pasa { background: #fee2e2; color: #991b1b; }
+/* (JP 7-dic) el ticket en 3 piezas de color: 1 Cliente (azul), 2 Artículos (violeta), 3 Forma de pago (verde). Opción «panel de color entero». */
+.pz { --c: #2563eb; --bg: #eff6ff; --bd: #bfdbfe; margin: 10px 0; border-radius: 18px; background: var(--bg); border: 1.5px solid var(--bd); padding: 10px 12px 12px; } .pz-art { --c: #7c3aed; --bg: #f5f3ff; --bd: #ddd6fe; } .pz-pag { --c: #059669; --bg: #ecfdf5; --bd: #a7f3d0; }
+.pz-h { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); margin-bottom: 8px; } .pz-n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; font-size: 13px; background: var(--c); color: #fff; }
+.pz .cli, .pz .renglones { background: #fff; border-radius: 14px; } .pz > .pagos-tk { margin-top: 0; border-top: 0; padding-top: 0; } .pz > :last-child { margin-bottom: 0; }
+.pz:not(:has(> :not(.pz-h):not([style*="display: none"]):not([style*="display:none"]))) { display: none; }   /* si la pieza no tiene nada a la vista (remito sin pago, por ejemplo), no se muestra el recuadro */
+.pz .cli-con { flex-wrap: wrap; } .pz .cli-datos { min-width: 260px; flex: 1 1 260px; }   /* con puntos + tope + etiquetas, las pastillas bajan de renglón en vez de aplastar los datos */
 .cli-pts.con-btn { flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 20px; } .cli-pts .pts-l { display: inline-flex; align-items: center; gap: 5px; } .cli-pts .pts-btn { align-self: stretch; padding: 5px 14px; border-radius: 999px; border: 1px solid #b45309; background: #b45309; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; } .cli-pts .pts-btn:hover { background: #92400e; } .cli-pts .pts-btn.on { background: #fff; color: #92400e; }
 .cli-pts svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .cli-pts b { font-size: 15px; } .cli-pts .pts-lib { margin-left: 4px; padding-left: 8px; border-left: 1px solid #f59e0b; font-size: 12.5px; }
 @media (max-width: 700px) { .cli-con:has(.cli-pts:not([style*="none"])) { flex-wrap: wrap; } .cli-pts { order: 9; flex: 1 0 100%; justify-content: center; margin-top: 6px; } }   /* en el celular la pastilla va en su propio renglón: al lado aplastaba los datos */
@@ -1089,6 +1095,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <div class="cli-sin" id="v-re-cot-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><input id="v-re-cot" placeholder="N° de COT de ARBA o AGIP (solo si corresponde)" autocomplete="off"></div>
             <div class="cli-sin" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><input id="v-re-nota" placeholder="Nota para la entrega: horario, portería, quién recibe… (opcional)" autocomplete="off"></div>
           </div>
+          <div class="pz pz-cli"><div class="pz-h"><span class="pz-n">1</span><span>Cliente</span></div>
           <div class="cli" id="v-cli">
             <div class="cli-sin" id="v-cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-cli-doc" placeholder="Cliente: DNI, CUIT o nombre · o escaneá el DNI" autocomplete="off" oninput="cliSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();cliEnter();} if(event.key==='Escape'){cliSugCerrar()}"><button class="btn ico chico" onclick="buscarPorNombre()" title="Buscar por nombre" aria-label="Buscar por nombre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
             <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div><div class="cli-res" id="v-cli-res" style="display:none"></div><div class="cli-veto" id="v-cli-veto" style="display:none"></div></div>
@@ -1102,6 +1109,8 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="cli-mail" id="v-cli-nom" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-nom" placeholder="Nombre y apellido del cliente" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();nomGuardar(true)}" onblur="nomGuardar()"><span class="mini" id="v-nom-st"></span></div>
           <div class="cli-mail cli-per" id="v-cli-per" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="v-per-con" style="display:none"></span><input id="v-per" placeholder="¿Quién compra? DNI o nombre de la clienta · o escaneá su DNI" autocomplete="off" oninput="perSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();perEnter();} if(event.key==='Escape'){perSugCerrar()}"><span class="mini" id="v-per-st">opcional</span><button class="btn ico chico" id="v-per-x" style="display:none" onclick="perQuitar()" title="Sacar a la clienta: la factura queda sin vincular" aria-label="Sacar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="v-per-sug" class="cl-res sug" style="display:none"></div></div>
           <div class="cli-mail" id="v-cli-mail" style="display:none"><span id="v-mail-ico" class="cm-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><input id="v-mail" type="email" placeholder="Mail del cliente (opcional) · acá se manda la factura" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();mailGuardar()}" oninput="this.dataset.toco='1'" onblur="mailGuardar()"><span class="mini" id="v-mail-st"></span><button type="button" class="cm-tog" id="v-mail-tog" onmousedown="event.preventDefault()" onclick="canalToggle()" title="Mandarlo por WhatsApp" aria-label="Cambiar entre mail y WhatsApp"></button></div>
+          </div>
+          <div class="pz pz-art"><div class="pz-h"><span class="pz-n">2</span><span>Artículos</span></div>
           <div class="renglones" id="v-renglones"><div class="empty chico">Todavía no agregaste nada.</div></div>
           <div class="totales">
             <div class="fila" id="v-arts-fila" style="display:none"><span>Artículos</span><b id="v-arts"></b></div>
@@ -1117,8 +1126,11 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <div id="v-iva" style="display:none"><div class="fila"><span>Neto gravado</span><b id="v-neto">$ 0</b></div><div class="fila"><span>IVA 21%</span><b id="v-ivam">$ 0</b></div></div>
             <div class="fila total"><span id="v-total-lb">TOTAL</span><b id="v-total">$ 0</b></div>
           </div>
+          </div>
+          <div class="pz pz-pag"><div class="pz-h"><span class="pz-n">3</span><span>Forma de pago</span></div>
           <div class="pagos-tk"><div class="mini" id="v-pagos-lb">Forma de pago</div><div class="medios" id="v-pagos"></div>
             <div class="fila"><span>Pagado</span><b id="p-pagado">$ 0</b></div><div class="fila falta"><span id="p-falta-lb">Falta</span><b id="p-falta">$ 0</b></div></div>
+          </div>
           <div class="acciones">
             <button class="btn ico" onclick="vVaciar()" title="Vaciar el ticket" aria-label="Vaciar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             <input id="v-obs" placeholder="Observación (opcional)">
@@ -7067,7 +7079,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=281"></script>
+<script src="manual.js?v=282"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
