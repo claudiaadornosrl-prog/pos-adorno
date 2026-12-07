@@ -777,7 +777,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 /* (JP 7-dic: «metemos el buscador de artículos adentro de la parte de artículos en el documento… que me muestre la foto en grande, como lo viene mostrando ahora») */
 .pos { grid-template-columns: minmax(0, 1fr); max-width: 1180px; margin: 0 auto; } @media (min-width: 901px) { .pos-ticket { overflow: visible; } }   /* en la compu el panel de resultados puede salir del recuadro; en el celu el ticket sigue corriéndose de costado */
 .pz-h .v-stat { margin: 0 2px 0 auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
-.art-busca { position: relative; margin: 0 0 10px; }
+.art-busca { position: relative; margin: 10px 0 12px; }   /* (JP 7-dic) debajo de los renglones: el panel de resultados no tapa lo que se viene facturando */
 .art-busca > .buscador { background: #fff; border: 1.5px solid #c4b5fd; border-radius: 999px; color: #7c3aed; padding: 9px 14px; } .art-busca > .buscador input { font-size: 16px; } .art-busca > .buscador input::placeholder { color: #6d28d9; opacity: .75; }
 .art-res { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1.5px solid #c4b5fd; border-radius: 18px; padding: 10px; box-shadow: 0 14px 30px rgba(91,33,182,.22); outline: none; }
 .art-res:has(> #v-lista:empty), .art-busca:not(:focus-within):not(.ver) .art-res { display: none; }   /* sin nada buscado, o trabajando en otra parte del ticket, el panel no tapa */
@@ -1116,6 +1116,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="cli-mail" id="v-cli-mail" style="display:none"><span id="v-mail-ico" class="cm-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><input id="v-mail" type="email" placeholder="Mail del cliente (opcional) · acá se manda la factura" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();mailGuardar()}" oninput="this.dataset.toco='1'" onblur="mailGuardar()"><span class="mini" id="v-mail-st"></span><button type="button" class="cm-tog" id="v-mail-tog" onmousedown="event.preventDefault()" onclick="canalToggle()" title="Mandarlo por WhatsApp" aria-label="Cambiar entre mail y WhatsApp"></button></div>
           </div>
           <div class="pz pz-art"><div class="pz-h"><span class="pz-n">2</span><span>Artículos</span><span class="mini v-stat" id="v-stat"></span></div>
+          <div class="renglones" id="v-renglones"><div class="empty chico">Todavía no agregaste nada.</div></div>
           <div class="art-busca" id="art-busca">
             <div class="buscador">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1126,7 +1127,6 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
               <div id="v-ficha" class="pficha" style="display:none"></div>
             </div>
           </div>
-          <div class="renglones" id="v-renglones"><div class="empty chico">Todavía no agregaste nada.</div></div>
           <div class="totales">
             <div class="fila" id="v-arts-fila" style="display:none"><span>Artículos</span><b id="v-arts"></b></div>
             <div class="fila"><span id="v-subtotal-lb">Subtotal</span><b id="v-subtotal">$ 0</b></div>
@@ -2434,6 +2434,8 @@ const NOCOM_TXT = 'no es comercializable: no se puede vender ni tomar en cambio 
 function esNoCom(sku) { if (T.tipo === 'RE') return false; const a = ARTS.find(x => x.sku === sku); return !!(a && a.no_comercializable); }
 function vNoCom(a) { if (!a || !a.no_comercializable || T.tipo === 'RE') return false; toast(a.sku + ' ' + NOCOM_TXT, 'error'); sonar('menos'); return true; }
 // (JP 7-dic) elegir un resultado del buscador (que ahora flota sobre el ticket): entra al ticket y el panel se cierra para ver el renglón
+// (JP 7-dic) el buscador está debajo de los renglones: con un ticket largo, el panel de resultados puede quedar fuera de la pantalla → se acerca solo
+{ const _vb = vBuscar; vBuscar = function () { _vb.apply(this, arguments); const p = document.getElementById('art-res'); if (p && p.offsetParent && p.getBoundingClientRect().bottom > innerHeight) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; }
 // Clodi busca sin sacar el cursor de su casilla: el panel queda a la vista hasta el próximo toque fuera del buscador
 function buscaFijar() { const b = document.getElementById('art-busca'); if (!b) return; b.classList.add('ver');
   const f = e => { if (b.contains(e.target) && e.type === 'pointerdown') return; b.classList.remove('ver'); document.removeEventListener('pointerdown', f, true); }; setTimeout(() => document.addEventListener('pointerdown', f, true), 0); }
@@ -7173,7 +7175,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=286"></script>
+<script src="manual.js?v=287"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
