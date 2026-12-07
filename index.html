@@ -774,6 +774,15 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 #rm-filtros .pils { display: inline-flex; gap: 4px; } .btn:not(.ico) > svg.ico { vertical-align: middle; position: relative; top: -1px; } #rm-pos .pos { margin-top: 10px; } .rm-ov { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 400; display: flex; align-items: flex-start; justify-content: center; padding: 3vh 2vw; overflow: auto; } .rm-box { background: var(--bg, #f8fafc); border-radius: 18px; padding: 16px 18px 18px; width: min(1180px, 96vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); } .rm-box .m-head { display: flex; align-items: center; } .rm-box .m-head h3 { margin: 0; }
 .pos-ticket.es-nc .renglones table, .pos-ticket.es-pr .renglones table, .pos-ticket.es-ma .renglones table { background: white; }
 .buscador { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; color: var(--muted); }
+/* (JP 7-dic: «metemos el buscador de artículos adentro de la parte de artículos en el documento… que me muestre la foto en grande, como lo viene mostrando ahora») */
+.pos { grid-template-columns: minmax(0, 1fr); max-width: 1180px; margin: 0 auto; } @media (min-width: 901px) { .pos-ticket { overflow: visible; } }   /* en la compu el panel de resultados puede salir del recuadro; en el celu el ticket sigue corriéndose de costado */
+.pz-h .v-stat { margin: 0 2px 0 auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.art-busca { position: relative; margin: 0 0 10px; }
+.art-busca > .buscador { background: #fff; border: 1.5px solid #c4b5fd; border-radius: 999px; color: #7c3aed; padding: 9px 14px; } .art-busca > .buscador input { font-size: 16px; } .art-busca > .buscador input::placeholder { color: #6d28d9; opacity: .75; }
+.art-res { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1.5px solid #c4b5fd; border-radius: 18px; padding: 10px; box-shadow: 0 14px 30px rgba(91,33,182,.22); outline: none; }
+.art-res:has(> #v-lista:empty), .art-busca:not(:focus-within):not(.ver) .art-res { display: none; }   /* sin nada buscado, o trabajando en otra parte del ticket, el panel no tapa */
+.art-res .prod-lista { flex: 1 1 0; min-width: 0; margin-top: 0; max-height: 330px; } .art-res .pficha { flex: 0 0 min(46%, 500px); min-width: 0; margin-top: 0; }
+@media (max-width: 900px) { .art-res { flex-direction: column; align-items: stretch; } .art-res .prod-lista { flex: none; max-height: 250px; } .art-res .pficha { flex: none; } }
 .pos-prod { background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 18px; }   /* (JP 7-dic) el recuadro del buscador, del mismo violeta que «2 Artículos» del ticket */
 .pos-prod > .buscador { background: #fff; border: 1.5px solid #c4b5fd; border-radius: 999px; color: #7c3aed; }
 .pos-prod > .buscador input::placeholder { color: #6d28d9; opacity: .75; }
@@ -1064,16 +1073,6 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 
     <section id="content-vender" class="tab-content active">
       <div class="pos" id="pos">
-        <div class="pos-prod">
-          <div class="buscador">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="chip amber" id="v-pend" style="display:none;margin-right:6px" title="Cantidad para el próximo producto"></span><input id="v-q" placeholder="SKU o descripción · cantidad primero: 12 + y después el SKU" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="mini v-stat" id="v-stat"></div>
-          <div id="v-ficha" class="pficha" style="display:none"></div>
-          <div id="v-lista" class="prod-lista"><div class="empty">Escribí para buscar un producto, o escaneá el QR de la etiqueta.</div></div>
-        </div>
-        <div class="pos-div" id="pos-div" title="Arrastrá para repartir el ancho"><span></span></div>
         <div class="pos-ticket">
           <div class="pils tipos" id="v-tipos">
             <span class="tk-acc"><button class="btn ico esp-b" id="v-esp" style="display:none" onclick="espClic()" aria-label="El ticket en el celular de la clienta"></button><button class="btn ico" onclick="vVaciar()" title="Limpiar el documento (empezar de cero)" aria-label="Limpiar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button><button class="btn ico" onclick="vPreview()" title="Vista previa: comandera y hoja A4" aria-label="Vista previa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn ico" onclick="vPreview('imprimir')" title="Imprimir (comandera; desde la vista previa también la A4)" aria-label="Imprimir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button></span>
@@ -1116,7 +1115,17 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="cli-mail cli-per" id="v-cli-per" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="v-per-con" style="display:none"></span><input id="v-per" placeholder="¿Quién compra? DNI o nombre de la clienta · o escaneá su DNI" autocomplete="off" oninput="perSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();perEnter();} if(event.key==='Escape'){perSugCerrar()}"><span class="mini" id="v-per-st">opcional</span><button class="btn ico chico" id="v-per-x" style="display:none" onclick="perQuitar()" title="Sacar a la clienta: la factura queda sin vincular" aria-label="Sacar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="v-per-sug" class="cl-res sug" style="display:none"></div></div>
           <div class="cli-mail" id="v-cli-mail" style="display:none"><span id="v-mail-ico" class="cm-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><input id="v-mail" type="email" placeholder="Mail del cliente (opcional) · acá se manda la factura" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();mailGuardar()}" oninput="this.dataset.toco='1'" onblur="mailGuardar()"><span class="mini" id="v-mail-st"></span><button type="button" class="cm-tog" id="v-mail-tog" onmousedown="event.preventDefault()" onclick="canalToggle()" title="Mandarlo por WhatsApp" aria-label="Cambiar entre mail y WhatsApp"></button></div>
           </div>
-          <div class="pz pz-art"><div class="pz-h"><span class="pz-n">2</span><span>Artículos</span></div>
+          <div class="pz pz-art"><div class="pz-h"><span class="pz-n">2</span><span>Artículos</span><span class="mini v-stat" id="v-stat"></span></div>
+          <div class="art-busca" id="art-busca">
+            <div class="buscador">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="chip amber" id="v-pend" style="display:none;margin-right:6px" title="Cantidad para el próximo producto"></span><input id="v-q" placeholder="SKU o descripción · cantidad primero: 12 + y después el SKU · o escaneá el QR de la etiqueta" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="art-res" id="art-res" tabindex="-1">
+              <div id="v-lista" class="prod-lista"></div>
+              <div id="v-ficha" class="pficha" style="display:none"></div>
+            </div>
+          </div>
           <div class="renglones" id="v-renglones"><div class="empty chico">Todavía no agregaste nada.</div></div>
           <div class="totales">
             <div class="fila" id="v-arts-fila" style="display:none"><span>Artículos</span><b id="v-arts"></b></div>
@@ -1691,7 +1700,7 @@ function pantPinta() {
 function pantEsc(d) { PANT.esc = Math.round(Math.min(1.5, Math.max(0.9, PANT.esc + d)) * 100) / 100; pantPinta(); }
 function pantReset() { PANT.esc = 1; PANT.izq = 30; pantPinta(); }
 (function () {
-  const d = document.getElementById('pos-div'), pos = document.getElementById('pos'); if (!d) return;
+  const d = document.getElementById('pos-div'), pos = document.getElementById('pos'); if (!d) { pantPinta(); return; }   // (JP 7-dic) sin columna de productos no hay barrita, pero la letra se aplica igual
   let drag = false;
   d.addEventListener('pointerdown', e => { drag = true; d.classList.add('on'); d.setPointerCapture(e.pointerId); e.preventDefault(); });
   d.addEventListener('pointermove', e => { if (!drag) return; const r = pos.getBoundingClientRect(); PANT.izq = Math.round(Math.min(65, Math.max(20, (e.clientX - r.left) / r.width * 100))); pantPinta(); });
@@ -2262,7 +2271,7 @@ function vBuscar() {
   let q = document.getElementById('v-q').value.trim().toUpperCase();
   { const m = q.match(/^(\d+)\s*[+*X\s]\s*(.+)$/); if (m && !ARTS.find(x => x.sku.toUpperCase() === q)) q = m[2].trim(); if (/^\d+\s*[+*X]?$/.test(q)) q = ''; }
   const box = document.getElementById('v-lista');
-  if (!q) { box.innerHTML = '<div class="empty">Escribí para buscar un producto, o escaneá el QR de la etiqueta.</div>'; vFicha(null); return; }
+  if (!q) { box.innerHTML = ''; vFicha(null); return; }
   const pal = q.split(/\s+/);
   if (/^GIF/.test(q)) {   // "gift" en el buscador → vender una gift card digital
     // (JP 9-nov) la tarjeta negra como es, y el importe se carga acá mismo: Enter o Agregar la pasa a la factura con el importe puesto
@@ -2283,7 +2292,7 @@ function vBuscar() {
   const res = ARTS.filter(a => { const t = (a.sku + ' ' + a.descripcion + ' ' + (a.descripcion_adicional || '')).toUpperCase(); return pal.every(p => t.includes(p)); });
   res.sort((a, b) => (a.sku === q ? -1 : b.sku === q ? 1 : 0) || (a.sku.startsWith(q) ? -1 : b.sku.startsWith(q) ? 1 : 0) || (b.stock - a.stock));
   box.innerHTML = res.length ? res.slice(0, 5).map(a => `
-    <button class="prod${a.sku === FICHA ? ' act' : ''}${a.no_comercializable && T.tipo !== 'RE' ? ' nocom' : ''}" onclick="vAgregar('${esc(a.sku)}')" ondblclick="prodFicha('${esc(a.sku)}', 2)" onmouseenter="vFicha('${esc(a.sku)}')" title="${a.no_comercializable && T.tipo !== 'RE' ? 'No comercializable: no se vende ni se toma en cambio o devolución · doble clic: ficha completa en Productos' : 'Clic: agregar al ticket · doble clic: ficha completa en Productos'}">
+    <button class="prod${a.sku === FICHA ? ' act' : ''}${a.no_comercializable && T.tipo !== 'RE' ? ' nocom' : ''}" onclick="vElegir('${esc(a.sku)}')" ondblclick="prodFicha('${esc(a.sku)}', 2)" onmouseenter="vFicha('${esc(a.sku)}')" title="${a.no_comercializable && T.tipo !== 'RE' ? 'No comercializable: no se vende ni se toma en cambio o devolución · doble clic: ficha completa en Productos' : 'Clic: agregar al ticket · doble clic: ficha completa en Productos'}">
       ${foto(a.sku)}<span class="txt"><span class="sku">${esc(a.sku)}${a.no_comercializable && T.tipo !== 'RE' ? ' <span class="chip nocom">No comercializable</span>' : ''}</span><span class="desc">${esc(a.descripcion)}${a.descripcion_adicional ? ' <i>' + esc(a.descripcion_adicional) + '</i>' : ''}</span></span>
       <span class="stk ${a.stock <= 0 ? 'sin' : ''}" title="Stock en ${esc(LOCALES[LOCAL])}${a.reservado ? ' · ' + a.reservado + ' señado' + (a.reservado > 1 ? 's' : '') : ''}">${Number(a.stock)}${a.reservado ? '<small class="res">·' + a.reservado + '</small>' : ''}${a.flash ? '<small class="flash">' + (a.flash > 0 ? '+' : '') + a.flash + '</small>' : ''}</span><span class="pre">${plata(a.precio)}</span></button>`).join('')
     + (res.length > 5 ? `<div class="mini" style="padding:8px">… y ${res.length - 5} más: seguí escribiendo para afinar.</div>` : '')
@@ -2307,7 +2316,7 @@ function vFicha(sku) {
       <div class="pf-desc">${esc(a.descripcion)}</div>
       ${a.descripcion_adicional ? `<div class="pf-adic">${esc(a.descripcion_adicional)}</div>` : ''}</div>
       <div class="mini pf-extra" title="Material · proveedor">${[a.material ? esc(tit(a.material)) : '', a.proveedor ? esc(tit(a.proveedor)) : ''].filter(Boolean).join(' · ')}</div>
-      <div class="pf-pie"><span class="pf-pre">${plata(a.precio)}</span><button class="pf-mas" onclick="vAgregar('${esc(a.sku)}')" title="Agregar al ticket" aria-label="Agregar al ticket">+</button></div>
+      <div class="pf-pie"><span class="pf-pre">${plata(a.precio)}</span><button class="pf-mas" onclick="vElegir('${esc(a.sku)}')" title="Agregar al ticket" aria-label="Agregar al ticket">+</button></div>
     </div>`;
   pfAjustar(); vStockOtros(a.sku);
 }
@@ -2424,6 +2433,11 @@ async function vEnvio(i, v) {
 const NOCOM_TXT = 'no es comercializable: no se puede vender ni tomar en cambio o devolución';
 function esNoCom(sku) { if (T.tipo === 'RE') return false; const a = ARTS.find(x => x.sku === sku); return !!(a && a.no_comercializable); }
 function vNoCom(a) { if (!a || !a.no_comercializable || T.tipo === 'RE') return false; toast(a.sku + ' ' + NOCOM_TXT, 'error'); sonar('menos'); return true; }
+// (JP 7-dic) elegir un resultado del buscador (que ahora flota sobre el ticket): entra al ticket y el panel se cierra para ver el renglón
+// Clodi busca sin sacar el cursor de su casilla: el panel queda a la vista hasta el próximo toque fuera del buscador
+function buscaFijar() { const b = document.getElementById('art-busca'); if (!b) return; b.classList.add('ver');
+  const f = e => { if (b.contains(e.target) && e.type === 'pointerdown') return; b.classList.remove('ver'); document.removeEventListener('pointerdown', f, true); }; setTimeout(() => document.addEventListener('pointerdown', f, true), 0); }
+function vElegir(sku) { const b = document.getElementById('art-busca'); if (b) b.classList.remove('ver'); vAgregar(sku); const q = document.getElementById('v-q'); if (q) { q.value = ''; vBuscar(); q.focus(); } }
 function vAgregar(sku) {
   const a = ARTS.find(x => x.sku === sku); if (!a) return;
   if (vNoCom(a)) { T.pend = 0; vPend(); document.getElementById('v-q').focus(); return; }
@@ -5532,7 +5546,7 @@ window.ADORNO_ACCIONES = [{
     if (!r.q) return { ok: false, error: 'decime el código o cómo es el artículo' };
     if (!r.res.length) return { ok: true, listo: true, resumen: 'No encontré nada con «' + String(p.texto).trim() + '» en ' + (LOCALES[LOCAL] || 'este local') + '. Probá con menos palabras o con el código.' };
     const res = r.res;
-    switchTab('vender'); const inp = document.getElementById('v-q'); if (inp) { inp.value = r.buscar || res[0].sku; vBuscar(); }   // el ticket no se toca
+    switchTab('vender'); const inp = document.getElementById('v-q'); if (inp) { inp.value = r.buscar || res[0].sku; vBuscar(); buscaFijar(); }   // el ticket no se toca
     const det = [];
     for (const a of res.slice(0, 3)) {
       if (!_fStock[a.sku]) { try { const { data } = await sb.from('stock_articulos').select('local,stock').eq('sku', a.sku); _fStock[a.sku] = data || []; } catch (e) { _fStock[a.sku] = []; } }
@@ -7159,7 +7173,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=285"></script>
+<script src="manual.js?v=286"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
