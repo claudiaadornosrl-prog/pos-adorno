@@ -1000,7 +1000,8 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 /* (JP 6-nov) El renglón de pago va SIEMPRE en una sola línea: medio · ícono · zona (Point, vale, dólares) · importe · botón; si no entra, se desplaza a lo ancho */
 .medios { overflow-x: auto; overflow-y: hidden; } .medio { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin-bottom: 4px; }
 .medio .med { flex: 1 1 170px; min-width: 150px; order: 1; background: var(--primary-bg); border-color: #7dd3fc !important; } .medio .med-ico { order: 2; flex: none; } .medio .usd-btn { order: 3; flex: none; margin: 0 0 4px 10px; padding: 4px 12px; border: 1.5px solid #15803d; border-radius: 999px; background: #fff; color: #15803d; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; } .medio .usd-btn:hover { background: #dcfce7; } .medio .usd-btn.on { background: #15803d; color: #fff; }
-.fb-per-v { min-height: 40px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 999px; color: #78350f; font-size: 15px; } .fb-per-v .mini { color: #92400e; }
+.fb-per-r { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .fb-per-r input { flex: 0 0 150px; width: 150px; } .fb-per-v.mal { background: #fee2e2; border-color: #fca5a5; } .fb-per-v.mal .mini { color: #991b1b; }
+.fb-per-v { flex: 1 1 200px; min-height: 40px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 999px; color: #78350f; font-size: 15px; } .fb-per-v .mini { color: #92400e; }
 .medio .seg { order: 3; flex: none; }
 .medio .ref { order: 4; flex: 0 1 150px; min-width: 100px; } .medio .mp-zona { order: 5; flex: 0 0 auto; flex-basis: auto; grid-column: unset; flex-wrap: nowrap; } .medio .mp-zona, .medio .mp-zona * { white-space: nowrap; } .medio .mp-zona .mini { white-space: nowrap; }
 .medio .imp { order: 6; flex: 0 0 130px; width: 130px; } .medio .btn.ico, .medio .mas { order: 7; flex: none; }
@@ -4697,7 +4698,7 @@ function abrirFichaCliente(c, editar) {
         ${f('cf-email', 'Mail', `<input id="cf-email" type="email" value="${esc(c.email || '')}" autocomplete="off" placeholder="por acá se le manda la factura">`)}
         ${f('cf-cel', 'Celular (WhatsApp)', `<input id="cf-cel" value="${esc(c.celular || '')}" inputmode="tel" placeholder="11 1234 5678">`)}
         ${f('cf-sexo', 'Sexo', `<select id="cf-sexo"><option value=""></option><option value="Femenino"${sel('sexo', 'Femenino')}>Femenino</option><option value="Masculino"${sel('sexo', 'Masculino')}>Masculino</option><option value="X"${sel('sexo', 'X')}>X</option></select>`)}
-        <div class="fb-f c2 fb-per" id="cf-per" style="display:none"><label>Persona relacionada</label><div class="fb-per-v" id="cf-per-v"></div></div>
+        <div class="fb-f c2 fb-per" id="cf-per" style="display:none"><label for="cf-per-dni">Persona relacionada (quien compra por la empresa)</label><div class="fb-per-r"><input id="cf-per-dni" inputmode="numeric" autocomplete="off" placeholder="DNI" onchange="fbPerBuscar()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); fbPerBuscar(); }"><div class="fb-per-v" id="cf-per-v" style="display:none"></div></div></div>
       </div>
       <div class="fb-sec">Domicilio</div>
       <div class="fb-g">
@@ -4712,7 +4713,7 @@ function abrirFichaCliente(c, editar) {
     </div>
     <div class="fb-foot"><button class="btn" onclick="cerrarModal()">Cancelar</button><span class="spacer"></span><button class="btn primary" id="cf-ok" onclick="guardarFicha('${esc(c.globalid || '')}')">${editar ? 'Guardar' : 'Dar de alta y usar'}</button></div>
     </div></div>`, 'ficha');
-  fbResumen(); fbTagsAbrir(c); fbExtras(c);
+  fbResumen(); fbTagsAbrir(c); fbExtras(c); fbPerIni(c);
   document.getElementById(!c.apellido ? 'cf-ap' : !c.email ? 'cf-email' : 'cf-cel').focus();
   if (c.doc_tipo === 'CUIT' && !editar) cfPadron();
   if (c.globalid) cargarHistorial(c.globalid);
@@ -4774,6 +4775,7 @@ function fbTagOtra() {
 }
 // Panel izquierdo de la ficha: se actualiza mientras se escribe
 function fbResumen() {
+  fbPerVer();
   const g = id => (document.getElementById(id) || {}).value || '';
   if (!document.getElementById('fb-nom')) return;
   const nom = [g('cf-ap'), g('cf-nom')].filter(Boolean).join(', ') || 'Cliente nuevo';
@@ -4854,14 +4856,51 @@ async function fbExtras(c) {
     if (FB_DTO.gid !== gid) return; const i = document.getElementById('cf-dto'); if (error || !i) return;
     FB_DTO.antes = Number(data && data.pct) || 0; FB_DTO.listo = true; if (!i.value && FB_DTO.antes) i.value = pctTxt(FB_DTO.antes);
   }, () => {});
-  const cuit = soloDig(c.cuit || (c.doc_tipo === 'CUIT' ? c.doc : '')); if (!/^3[034]\d{9}$/.test(cuit)) return;
-  const box = document.getElementById('cf-per'), v = document.getElementById('cf-per-v'); if (!box || !v) return;
-  box.style.display = ''; v.textContent = 'Buscando…';
+}
+// (JP 7-dic: «el alta del CUIT no tiene el campo en contacto que asocia con la persona física, acá se tendría que poder poner el DNI nomás
+// del cliente y que el resto de los datos lo traiga del alta del cliente») en la ficha de una empresa (CUIT 30, 33 o 34), en Contacto, va el
+// DNI de quien compra por ella: se busca su ficha y se guarda el vínculo (el mismo de «¿Quién compra?»: crm_empresa_vincular; si ya tenía
+// otra persona, crm_empresa_corregir, que es solo de administradores).
+var FB_PER = { antes: null, sel: null };
+function fbPerVer() { const box = document.getElementById('cf-per'), t = document.getElementById('cf-tipo'), d = document.getElementById('cf-doc'); if (box && t && d) box.style.display = t.value === 'CUIT' && /^3[034]\d{9}$/.test(soloDig(d.value)) ? '' : 'none'; }
+function fbPerPinta(msg) {
+  const v = document.getElementById('cf-per-v'); if (!v) return; const p = FB_PER.sel;
+  v.innerHTML = msg ? '<span class="mini">' + esc(msg) + '</span>' : p ? '<b>' + esc(tit(p.nombre || 'Sin nombre')) + '</b>' : ''; v.style.display = msg || p ? '' : 'none'; v.classList.toggle('mal', !!msg && msg !== 'Buscando…');
+}
+async function fbPerIni(c) {
+  FB_PER = { antes: null, sel: null }; fbPerVer(); fbPerPinta(); const gid = c.globalid; if (!gid) return;
   try {
-    const { data, error } = await sb.rpc('crm_empresa_persona', { p_empresa: gid }); if (error) throw error; if (FB_DTO.gid !== gid || !document.getElementById('cf-per-v')) return;
-    const p = Array.isArray(data) ? data[0] : data;
-    v.innerHTML = p && p.persona_globalid ? '<b>' + esc(tit(p.nombre || 'Sin nombre')) + '</b>' + (p.dni ? ' · DNI ' + esc(p.dni) : '') : '<span class="mini">Todavía no tiene: queda sola con la primera factura que cargue «¿Quién compra?»</span>';
-  } catch (e) { v.innerHTML = '<span class="mini">No pude traerla</span>'; }
+    const { data, error } = await sb.rpc('crm_empresa_persona', { p_empresa: gid }); if (error) return; const p = Array.isArray(data) ? data[0] : data, i = document.getElementById('cf-per-dni');
+    if (FB_DTO.gid !== gid || !i || !p || !p.persona_globalid) return;
+    FB_PER = { antes: p.persona_globalid, sel: { globalid: p.persona_globalid, nombre: p.nombre, dni: soloDig(p.dni) } }; if (!i.value) i.value = soloDig(p.dni); fbPerPinta();
+  } catch (e) {}
+}
+async function fbPerBuscar() {
+  const i = document.getElementById('cf-per-dni'); if (!i) return; const d = soloDig(i.value); i.value = d;
+  if (!d) { FB_PER.sel = null; fbPerPinta(); return; }
+  if (FB_PER.sel && FB_PER.sel.dni === d) { fbPerPinta(); return; }
+  FB_PER.sel = null;
+  if (d.length < 7 || d.length > 8) { fbPerPinta('El DNI tiene 7 u 8 números'); return; }
+  fbPerPinta('Buscando…');
+  const { data, error } = await sb.rpc('crm_buscar_clientes', { p_dni: d, p_cuit_contiene: cuitesDe(d), p_orden: 'alta', p_limite: 1 });
+  if (!document.getElementById('cf-per-dni') || soloDig(document.getElementById('cf-per-dni').value) !== d) return;
+  if (error) { fbPerPinta('No pude buscarla: ' + error.message.replace(/^.*?: /, '')); return; }
+  const f = data && data[0];
+  if (!f || (/^3[034]\d{9}$/.test(soloDig(f.cuit)) && !soloDig(f.dni))) { fbPerPinta('No hay ninguna ficha con ese DNI: cargala primero como cliente'); return; }
+  FB_PER.sel = { globalid: f.globalid, nombre: f.nombre_completo || [f.apellido, f.nombre].filter(Boolean).join(', '), dni: d }; fbPerPinta();
+}
+// después de guardar la ficha de la empresa: guarda el vínculo si se eligió una persona distinta. Devuelve false si quedó sin guardar.
+async function fbPerGuardar(gid) {
+  const i = document.getElementById('cf-per-dni'), box = document.getElementById('cf-per'); if (!i || !gid || !box || box.style.display === 'none') return true;
+  const d = soloDig(i.value); if (d && !(FB_PER.sel && FB_PER.sel.dni === d)) await fbPerBuscar();
+  const p = FB_PER.sel; if (!d) return true; if (!p) { toast('La persona relacionada no se guardó: revisá el DNI', 'error'); return false; }
+  if (p.globalid === FB_PER.antes) return true;
+  try {
+    if (FB_PER.antes) { const { error } = await sb.rpc('crm_empresa_corregir', { p_empresa: gid, p_persona: p.globalid }); if (error) throw error; }
+    else { const { data, error } = await sb.rpc('crm_empresa_vincular', { p_empresa: gid, p_persona: p.globalid }); if (error) throw error;
+      if (data && data.ok === false) throw new Error(data.motivo || 'no se pudo'); if (data && data.persona_globalid && data.persona_globalid !== p.globalid) throw new Error('la empresa ya tenía otra persona relacionada'); }
+    return true;
+  } catch (e) { toast('La persona relacionada no se guardó: ' + String((e && e.message) || e).replace(/^.*?: /, ''), 'error'); return false; }
 }
 // después de guardar la ficha: si cambió el descuento especial, se guarda (con autorización si hace falta). Devuelve false si quedó sin guardar.
 async function fbDtoGuardar(gid, nombre) {
@@ -4885,8 +4924,9 @@ async function guardarFicha(globalid) {
     const { data: tg, error: e2 } = await sb.rpc('pos_cliente_etiquetas', { p_globalid: data.globalid, p_tags: FB_TAG.sel });
     if (e2) toast('La ficha se guardó, pero las etiquetas no: ' + e2.message.replace(/^.*?: /, ''), 'error'); else if (Array.isArray(tg)) data.tags = tg;
   }
+  const perOk = data.globalid ? await fbPerGuardar(data.globalid) : true;
   const dtoOk = data.globalid ? await fbDtoGuardar(data.globalid, tit(data.nombre_completo || [data.apellido, data.nombre].filter(Boolean).join(', ') || 'este cliente')) : true;
-  cerrarModal(); toast((data.nueva ? 'Cliente dado de alta' : 'Ficha guardada') + (dtoOk ? '' : ' · el descuento especial quedó como estaba'), dtoOk ? 'success' : 'error');
+  cerrarModal(); toast((data.nueva ? 'Cliente dado de alta' : 'Ficha guardada') + (dtoOk ? '' : ' · el descuento especial quedó como estaba') + (perOk ? '' : ' · la persona relacionada quedó como estaba'), dtoOk && perOk ? 'success' : 'error');
   usarCliente(data);
 }
 let _clLista = [];
@@ -7256,7 +7296,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=292"></script>
+<script src="manual.js?v=293"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
