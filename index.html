@@ -5134,7 +5134,7 @@ function dniPedir(quiere) {
   PTS_ESP = !!quiere;
   const per = perGid() ? T.persona : null, quien = pila((per ? per.nombre : T.cliente && T.cliente.nombre) || '') || 'la clienta';
   modal(`<div class="cartel-pil dni-esc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 10h3M15 14h3"/></svg>
-    <div class="t"><b>Escaneá el DNI de ${esc(quien)}</b><span class="mini">Pasalo por el lector: el físico o el del celular (Mi Argentina). Se habilitan sus puntos y se completa la ficha.</span>
+    <div class="t"><b>Escaneá el DNI de ${esc(quien)}</b>
     <input id="dni-esc" autocomplete="off" placeholder="Esperando el lector…" onkeydown="if(event.key==='Enter'){event.preventDefault();dniLeido(this.value)}"></div>
     <button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>`, 'pastilla');
   setTimeout(() => { const i = document.getElementById('dni-esc'); if (i) i.focus(); }, 50);
