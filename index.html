@@ -859,6 +859,9 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .fb-sec { font-size: 12px; font-weight: 700; color: var(--primary); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .06em; } .fb-sec::after { content: ""; flex: 1; height: 1px; background: var(--primary-bg); }
 .fb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 .fb-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .fb-tag { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #c4b5fd; background: #fff; color: #5b21b6; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fb-veto { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; padding: 10px 14px; border-radius: 20px; background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; font-size: 13.5px; font-weight: 600; }
+.fb-veto.on { flex-direction: column; align-items: flex-start; background: #fee2e2; border-color: #dc2626; } .fb-veto.on b { color: #b91c1c; font-size: 15px; }
+.fb-tag.veto { border-color: #dc2626; background: #dc2626; color: #fff; } .fb-tag.veto:hover { background: #b91c1c; }
 .fb-tag:hover { background: #f5f3ff; } .fb-tag.on { background: #6d28d9; border-color: #6d28d9; color: #fff; } .fb-tag.auto { cursor: default; background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
 .fb-tag-otra { flex: 1 1 180px; min-width: 160px; max-width: 260px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--borde, #d1d5db); font: inherit; font-size: 14px; } .fb-tag-nota { flex-basis: 100%; color: #5b21b6; }
 .fb-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .fb-f label { font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap; } .fb-f .req { color: var(--red); }
@@ -4691,11 +4694,13 @@ function abrirFichaCliente(c, editar) {
 // ── Etiquetas en la ficha del POS (JP 7-dic: «desde la ficha del cliente del pos, dejame que también pueda asignarles las etiquetas») ──
 //    Las mismas de Clientes (clientes.tags). VIP y Frecuente las pone sola la base cada noche: se ven pero no se tocan.
 //    Se guardan con el botón de la ficha (pos_cliente_etiquetas), y queda anotado quién las cambió.
-const TAG_AUTO = ['vip', 'frecuente'], TAG_FIJAS = ['Hoteles', 'Mayorista', 'Decoradora', 'Reposición', 'Problemático', 'Lista negra'];
-var FB_TAG = { antes: [], sel: [] };
+const TAG_AUTO = ['vip', 'frecuente'], TAG_FIJAS = ['Hoteles', 'Mayorista', 'Decoradora', 'Reposición', 'Problemático'];
+var FB_TAG = { antes: [], sel: [] }, FB_VETO = { gid: '', nombre: '', veto: null };
 const tagAuto = t => TAG_AUTO.includes(String(t || '').trim().toLowerCase()), tagIgual = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 function fbTagsAbrir(c) {
-  const tg = Array.isArray(c.tags) ? c.tags.filter(Boolean) : []; FB_TAG = { antes: tg.slice(), sel: tg.filter(t => !tagAuto(t)) }; fbTagsPinta();
+  const tg = Array.isArray(c.tags) ? c.tags.filter(Boolean) : []; FB_TAG = { antes: tg.slice(), sel: tg.filter(t => !tagAuto(t)) };
+  FB_VETO = { gid: c.globalid || '', nombre: tit(c.nombre_completo || [c.apellido, c.nombre].filter(Boolean).join(', ') || c.nombre || 'este cliente'), veto: c.veto || null }; fbTagsPinta();
+  if (c.globalid) sb.rpc('crm_cliente_veto', { p_globalid: c.globalid }).then(({ data, error }) => { if (error || FB_VETO.gid !== c.globalid) return; FB_VETO.veto = data && data.vetado ? data : null; fbTagsPinta(); }, () => {});
   // la ficha del ticket puede venir sin las etiquetas (o viejas): se leen frescas
   if (c.globalid) sb.from('clientes').select('tags').eq('globalid', c.globalid).maybeSingle().then(({ data }) => {
     if (!data || !document.getElementById('fb-tags') || fbTagsCambio()) return; const t2 = Array.isArray(data.tags) ? data.tags.filter(Boolean) : [];
@@ -4709,7 +4714,29 @@ function fbTagsPinta() {
     + TAG_FIJAS.map((t, i) => `<button type="button" class="fb-tag${tiene(t) ? ' on' : ''}" onclick="fbTagToggle(TAG_FIJAS[${i}])" aria-pressed="${tiene(t)}">${esc(t)}</button>`).join('')
     + otras.map((t, i) => `<button type="button" class="fb-tag on" onclick="fbTagToggle(FB_TAG.sel[${FB_TAG.sel.indexOf(t)}])" title="Tocá para sacarla" aria-pressed="true">${esc(t)} ✕</button>`).join('')
     + `<input class="fb-tag-otra" id="fb-tag-otra" placeholder="Otra etiqueta y Enter" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();fbTagOtra();}">`
+    + fbVetoHtml()
     + (tiene('Hoteles') ? `<div class="mini fb-tag-nota">Hoteles: le habilita ${HOTEL.pct} % de descuento cuando la compra supera USD ${HOTEL.usd.toLocaleString('es-AR')} + IVA.</div>` : '');
+}
+// ── Lista negra = cliente vetado (JP 7-dic: «me puse en Lista negra (que serían los vetados), me tendría que pedir motivo y autorización
+//    (solo encargadas o yo podemos vetar gente) y después no se le tendría que poder facturar») ──
+//    No es una etiqueta: es el veto de Clientes (clientes.vetado). Pide el motivo, y si quien está en el POS no es admin ni encargada,
+//    la autorización de una de ellas (acción 'veto'). Se graba en el momento (pos_cliente_vetar), no con el botón Guardar.
+function fbVetoHtml() {
+  const V = FB_VETO; if (!V.gid) return '';
+  if (V.veto) return `<div class="fb-veto on"><b>EN LISTA NEGRA · VETADO: no se le puede facturar</b><span>Motivo: ${esc(V.veto.motivo || 'sin motivo cargado')}${V.veto.por ? ' · lo cargó ' + esc(V.veto.por) : ''}</span><span>El veto lo sacan administración o la encargada, desde Clientes.</span></div>`;
+  return `<div class="fb-veto"><button type="button" class="fb-tag veto" onclick="fbVetar()">Lista negra · vetar</button><span>No se le va a poder facturar. Pide el motivo y la autorización de la encargada o de un administrador.</span></div>`;
+}
+async function fbVetar() {
+  const V = FB_VETO; if (!V.gid || V.veto) return;
+  const txt = await pedirTexto('¿Por qué se veta a ' + V.nombre + '? Mientras esté vetado no se le puede facturar. Este texto es el que va a leer la vendedora cuando lo cargue: escribilo claro (al menos 10 letras).');
+  if (txt === null) return; const motivo = String(txt).replace(/\s+/g, ' ').trim();
+  if (motivo.length < 10) { toast('Explicá el motivo del veto (al menos 10 letras)', 'error'); return; }
+  let aid = 0;
+  if (hubF('crm.clientes_vetar') !== 'h') { aid = await autorizar('veto', 'Vetar a ' + V.nombre + ' · Motivo: ' + motivo, true); if (aid === null) return; }
+  const { data, error } = await sb.rpc('pos_cliente_vetar', { p_local: LOCAL, p_globalid: V.gid, p_motivo: motivo, p_autorizacion_id: aid || null });
+  if (error) { toast('No se pudo vetar: ' + error.message.replace(/^.*?: /, ''), 'error'); return; }
+  cerrarModal(); toast('Cliente vetado: no se le puede facturar', 'success');
+  const o = [T.cliente, T.persona].find(x => x && x.globalid === V.gid); if (o) { o.veto = data; vRender(); vetoCartel(o); }
 }
 function fbTagToggle(t) { const i = FB_TAG.sel.findIndex(x => tagIgual(x, t)); if (i >= 0) FB_TAG.sel.splice(i, 1); else FB_TAG.sel.push(t); fbTagsPinta(); }
 function fbTagOtra() {
@@ -6266,7 +6293,7 @@ async function vlAnular(codigo) {
 const ACCION_NOM = { nc: 'una nota de crédito', ma: 'un comprobante X', re: 'un remito', anular: 'una anulación' };
 const pila = n => n ? tit((String(n).split(',')[1] || n).trim()) : '';
 let AUT = null;
-const AUT_SOLO_ENC = ['mov', 'recibir', 'precio'];
+const AUT_SOLO_ENC = ['mov', 'recibir', 'precio', 'veto'];
 // (JP 18-nov) el mayor % de descuento que recibe un artículo: su descuento combinado con el general (igual que pos_dto_max_pct en la base)
 function dtoMaxPct(t) {
   const its = T.items.filter(x => !x.fijo && !x.promo && Number(x.precio_unit) > 0 && Number(x.cantidad) > 0);
@@ -7079,7 +7106,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=282"></script>
+<script src="manual.js?v=283"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
