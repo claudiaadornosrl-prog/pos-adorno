@@ -1165,7 +1165,6 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         <label>Buscar <input id="c-q" placeholder="lo que sea: cliente, artículo, pago, importe…" oninput="cDebounce()"></label>
         <button class="pil" id="c-sv" onclick="cSinVerif()" title="Facturas con un pago de Point, QR, transferencia o link que se emitió «sin verificar»: para verificarlo cuando llega el comprobante del cliente">Pagos sin verificar<span class="badge" id="c-sv-n" style="display:none"></span></button>
         <button class="pil" id="c-ss" onclick="cSinStock()" title="Artículos que se facturaron sin tener stock en el local: para revisar qué pasó y corregir el stock. Con «Ya corregido» salen de la lista">Facturados sin stock<span class="badge" id="c-ss-n" style="display:none"></span></button>
-        <button class="pil" id="c-enc" onclick="cEncuestas()" style="display:none" title="Lo que contestaron las clientas en la encuesta de un toque del mail y del WhatsApp: por vendedora, con los comentarios">Encuestas</button>
         <button class="pil" id="c-cc" onclick="cCuentaCorriente()" style="display:none" title="Solo Oficina: los clientes que deben en cuenta corriente y los recibos de cobro, con las retenciones que hace el cliente">Cuenta corriente<span class="badge" id="c-cc-n" style="display:none"></span></button>
         <span class="stat" id="c-stat"></span>
       </div>
@@ -6510,7 +6509,10 @@ function cSinVerif() { C_SV = !C_SV; if (C_SV) { C_ENC = false; C_CC = false; C_
 // todo y las encargadas con su usuario personal (pos_encuestas_puedo); la cuenta del local no la ve.
 let C_ENC = false, ENC_PUEDO = null;
 function cEncuestas() { C_ENC = !C_ENC; if (C_ENC) { C_SV = false; C_CC = false; C_SS = false; } cargarComprobantes(); }
+// (JP 7-dic: «¿esta parte de encuestas en realidad va en el módulo Clientes?» → «Sacala ya») la pastilla #c-enc ya no está: los resultados pasan a Clientes › Satisfacción.
+// Queda el código por si hay que volver; sin el botón, C_ENC nunca se prende y no se consulta nada.
 async function encPuedo() {
+  if (!document.getElementById('c-enc')) { C_ENC = false; return false; }
   if (ENC_PUEDO === null) { try { const { data } = await sb.rpc('pos_encuestas_puedo'); ENC_PUEDO = !!data; } catch (e) { ENC_PUEDO = false; } }
   const b = document.getElementById('c-enc'); if (b) { b.style.display = ENC_PUEDO ? '' : 'none'; b.classList.toggle('on', C_ENC && ENC_PUEDO); }
   if (!ENC_PUEDO) C_ENC = false; return ENC_PUEDO;
@@ -7175,7 +7177,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=287"></script>
+<script src="manual.js?v=288"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
