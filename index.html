@@ -1084,6 +1084,8 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="pils tipos" id="v-tipos">
             <span class="tk-acc"><button class="btn ico esp-b" id="v-esp" style="display:none" onclick="espClic()" aria-label="El ticket en el celular de la clienta"></button><button class="btn ico" onclick="vVaciar()" title="Limpiar el documento (empezar de cero)" aria-label="Limpiar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button><button class="btn ico" onclick="vPreview()" title="Vista previa: comandera y hoja A4" aria-label="Vista previa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn ico" onclick="vPreview('imprimir')" title="Imprimir (comandera; desde la vista previa también la A4)" aria-label="Imprimir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button></span>
             <button class="pil on" data-t="FC" onclick="vTipo('FC', T.cliente && LETRA_COND[T.cliente.cond_iva] || 'B')" title="Factura: sale B, o A sola cuando el cliente tiene CUIT de responsable inscripto">Factura</button>
+            <span class="pil-sep" data-e="1" style="display:none"></span>
+            <button class="pil" data-t="FC" data-l="E" style="display:none" onclick="vTipo('FC','E')" title="Factura de exportación: clientes de Tierra del Fuego. Solo con Oficina. Los precios salen sin IVA.">Factura E</button>
             <span class="pil-sep"></span>
             <button class="pil nc" data-t="NC" onclick="vTipo('NC','B')" title="Nota de crédito: devolución de una factura; toma la letra de la factura que devuelve">Nota de crédito</button>
             <span class="pil-sep"></span>
@@ -1144,6 +1146,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <div class="tope-fila" id="v-tope-fila" style="display:none"></div>
             <div class="fila" id="v-re-fila" style="display:none"></div>
             <div class="fce-fila" id="v-fce-fila" style="display:none"></div>
+            <div class="fce-fila" id="v-e-fila" style="display:none"><span><b>Factura E · exportación</b></span><span>Precios sin IVA</span></div>
             <div class="fila" id="v-mod-fila" style="display:none"></div>
             <div class="fila" id="v-mod-dev" style="display:none"></div>
             <div id="v-iva" style="display:none"><div class="fila"><span>Neto gravado</span><b id="v-neto">$ 0</b></div><div class="fila"><span>IVA 21%</span><b id="v-ivam">$ 0</b></div></div>
@@ -3854,12 +3857,13 @@ function giftHTML() {
 // Comprobante ficticio con lo cargado en el ticket (para la vista previa, sin emitir)
 function vPreviewDatos() {
   const t = vTotales(); const A = T.letra === 'A'; const hoy = new Date();
-  const det = T.items.map((it, i) => { const l = r2(lineaBruta(it) * (1 - (t.imp == null ? t.pct : t.desc / (t.sub || 1) * 100) / 100)); return { nro_item: i + 1, sku: it.sku, descripcion: it.descripcion, cantidad: it.cantidad, precio_unit: it.precio_unit, descuento_pct: it.promo ? 0 : it.descuento_monto > 0 ? 0 : it.descuento_pct, descuento_monto: it.promo ? promoU(it) : it.descuento_monto || 0, promo_nombre: it.promo ? it.promo.nombre : null, total: l, neto: r2(l / 1.21), iva: r2(l - l / 1.21) }; });
-  const c = { preview: true, local: LOCAL, tipo: T.tipo, letra: T.letra, punto_venta: (PV.find(p => p.local === LOCAL && p.tipo === (T.letra === 'X' ? 'manual' : 'fiscal')) || {}).punto_venta || 0, numero: 0,
+  const det = T.items.map((it, i) => { const l = r2(lineaBruta(it) * (1 - (t.imp == null ? t.pct : t.desc / (t.sub || 1) * 100) / 100)); return { nro_item: i + 1, sku: it.sku, descripcion: it.descripcion, cantidad: it.cantidad, precio_unit: pE(it.precio_unit), descuento_pct: it.promo ? 0 : it.descuento_monto > 0 ? 0 : it.descuento_pct, descuento_monto: pE(it.promo ? promoU(it) : it.descuento_monto || 0), promo_nombre: it.promo ? it.promo.nombre : null, total: l, neto: esE() ? l : r2(l / 1.21), iva: esE() ? 0 : r2(l - l / 1.21) }; });
+  const c = { preview: true, local: LOCAL, tipo: T.tipo, letra: T.letra, punto_venta: (PV.find(p => p.local === LOCAL && p.tipo === (T.letra === 'X' ? 'manual' : T.letra === 'E' ? 'expo' : 'fiscal')) || {}).punto_venta || 0, numero: 0,
     fecha: hoy.toISOString().slice(0, 10), hora: hoy.toTimeString().slice(0, 5), vendedora_nombre: PERFIL && PERFIL.nombre, estado: 'emitido', obs: document.getElementById('v-obs').value.trim() || null, relacionado_id: T.nc_de,
     cliente_nombre: T.cliente ? T.cliente.nombre : 'Consumidor Final', cliente_doc_tipo: T.cliente && T.cliente.doc_tipo, cliente_doc: T.cliente && T.cliente.doc, cliente_cond_iva: T.cliente ? T.cliente.cond_iva : 'CF',
     subtotal: t.sub, descuento_pct: t.imp == null ? t.pct : r2(t.pct), descuento_monto: t.desc, total: t.tot, neto: A || T.letra === 'B' ? r2(t.tot / 1.21) : t.tot, iva: A || T.letra === 'B' ? r2(t.tot - t.tot / 1.21) : 0, cae_estado: T.letra === 'X' ? 'no_aplica' : 'preview' };
   if (T.sena_usar) { c.sena_monto = t.sena; }
+  if (T.letra === 'E' && T.cliente) { const f = T.cliente.ficha || T.cliente; c.cliente_domicilio = [f.direccion, f.localidad, f.provincia].filter(Boolean).join(', ') || null; }
   if (T.tipo === 'RE') {   // (JP 19-nov) remito R: lo del formulario, para la hoja
     const g = id => document.getElementById(id).value.replace(/\s+/g, ' ').trim();
     Object.assign(c, { destino_local: T.re_destino || null, transporte: g('v-re-transp') || null, entrega_dir: g('v-re-dir') || null, cot: g('v-re-cot') || null, es_prueba: MODO === 'prueba',
@@ -4145,7 +4149,7 @@ function a4HTML(x) {
   const fiscal = c.letra !== 'X', A = c.letra === 'A', nc = c.tipo === 'NC', ma = c.tipo === 'MA', pr = c.tipo === 'PR', re = c.tipo === 'RE';
   const li = LOCAL_INFO[c.local] || {}; const f = A ? 1 / 1.21 : 1;
   const d = new Date(c.fecha + 'T00:00:00'); const fechaL = `${d.getDate()} de ${A4_MESES[d.getMonth()]} de ${d.getFullYear()}`;
-  const titulo = re ? 'Remito X' : ma ? 'Comprobante' : pr ? 'Presupuesto' : (nc ? 'Nota de crédito ' : 'Factura ') + c.letra;
+  const titulo = re ? 'Remito X' : ma ? 'Comprobante' : pr ? 'Presupuesto' : c.letra === 'E' ? (nc ? 'Nota de crédito de exportación E' : 'Factura de exportación E') : (nc ? 'Nota de crédito ' : 'Factura ') + c.letra;
   const cod = fiscal && c.arca_cbte_tipo ? ` · Cód. ${String(c.arca_cbte_tipo).padStart(3, '0')}` : '';
   const quien = re ? 'Lo emitió ' + esc(pilaN(c.vendedora_nombre)) : atendioTxt(c);   // (JP 19-nov) sala y caja
   const nroTxt = c.preview ? 'Vista previa · sin emitir' : 'N° ' + (re ? remNum(c) : fmtNum(c.punto_venta, c.numero)) + cod + (re && c.destino_local ? ' · Tránsito ' + trNum(c) : '');
@@ -4203,8 +4207,18 @@ function vPils() {
   const chk = document.getElementById('v-chk-pr'); chk.style.display = interno && !T.gift ? '' : 'none'; document.getElementById('v-chk-pr-in').checked = T.tipo === 'PR';
   document.querySelector('#v-tipos .pil[data-t="PR"]').textContent = 'Presupuesto';
   document.querySelector('#v-tipos .pil[data-t="FC"]').textContent = 'Factura' + (T.tipo === 'FC' && T.letra === 'A' ? ' A' : '');
-  document.querySelector('#v-tipos .pil[data-t="NC"]').textContent = 'Nota de crédito' + (T.tipo === 'NC' ? (T.letra === 'A' ? ' A' : T.letra === 'X' ? ' manual' : '') : '');
+  document.querySelector('#v-tipos .pil[data-t="NC"]').textContent = 'Nota de crédito' + (T.tipo === 'NC' ? (T.letra === 'A' ? ' A' : T.letra === 'E' ? ' E' : T.letra === 'X' ? ' manual' : '') : '');
+  // (JP 7-dic) Factura E (exportación, Tierra del Fuego): pastilla aparte, solo facturando con Oficina
+  { const eOk = LOCAL === 'oficina' && T.tipo !== 'RE', eOn = esE();
+    document.querySelectorAll('#v-tipos [data-l="E"], #v-tipos [data-e]').forEach(b => { b.style.display = eOk ? '' : 'none'; });
+    const pe = document.querySelector('#v-tipos .pil[data-l="E"]'); if (pe) pe.classList.toggle('on', eOn);
+    if (eOn) document.querySelector('#v-tipos .pil[data-t="FC"]').classList.remove('on'); }
 }
+// Factura E: los precios de lista tienen el IVA adentro y la exportación va sin IVA → cada precio sale dividido 1,21 (así lo hacía el
+// Dragonfish). Solo en la FACTURA: la nota de crédito E trae los precios de la factura, que ya están sin IVA.
+const esE = () => T.tipo === 'FC' && T.letra === 'E';
+const pE = v => esE() ? r2((Number(v) || 0) / 1.21) : v;
+function eFila() { const el = document.getElementById('v-e-fila'); if (el) el.style.display = esE() ? '' : 'none'; }
 function vTipo(tipo, letra) {
   const eraNC = T.tipo === 'NC';
   if (T.gift && tipo !== 'FC') { toast('La gift card sale siempre con factura: saqué la gift card del ticket', 'error'); T.gift = null; T.items = T.items.filter(i => i.sku !== 'GIFT' && i.sku !== 'CARDFISICA'); }
@@ -4225,7 +4239,7 @@ function vTipo(tipo, letra) {
 }
 // Devolver más de lo vendido no se puede: los renglones de una NC guardan el máximo
 // Importe bruto del renglón: con descuento en pesos (por unidad) o en %
-function lineaBruta(it) { if (it.promo) return it.cantidad * (it.precio_unit - promoU(it)); return it.descuento_monto > 0 ? it.cantidad * (it.precio_unit - it.descuento_monto) : it.cantidad * it.precio_unit * (1 - it.descuento_pct / 100); }
+function lineaBruta(it) { if (it.promo) return it.cantidad * (pE(it.precio_unit) - pE(promoU(it))); return it.descuento_monto > 0 ? it.cantidad * (pE(it.precio_unit) - pE(it.descuento_monto)) : it.cantidad * pE(it.precio_unit) * (1 - it.descuento_pct / 100); }
 const dtoTexto = it => it.descuento_monto > 0 ? plata(it.descuento_monto) : it.descuento_pct > 0 ? String(it.descuento_pct).replace('.', ',') + '%' : '';
 // Casilla Dto: "10%" = porcentaje; "1000" o "$ 1.000" = pesos por unidad
 function dtoFoco(el) { const v = el.value.trim(); if (v && !v.endsWith('%')) el.value = num(v) || ''; el.select(); }
@@ -4305,7 +4319,7 @@ function vRender() {
       <td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}${(ad => ad && ad !== String(it.descripcion || '').trim() ? '<div class="adic">' + esc(ad) + '</div>' : '')(String((ARTS.find(a => a.sku === it.sku) || {}).descripcion_adicional || '').trim())}${it.entregado ? ' <span class="chip amber" title="Ya salió con el remito: no vuelve a descontar stock">entregado</span>' : ''}${esNoCom(it.sku) ? ' <span class="chip nocom" title="No se vende ni se toma en cambio o devolución: sacalo del ticket">No comercializable</span>' : ''}${it.promo ? ` <span class="chip promo" title="${it.promo.desc > 0 ? 'Promoción automática' : 'Participa de la promoción (es la que se paga)'}: ${esc(it.promo.nombre)}">${PROMO_IC}${esc(it.promo.nombre)}</span>` : ''}${it.cantidad < 0 ? ' <span class="chip viol" title="' + (T.tipo === 'NC' ? 'En la nota de crédito, el negativo SALE del stock' : 'Lo trae para cambiar: ENTRA al stock') + '">cambio · ' + (T.tipo === 'NC' ? 'sale' : 'entra') + '</span>' : ''}</div></div></div></td>
       <td class="num cant">${it.fijo ? '' : `<button class="btn ico chico" onclick="vCant(${i},1)" aria-label="Más">${_i('plus')}</button><input value="${it.cantidad}" onchange="vSet(${i},'cantidad',this.value)" inputmode="decimal" style="text-align:center"><button class="btn ico chico" onclick="vCant(${i},-1)" aria-label="Menos">${_i('minus')}</button>`}</td>
       <td class="num"><input class="din${it.fijo && !(it.precio_unit > 0) ? ' falta' : ''}" value="${it.fijo && !(it.precio_unit > 0) ? '' : plata(it.precio_unit)}" placeholder="${it.fijo ? (it.placeholder || 'Importe de la seña') : ''}" onfocus="dinFoco(this)" onblur="dinBlur(this)" onchange="vSet(${i},'precio_unit',this.value)" inputmode="decimal" style="width:114px" title="Precio unitario (IVA incluido)"${it.sku === 'CARDFISICA' ? ' readonly' : ''}></td>
-      <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="Descuento de la promoción «${esc(it.promo.nombre)}». Un artículo en promoción no lleva otro descuento.">- ${plata(r2(it.cantidad * it.precio_unit) - r2(lineaBruta(it)))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
+      <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="Descuento de la promoción «${esc(it.promo.nombre)}». Un artículo en promoción no lleva otro descuento.">- ${plata(r2(it.cantidad * pE(it.precio_unit)) - r2(lineaBruta(it)))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
       <td class="num"><b class="${it.promo ? (it.promo.desc > 0 ? 'dto-promo' : '') : it.descuento_monto > 0 ? 'dto-imp' : it.descuento_pct > 0 ? 'dto-pct' : ''}" title="${it.promo ? (it.promo.desc > 0 ? 'Con promoción' : 'Participa de la promoción') : it.descuento_monto > 0 ? 'Con descuento en pesos' : it.descuento_pct > 0 ? 'Con descuento en %' : ''}">${plata(lineaBruta(it))}</b></td>
       <td>${it.fijo && it.sku !== 'CONCEPTO' && it.sku !== TR_SKU && it.sku !== ENVIO_SKU ? '' : `<button class="btn ico chico cli-x" onclick="vQuitar(${i})" title="Sacar del ticket" aria-label="Sacar">${_i('x')}</button>`}</td></tr>`).join('') + '</tbody></table>'
     : '<div class="empty chico">Todavía no agregaste nada.</div>';
@@ -4322,7 +4336,7 @@ function vRender() {
   { const f = document.getElementById('v-mod-fila'), g = document.getElementById('v-mod-dev'), on = !!T.modif && T.tipo === 'FC'; document.getElementById('v-total-lb').textContent = on ? 'A COBRAR' : 'TOTAL'; f.style.display = on ? '' : 'none'; g.style.display = on && t.dev > 0 ? '' : 'none';
     if (on) { f.innerHTML = `<span><b>Modificando ${esc(T.modif.nom)}</b> · total nuevo ${plata(t.full)} · ya cobrado <button class="btn ico chico" onclick="modifCancelar()" title="Cancelar la modificación: la factura queda como estaba" aria-label="Cancelar la modificación">${_i('x')}</button></span><b class="dto-imp">- ${plata(t.ya)}</b>`;
       if (t.dev > 0) g.innerHTML = `<span>El total bajó: se le devuelve al cliente en efectivo</span><b class="dto-imp">${plata(t.dev)}</b>`; } }
-  ptsFila(t); topeFila(t); fceFila(t);
+  ptsFila(t); topeFila(t); fceFila(t); eFila();
   { const f = document.getElementById('v-sena-fila'); f.style.display = T.sena_usar ? '' : 'none'; if (T.sena_usar) f.innerHTML = `<span>Seña a cuenta · Factura ${esc(T.sena_usar.letra)} ${esc(T.sena_usar.factura)} <button class="btn ico chico" onclick="vSenaNoUsar()" title="No usar la seña en este ticket" aria-label="No usar">${_i('x')}</button></span><b class="dto-imp">- ${plata(t.sena)}</b>`; }
   for (const f of t.filas) { const e = f.row.querySelector('.dval'); const v = num(f.row.dataset.v);
     if (document.activeElement !== e) e.value = !v ? '' : f.row.dataset.modo === 'imp' ? plata(v) : String(v).replace('.', ',') + '%';
@@ -4549,7 +4563,7 @@ function usarCliente(c) {
   T.cliente = cliDeFicha(c); T.sin_cliente = false; T.persona = null;
   // (JP 4-dic) empresa: si recién habían cargado a la clienta y la cambiaron por la empresa, la clienta queda como «quién compra»
   if (esEmpresa(T.cliente)) { const pv = PER_PREV; PER_PREV = null; if (pv && Date.now() - pv.at < 5 * 60000 && perSirve(pv.ficha)) { T.persona = perDeFicha(pv.ficha); vetoMirar(T.persona); } else perTraer(); }
-  if (T.tipo === 'FC' && T.letra !== LETRA_COND[T.cliente.cond_iva]) vTipo('FC', LETRA_COND[T.cliente.cond_iva]);
+  if (T.tipo === 'FC' && T.letra !== 'E' && T.letra !== LETRA_COND[T.cliente.cond_iva]) vTipo('FC', LETRA_COND[T.cliente.cond_iva]);
   if (T.tipo === 'NC' && !T.nc_de && T.letra !== 'X' && T.letra !== LETRA_COND[T.cliente.cond_iva]) vTipo('NC', LETRA_COND[T.cliente.cond_iva]);   // NC sin factura: la letra la da el cliente
   vRender(); document.getElementById('v-q').focus();
   vSenasOfrecer(T.cliente); vRemitosOfrecer(T.cliente);
@@ -4616,7 +4630,7 @@ async function cliBuscar(txt) {
   if (dig.length === 11) { abrirFichaCliente({ doc: dig, doc_tipo: 'CUIT' }, false); return; }
   // (JP 9-nov) alta rápida: queda el DNI en el ticket y abajo las casillas de nombre y mail; la ficha completa se abre tocando el cliente
   T.cliente = { globalid: null, nombre: '', doc_tipo: 'DNI', doc: dig, cond_iva: 'CF', email: null, celular: null, facturar_a_nombre: false, nuevo: true, scan: dni || null }; T.sin_cliente = false;
-  if (T.tipo === 'FC' && T.letra !== 'B') vTipo('FC', 'B');
+  if (T.tipo === 'FC' && T.letra !== 'B' && T.letra !== 'E') vTipo('FC', 'B');
   const wct = waCtVive(); if (wct) { T.cliente.celular = wct.celular; T.cliente.deWa = true; waCtSoltar(); }
   vRender();
   if (wct && !(dni && dni.apellido)) { const nn = document.getElementById('v-nom'); nn.value = tit(wct.nombre); nn.focus(); nn.select(); toast('Cliente nuevo con el WhatsApp de la charla: revisá el nombre y dale Enter', 'info'); return; }
@@ -5482,6 +5496,13 @@ async function emitirTicket() {
     if (T.letra !== 'X' && t.tot >= TOPE.valor) { toast('Por el importe, ARCA exige identificar al cliente: cargá su DNI o CUIT', 'error'); document.getElementById('v-cli-doc').focus(); return; }
     return preguntarCliente();
   }
+  if (esE()) { const f = T.cliente && (T.cliente.ficha || T.cliente);
+    if (LOCAL !== 'oficina') { toast('La factura E se hace solo con la sucursal Oficina', 'error'); return; }
+    if (!T.cliente || soloDig(T.cliente.doc).length !== 11) { toast('La factura E necesita un cliente con CUIT o CUIL', 'error'); document.getElementById('v-cli-doc').focus(); return; }
+    if (!f || !String(f.direccion || '').trim()) { toast('La factura E necesita el domicilio del cliente: cargalo en su ficha', 'error'); return; }
+    if (!/fuego/i.test(f.provincia || '')) { toast('La factura E es para clientes de Tierra del Fuego: revisá la provincia en la ficha del cliente', 'error'); return; }
+    if (T.sena || T.gift || T.sena_usar || t.pts) { toast('La factura E no lleva seña, gift card ni puntos', 'error'); return; }
+    if (T.modif) { toast('Con una factura E no se modifica otra factura: hacé la nota de crédito y la factura nueva', 'error'); return; } }
   if ((!nc || ncLibre) && T.letra === 'A' && !(T.cliente && T.cliente.cond_iva === 'RI' && T.cliente.doc)) { toast((nc ? 'La nota de crédito A' : 'La factura A') + ' necesita un cliente Responsable Inscripto con CUIT', 'error'); document.getElementById('v-cli-doc').focus(); return; }
   if ((!nc || ncLibre) && T.letra === 'B' && T.cliente && T.cliente.cond_iva === 'RI') { toast('A un Responsable Inscripto se le hace ' + (nc ? 'nota de crédito' : 'factura') + ' A', 'error'); vTipo(nc ? 'NC' : 'FC', 'A'); return; }
   emitir(nc);
@@ -6392,8 +6413,8 @@ async function emitir(esNC) {
     relacionado_id: esNC ? T.nc_de : null, cliente: T.re_destino ? { nombre: 'Traslado a ' + LOCALES[T.re_destino], cond_iva: 'CF' } : T.tipo === 'RE' && T.re_modo === 'prov' ? { nombre: 'Proveedor: ' + document.getElementById('v-re-prov').value.replace(/\s+/g, ' ').trim(), cond_iva: (T.re_prov && T.re_prov.cond) || 'CF', doc_tipo: T.re_prov && T.re_prov.cuit ? 'CUIT' : undefined, doc: T.re_prov && T.re_prov.cuit ? T.re_prov.cuit.replace(/\D/g, '') : undefined, domicilio: (T.re_prov && T.re_prov.dom) || undefined } : cliPayload(), destino_local: T.tipo === 'RE' ? T.re_destino || undefined : undefined, pedidos: T.tipo === 'RE' && T.re_destino && T.re_pedidos ? T.re_pedidos : undefined, autorizacion_id: T.autorizacion_id, remito_id: !esNC && T.remito ? T.remito.id : undefined,
     entrega_dir: T.tipo === 'RE' ? document.getElementById('v-re-dir').value.trim() || null : undefined, entrega_nota: T.tipo === 'RE' ? ['Bultos: ' + parseInt(document.getElementById('v-re-bultos').value, 10), document.getElementById('v-obs').value.trim()].filter(Boolean).join(' · ') : undefined,   // en el remito la observación de abajo es la nota de entrega
    
-    items: T.items.map(i => i.promo ? { sku: i.sku, descripcion: i.descripcion, cantidad: i.cantidad, precio_unit: i.precio_unit, descuento_pct: 0, descuento_monto: promoU(i), iva_pct: 21, promo_id: i.promo.id }
-                                    : { sku: i.sku, descripcion: i.descripcion, cantidad: i.cantidad, precio_unit: i.precio_unit, descuento_pct: i.descuento_monto > 0 ? 0 : i.descuento_pct, descuento_monto: i.descuento_monto || 0, iva_pct: 21 }),
+    items: T.items.map(i => i.promo ? { sku: i.sku, descripcion: i.descripcion, cantidad: i.cantidad, precio_unit: pE(i.precio_unit), descuento_pct: 0, descuento_monto: pE(promoU(i)), iva_pct: 21, promo_id: i.promo.id }
+                                    : { sku: i.sku, descripcion: i.descripcion, cantidad: i.cantidad, precio_unit: pE(i.precio_unit), descuento_pct: i.descuento_monto > 0 ? 0 : i.descuento_pct, descuento_monto: pE(i.descuento_monto || 0), iva_pct: 21 }),
     pagos: sinPago() ? [] : pagos };
   { const det = { tipo: p.tipo, letra: p.letra, importe: t.tot, cliente: (p.cliente && p.cliente.nombre) || null };
     const fns = [esNC ? 'pos.nota_credito' : T.tipo === 'RE' ? 'pos.remito' : T.gift ? 'pos.vales' : T.tipo === 'MA' ? 'pos.presupuesto' : 'pos.vender'];
@@ -7219,6 +7240,7 @@ async function iniciarNC(id) {
 // (pos_modificar_factura). Lo ya cobrado pasa a la nueva: solo se cobra, o se devuelve en efectivo, la diferencia.
 async function modificarFC(x) {
   const c = x.c, nom = 'Factura ' + c.letra + ' ' + fmtNum(c.punto_venta, c.numero);
+  if (c.letra === 'E') { toast('Una factura E no se modifica desde acá: hacé la nota de crédito y la factura nueva', 'error'); return; }
   if (c.estado !== 'emitido') { toast('Esa factura está anulada', 'error'); return; }
   if (c.cae_estado === 'pendiente') { toast('Esa factura todavía está esperando el CAE de ARCA: esperá a que lo tenga', 'error'); return; }
   if (c.es_sena || c.sena_id || c.remito_id || c.gift_codigos || c.puntos_canje || Number(c.gift_desc) > 0 || (x.pagos || []).some(p => p.medio === 'vale')) { toast('Las facturas de seña, de gift card, pagadas con vale o hechas sobre un remito no se modifican así: hacé la nota de crédito a mano', 'error'); return; }
@@ -7328,7 +7350,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=294"></script>
+<script src="manual.js?v=295"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
