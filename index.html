@@ -1224,9 +1224,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
       <div class="et-wrap">
         <div class="card">
           <h3>Etiquetas para imprimir</h3>
-          <div class="buscador" style="margin:8px 0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="chip amber" id="et-pend" style="display:none;margin-right:6px"></span><input id="et-q" placeholder="Cantidad y + (ej. 12 +), después el SKU o escaneá · o directo 12 SMINI" autocomplete="off" oninput="etBuscar()" onkeydown="if(event.key==='Enter'){event.preventDefault();etEnter()}"></div>
-          <div id="et-res" class="prod-lista mov-res"></div>
           <div id="et-cola"></div>
+          <div class="buscador" style="margin:8px 0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="chip amber" id="et-pend" style="display:none;margin-right:6px"></span><input id="et-q" placeholder="Cantidad y + (ej. 12 +), después el SKU o escaneá · o directo 12 SMINI" autocomplete="off" oninput="etBuscar()" onkeydown="if(event.key==='Enter'){event.preventDefault();etEnter()}"></div>
+          <div id="et-res" class="prod-lista mov-res" style="max-height:330px"></div>
           <div class="acciones" style="margin-top:10px"><button class="btn" onclick="etVaciar()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Vaciar</button><button class="btn" id="et-df" style="display:none" onclick="etRemitosDF()" title="Cargar las etiquetas de un remito de venta del Dragonfish"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Desde remito</button><span class="spacer"></span><span class="mini" id="et-tot"></span><button class="btn primary" id="et-imprimir" onclick="etImprimir()" disabled title="Manda las etiquetas a la etiquetadora del local"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button></div>
           <div class="acciones" style="margin-top:6px"><span class="mini" id="et-dest"></span><span class="spacer"></span><button class="btn chico" id="et-win" style="display:none" onclick="etImprimirWin()" title="Imprime por el cuadro de Windows de esta PC, eligiendo la impresora a mano">Desde esta PC</button></div>
         </div>
@@ -3559,7 +3559,7 @@ function etVaciar() { ET.cola = []; etRender(); }
 function etRender() {
   etPintaRollo();
   const box = document.getElementById('et-cola'); if (!box) return; const tot = ET.cola.reduce((s, i) => s + i.cantidad, 0);
-  box.className = 'et-cola'; box.innerHTML = ET.cola.length ? `<table><thead><tr><th>Artículo</th><th class="num">Etiquetas</th><th></th></tr></thead><tbody>` + ET.cola.map((it, i) => `<tr><td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}</div></div></div></td><td class="num cant"><button class="btn ico chico" onclick="etCant(${i},${it.cantidad + 1})" aria-label="Más">${_i('plus')}</button><input value="${it.cantidad}" oninput="etCantVivo(${i},this.value)" onchange="etCant(${i},this.value)" onfocus="this.select()" inputmode="numeric" pattern="[0-9]*"><button class="btn ico chico" onclick="etCant(${i},${it.cantidad - 1})" aria-label="Menos">${_i('minus')}</button></td><td><button class="btn ico chico" onclick="etQuitar(${i})" aria-label="Sacar">${_i('x')}</button></td></tr>`).join('') + '</tbody></table>' : '';
+  box.className = 'et-cola'; box.innerHTML = ET.cola.length ? `<table><thead><tr><th>Artículo</th><th class="num">Etiquetas</th><th></th></tr></thead><tbody>` + ET.cola.map((it, i) => `<tr><td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}</div></div></div></td><td class="num cant"><button class="btn ico chico" onclick="etCant(${i},${it.cantidad + 1})" aria-label="Más">${_i('plus')}</button><input value="${it.cantidad}" oninput="etCantVivo(${i},this.value)" onchange="etCant(${i},this.value)" onfocus="this.select()" inputmode="numeric" pattern="[0-9]*"><button class="btn ico chico" onclick="etCant(${i},${it.cantidad - 1})" aria-label="Menos">${_i('minus')}</button></td><td><button class="btn ico chico" onclick="etQuitar(${i})" aria-label="Sacar">${_i('x')}</button></td></tr>`).join('') + '</tbody></table>' : '<div class="empty chico">Todavía no agregaste nada.</div>';
   etTot();
 }
 function etCantVivo(i, v) { const n = Math.round(num(v)); if (!(n > 0) || !ET.cola[i]) return; ET.cola[i].cantidad = Math.min(500, n); etTot(); }
@@ -7440,7 +7440,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=298"></script>
+<script src="manual.js?v=299"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
