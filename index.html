@@ -1194,10 +1194,17 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
     </section>
     <section id="content-caja" class="tab-content">
       <div class="filters">
-        <label>Día <input type="date" id="k-fecha" onchange="cargarCaja()"></label>
+        <span class="pils"><button class="pil on" id="k-hoy" onclick="cajaHoy()">Hoy</button></span>
+        <label>Desde <input type="date" id="k-fecha" onchange="cargarCaja()"></label>
+        <label>Hasta <input type="date" id="k-hasta" onchange="cargarCaja()" title="Dejalo vacío para ver un solo día"></label>
         <span class="stat" id="k-stat"></span>
+        <span style="flex:1"></span>
+        <span id="k-cierres"></span>
       </div>
       <div class="kpis" id="k-kpis"></div>
+      <div id="k-planilla"></div>
+      <div id="k-turnos"></div>
+      <h3 id="k-tabla-h" style="margin:18px 0 8px">Por medio de pago</h3>
       <div id="k-tabla"></div>
       <div id="k-puntos"></div>
     </section>
@@ -7319,31 +7326,87 @@ async function anular(id) {
 }
 
 // ═══ Caja ═══════════════════════════════════════════════════════════════
+// ═══ Caja (JP 9-dic): un día o un rango, la planilla del día (las columnas de Ventas), los turnos con su corte y el acumulado, y los cierres ═══
+const K_COLS = [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta'], ['qr', 'QR'], ['vales', 'Vales'], ['transferencia', 'Transferencia'], ['cc', 'Cta. cte.'], ['online', 'Online'], ['fc_oficina', 'FC Oficina']];
+const kTot = r => K_COLS.reduce((t, [k]) => t + (Number(r[k]) || 0), 0), kEf = r => (Number(r.efectivo) || 0) + (Number(r.efectivo_negro) || 0);
+const kSuma = l => l.reduce((a, r) => { [...K_COLS.map(c => c[0]), 'efectivo_negro', 'cant_transacciones', 'cant_online', 'cant_fc_oficina'].forEach(k => a[k] = (a[k] || 0) + (Number(r[k]) || 0)); return a; }, {});
+const kFecha = f => String(f || '').slice(0, 10).split('-').reverse().slice(0, 2).join('/');
+function cajaHoy() { document.getElementById('k-fecha').value = hoyAR(); document.getElementById('k-hasta').value = ''; cargarCaja(); }
+function cajaPlanilla(R, f, h) {
+  const rango = f !== h, dias = (R && R.dias) || [], turnos = (R && R.turnos) || [], tot = kSuma(dias), cerr = (R && R.cerrado) || [];
+  const fila = (tit, r, cls, extra) => `<tr class="${cls || ''}"><td>${tit}</td>${K_COLS.map(([k]) => `<td class="num" style="white-space:nowrap">${plata(r[k] || 0)}</td>`).join('')}<td class="num" style="white-space:nowrap"><b>${plata(kTot(r))}</b></td>${extra || ''}</tr>`;
+  const cab = (prim, extra) => `<table><thead><tr><th>${prim}</th>${K_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}<th class="num">Total</th>${extra || ''}</tr></thead><tbody>`;
+  const elP = document.getElementById('k-planilla'), elT = document.getElementById('k-turnos'), elC = document.getElementById('k-cierres');
+  if (!dias.length) { elP.innerHTML = ''; elT.innerHTML = ''; elC.innerHTML = ''; return; }
+  // un solo día: las formas de pago van en fichas (JP 9-dic), como la hilera de totales; varios días: la tabla, un renglón por día
+  elP.innerHTML = `<h3 style="margin:18px 0 8px">${rango ? 'Planilla del ' + kFecha(f) + ' al ' + kFecha(h) : 'Cómo se cobró'}${R.prueba ? ' <span class="chip red">ventas de prueba</span>' : ''}</h3>` +
+    (rango ? cab('Día') + dias.map(d => fila(kFecha(d.fecha) + (cerr.some(c => c.fecha === d.fecha) ? ' · cerrado' : ''), d)).join('') + fila('Total', tot, 'nivel1') + '</tbody></table>'
+           : '<div class="kpis">' + K_COLS.map(([k, n]) => `<div class="kpi"><div class="lb">${n}</div><div class="v">${plata(tot[k] || 0)}</div></div>`).join('') + '</div>') +
+    `<div class="mini" style="margin-top:6px">Efectivo en caja: <b>${plata(kEf(tot))}</b>${tot.efectivo_negro ? ' (incluye ' + plata(tot.efectivo_negro) + ' de factura manual, que en la planilla va dentro de Online)' : ''} · ${(tot.cant_transacciones || 0) + (tot.cant_online || 0) + (tot.cant_fc_oficina || 0)} operaciones</div>`;
+  // Turnos: solo de un día. Cada turno muestra su corte y, al lado, lo acumulado hasta ese corte: la caja no se vacía al cerrar el turno.
+  if (rango) { elT.innerHTML = ''; elC.innerHTML = ''; return; }
+  const diaCerr = cerr[0] || null, extraCab = '<th class="num">Efectivo acumulado</th><th class="num">Total acumulado</th>';
+  let ac = {}; const acum = r => { ac = kSuma([ac, r]); return `<td class="num"><b>${plata(kEf(ac))}</b></td><td class="num"><b>${plata(kTot(ac))}</b></td>`; };
+  const hora = t => t.hasta ? new Date(t.hasta).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }) : '';
+  let filas = turnos.map(t => fila(`Turno ${t.numero} · hasta las ${hora(t)}${t.cerrado_por ? ' · ' + esc(persona(t.cerrado_por) || t.cerrado_por) : ''}`, t, '', acum(t))).join('');
+  const curso = {}; [...K_COLS.map(c => c[0]), 'efectivo_negro'].forEach(k => curso[k] = (tot[k] || 0) - (ac[k] || 0));
+  if (!diaCerr && (turnos.length || kTot(tot))) filas += fila('Turno en curso', curso, '', acum(curso));
+  elT.innerHTML = (turnos.length || !R.prueba) ? `<h3 style="margin:18px 0 8px">Turnos${diaCerr ? ' <span class="chip">día cerrado' + (diaCerr.por ? ' por ' + esc(persona(diaCerr.por) || diaCerr.por) : '') + '</span>' : ''}</h3>` +
+    (filas ? cab('Turno', extraCab) + filas + fila('Total del día · lo que hay en caja', tot, 'nivel1', `<td class="num">${plata(kEf(tot))}</td><td class="num">${plata(kTot(tot))}</td>`) + '</tbody></table>' : '<div class="empty">Todavía no se cerró ningún turno.</div>') : '';
+  const hoy = f === hoyAR(), real = MODO === 'real';
+  elC.innerHTML = !hoy || diaCerr ? '' : `<button class="btn" onclick="cajaCerrarTurno()"${real ? '' : ' disabled title="Se activa cuando el POS pase a real"'}>Cerrar turno</button> <button class="btn primary" onclick="cajaCerrarDia()"${real ? '' : ' disabled title="Se activa cuando el POS pase a real"'}>Cerrar el día</button>`;
+}
+// Los cierres son los de Ventas (cerrar_turno / cerrar_dia), con sus mismos permisos. Antes se vuelca la planilla para que el corte tenga lo último.
+async function cajaVolcar() { try { await sb.rpc('pos_planilla_volcar', { p_fecha: hoyAR() }); } catch (e) {} }
+const cajaErr = e => toast(String((e && e.message) || e).replace(/^.*?: /, ''), 'error');
+async function cajaCerrarTurno() {
+  if (MODO !== 'real') { toast('Los cierres se activan cuando el POS pase a real', 'error'); return; }
+  if (!await confirmar('¿Cerrar el turno de ' + LOCALES[LOCAL] + '? Queda anotado el corte hasta este momento. La caja no se vacía: sigue sumando para el turno siguiente.')) return;
+  await cajaVolcar();
+  const { data, error } = await sb.rpc('cerrar_turno', { p_local: LOCAL, p_fecha: hoyAR(), p_cerrado_por: PERFIL.nombre || PERFIL.email || null, p_notas: null });
+  if (error) return cajaErr(error);
+  toast('Turno ' + ((data && data.numero) || '') + ' cerrado', 'success'); cargarCaja();
+}
+async function cajaCerrarDia() {
+  if (MODO !== 'real') { toast('Los cierres se activan cuando el POS pase a real', 'error'); return; }
+  if (!await confirmar('¿Cerrar el día de ' + LOCALES[LOCAL] + '? Después no se cargan más turnos y la planilla de hoy queda controlada.')) return;
+  const f = hoyAR(); let ident = null;
+  if (!PERFIL.es_admin) {   // quien cierra se identifica con la cámara, igual que en Ventas
+    ident = await caraOculta(async d => { const { data } = await sb.rpc('ventas_cierre_identificar', { p_local: LOCAL, p_fecha: f, p_descriptor: d }); return data && data.id ? data : null; }, 8000);
+    if (!ident) { toast('La cámara no te reconoció: probá de nuevo o cerrá el día desde Ventas, donde se puede elegir a mano', 'error'); return; }
+  }
+  await cajaVolcar();
+  const { data, error } = await sb.rpc('cerrar_dia', { p_local: LOCAL, p_fecha: f, p_cerrado_por: (ident && ident.nombre) || PERFIL.nombre || PERFIL.email || null, p_notas: null, p_identificacion: ident ? ident.id : null });
+  if (error) return cajaErr(error);
+  toast('Día cerrado' + (ident && ident.nombre ? ' por ' + persona(ident.nombre) : ''), 'success'); cargarCaja();
+}
 async function cargarCaja() {
   if (esTodos()) return;   // «Todos los locales»: la caja es de cada local
-  const f = document.getElementById('k-fecha').value;
-  const [{ data: caja, error }, { data: comps }] = await Promise.all([
-    sb.rpc('pos_caja_dia', { p_local: LOCAL, p_fecha: f }),
-    sb.from('pos_comprobantes').select('tipo,letra,signo,total,estado,punto_venta,numero,hora,cliente_nombre,vendedora_nombre,puntos_canje,puntos_desc,es_prueba').eq('local', LOCAL).eq('fecha', f)]);
-  if (error) { toast(error.message, 'error'); return; }
+  let f = document.getElementById('k-fecha').value, h = document.getElementById('k-hasta').value || f; if (!f) { f = hoyAR(); document.getElementById('k-fecha').value = f; h = h || f; } if (h < f) { const x = f; f = h; h = x; }
+  const [{ data: R, error }, { data: comps }] = await Promise.all([
+    sb.rpc('pos_caja_rango', { p_local: LOCAL, p_desde: f, p_hasta: h }),
+    sb.from('pos_comprobantes').select('fecha,tipo,letra,signo,total,estado,punto_venta,numero,hora,cliente_nombre,vendedora_nombre,puntos_canje,puntos_desc,es_prueba').eq('local', LOCAL).gte('fecha', f).lte('fecha', h)]);
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  const caja = (R && R.medios) || []; cajaPlanilla(R, f, h);
+  { const b = document.getElementById('k-hoy'); if (b) b.classList.toggle('on', f === h && f === hoyAR()); }
   const em = (comps || []).filter(c => c.estado === 'emitido');
   const tot = em.reduce((s, c) => s + c.signo * Number(c.total), 0);
   const fisc = em.filter(c => c.letra !== 'X').reduce((s, c) => s + c.signo * Number(c.total), 0);
-  let usd = 0; try { const { data: pu } = await sb.from('pos_pagos').select('detalle,comprobante:comprobante_id(local,fecha,estado,signo)').eq('medio', 'efectivo_usd').eq('comprobante.local', LOCAL).eq('comprobante.fecha', f); usd = (pu || []).filter(p => p.comprobante && p.comprobante.estado === 'emitido').reduce((s, p) => s + (p.comprobante.signo || 1) * Number((p.detalle || {}).usd || 0), 0); } catch (e) {}
-  const kp = [['Total del día', plata(tot)], ['Facturado', plata(fisc)], ['Factura manual', plata(tot - fisc)], ['Tickets', em.filter(c => c.tipo !== 'NC').length], ['Notas de crédito', em.filter(c => c.tipo === 'NC').length]]; if (usd) kp.push(['Dólares en caja', 'US$ ' + usd.toLocaleString('es-AR', { maximumFractionDigits: 2 })]);
+  let usd = 0; try { const { data: pu } = await sb.from('pos_pagos').select('detalle,comprobante:comprobante_id(local,fecha,estado,signo)').eq('medio', 'efectivo_usd').eq('comprobante.local', LOCAL).gte('comprobante.fecha', f).lte('comprobante.fecha', h); usd = (pu || []).filter(p => p.comprobante && p.comprobante.estado === 'emitido').reduce((s, p) => s + (p.comprobante.signo || 1) * Number((p.detalle || {}).usd || 0), 0); } catch (e) {}
+  const kp = [[f === h ? 'Total del día' : 'Total del período', plata(tot)], ['Facturado', plata(fisc)], ['Factura manual', plata(tot - fisc)], ['Tickets', em.filter(c => c.tipo !== 'NC').length], ['Notas de crédito', em.filter(c => c.tipo === 'NC').length]]; if (usd) kp.push(['Dólares en caja', 'US$ ' + usd.toLocaleString('es-AR', { maximumFractionDigits: 2 })]);
   // (JP 28-nov) Oficina: lo cobrado con recibos de cuenta corriente entra en la tabla de medios de pago (pos_caja_dia) y se ve aparte acá
-  if (LOCAL === 'oficina') { try { const { data: rr } = await sb.rpc('pos_recibos_listar', { p_desde: f, p_hasta: f }); const rv = (rr || []).filter(r => r.estado === 'emitido'); if (rv.length) kp.push(['Cobrado con recibos (' + rv.length + ')', plata(rv.reduce((s, r) => s + Number(r.cobrado), 0))]); } catch (e) {} }
+  if (LOCAL === 'oficina') { try { const { data: rr } = await sb.rpc('pos_recibos_listar', { p_desde: f, p_hasta: h }); const rv = (rr || []).filter(r => r.estado === 'emitido'); if (rv.length) kp.push(['Cobrado con recibos (' + rv.length + ')', plata(rv.reduce((s, r) => s + Number(r.cobrado), 0))]); } catch (e) {} }
   document.getElementById('k-kpis').innerHTML = kp.map(([l, v]) => `<div class="kpi"><div class="lb">${l}</div><div class="v">${v}</div></div>`).join('');
   document.getElementById('k-stat').textContent = (comps || []).filter(c => c.estado === 'anulado').length ? (comps.filter(c => c.estado === 'anulado').length + ' anulados (no cuentan)') : '';
   const filas = (caja || []).filter(r => Number(r.importe) || Number(r.cantidad));
   document.getElementById('k-tabla').innerHTML = filas.length ? `<table><thead><tr><th>Medio de pago</th><th class="num">Operaciones</th><th class="num">Importe</th></tr></thead><tbody>` +
     filas.map(r => `<tr><td>${esc(r.nombre)}</td><td class="num">${r.cantidad}</td><td class="num"><b>${plata(r.importe)}</b></td></tr>`).join('') + `<tr class="nivel1"><td>Total</td><td class="num">${filas.reduce((s, r) => s + Number(r.cantidad), 0)}</td><td class="num">${plata(filas.reduce((s, r) => s + Number(r.importe), 0))}</td></tr></tbody></table>`
-    : '<div class="empty">Sin movimientos ese día.</div>';
+    : '<div class="empty">Sin movimientos ' + (f === h ? 'ese día' : 'en esos días') + '.</div>';
   // (JP 5-dic) puntos canjeados ese día: qué comprobante, de quién, cuántos puntos y cuánta plata se descontó. (Hoy la NC no guarda puntos_canje: si algún día lo hace, resta sola por el signo.)
-  const pc = em.filter(c => Number(c.puntos_canje) && !!c.es_prueba === (MODO === 'prueba')).sort((a, b) => String(a.hora || '').localeCompare(String(b.hora || ''))), miles = n => Math.round(Number(n) || 0).toLocaleString('es-AR');
+  const pc = em.filter(c => Number(c.puntos_canje) && !!c.es_prueba === (MODO === 'prueba')).sort((a, b) => (String(a.fecha || '') + String(a.hora || '')).localeCompare(String(b.fecha || '') + String(b.hora || ''))), miles = n => Math.round(Number(n) || 0).toLocaleString('es-AR');
   document.getElementById('k-puntos').innerHTML = !(pc.length || ptsOn()) ? '' : `<h3 style="margin:18px 0 8px">Puntos canjeados</h3>` + (pc.length ? `<table><thead><tr><th>Hora</th><th>Comprobante</th><th>Cliente</th><th>Vendió</th><th class="num">Puntos</th><th class="num">Descuento</th></tr></thead><tbody>` +
-    pc.map(c => `<tr><td>${esc(String(c.hora || '').slice(0, 5))}</td><td>${esc((TIPO_NOM[c.tipo] || c.tipo) + ' ' + c.letra + ' ' + fmtNum(c.punto_venta, c.numero))}</td><td>${esc(c.cliente_nombre || '')}</td><td>${esc(c.vendedora_nombre || '')}</td><td class="num">${miles(c.signo * Number(c.puntos_canje))}</td><td class="num"><b>${plata(c.signo * Number(c.puntos_desc || 0))}</b></td></tr>`).join('') +
-    `<tr class="nivel1"><td>Total</td><td>${pc.length} ${pc.length === 1 ? 'comprobante' : 'comprobantes'}</td><td></td><td></td><td class="num">${miles(pc.reduce((s, c) => s + c.signo * Number(c.puntos_canje), 0))}</td><td class="num">${plata(pc.reduce((s, c) => s + c.signo * Number(c.puntos_desc || 0), 0))}</td></tr></tbody></table>` : '<div class="empty">Ningún cliente canjeó puntos ese día.</div>');
+    pc.map(c => `<tr><td>${f === h ? '' : kFecha(c.fecha) + ' · '}${esc(String(c.hora || '').slice(0, 5))}</td><td>${esc((TIPO_NOM[c.tipo] || c.tipo) + ' ' + c.letra + ' ' + fmtNum(c.punto_venta, c.numero))}</td><td>${esc(c.cliente_nombre || '')}</td><td>${esc(c.vendedora_nombre || '')}</td><td class="num">${miles(c.signo * Number(c.puntos_canje))}</td><td class="num"><b>${plata(c.signo * Number(c.puntos_desc || 0))}</b></td></tr>`).join('') +
+    `<tr class="nivel1"><td>Total</td><td>${pc.length} ${pc.length === 1 ? 'comprobante' : 'comprobantes'}</td><td></td><td></td><td class="num">${miles(pc.reduce((s, c) => s + c.signo * Number(c.puntos_canje), 0))}</td><td class="num">${plata(pc.reduce((s, c) => s + c.signo * Number(c.puntos_desc || 0), 0))}</td></tr></tbody></table>` : '<div class="empty">Ningún cliente canjeó puntos ' + (f === h ? 'ese día' : 'en esos días') + '.</div>');
 }
 
 // ═══ Ajustes (admin) ═══════════════════════════════════════════════════
@@ -7377,7 +7440,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=297"></script>
+<script src="manual.js?v=298"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
