@@ -31,9 +31,9 @@
 
   /* ── las monedas en tres filas de dos (JP 4-dic: «distribución vertical, 3 x 2») ── */
   .cuerpo { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:0; }
-  .escena { position:relative; width:340px; height:450px; --R:46px; }
+  .escena { position:relative; width:340px; height:400px; --R:44px; }
   .mod { position:absolute; z-index:2; width:calc(var(--R) * 2); height:calc(var(--R) * 2); left:calc(50% + var(--x) - var(--R)); top:calc(50% + var(--y) - var(--R)); text-decoration:none; color:var(--oscuro); -webkit-tap-highlight-color:transparent; }
-  .mod.centro { z-index:3; }
+  .mod.centro { --R:60px; z-index:3; }
   .mod.oculto { display:none; }
   .bola { position:relative; display:block; width:100%; height:100%; border-radius:50%; perspective:420px; }
   .bola svg { width:calc(var(--R) * .86); height:calc(var(--R) * .86); display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
@@ -53,7 +53,26 @@
   .mod.vivo .nom small { color:var(--verde); }
   .cajalin { text-align:center; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:14px; padding:0 16px 8px; }
   .pie { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:17px; color:var(--noble); padding:0 16px 12px; }
-  @media (max-width:360px) { .escena { width:300px; height:430px; --R:42px; } }
+  @media (max-width:360px) { .escena { width:300px; height:380px; --R:40px; } .mod.centro { --R:54px; } }
+  /* ── ventanita (hoja) para el elegidor de Instagram y para Cambios y devoluciones ── */
+  .velo { position:fixed; inset:0; background:rgba(28,22,18,.45); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .velo.abierta { display:flex; }
+  .hoja { width:100%; max-width:520px; max-height:88vh; overflow:auto; background:var(--escondite); border-radius:26px 26px 0 0; padding:14px 22px 26px; box-shadow:0 -8px 30px rgba(0,0,0,.18); animation:subir .28s ease-out; }
+  @keyframes subir { from { transform:translateY(40px); opacity:0 } to { transform:none; opacity:1 } }
+  .hoja .asa { width:40px; height:4px; border-radius:2px; background:var(--beige); margin:0 auto 14px; }
+  .hoja h2 { margin:0 0 4px; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:25px; line-height:1.15; text-align:center; }
+  .hoja .sub { text-align:center; font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); margin-bottom:16px; }
+  .hoja .op { display:flex; align-items:center; gap:14px; width:100%; margin:0 0 10px; padding:12px 16px; border:0; border-radius:999px; background:var(--blanco); color:var(--oscuro); text-decoration:none; font:inherit; text-align:left; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .hoja .op .ic { width:40px; height:40px; border-radius:50%; background:var(--c); color:#F7F3EC; display:grid; place-items:center; flex:none; }
+  .hoja .op .ic svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .hoja .op b { display:block; font-weight:500; font-size:14px; letter-spacing:.02em; }
+  .hoja .op small { color:var(--greige); font-size:12px; }
+  .hoja .txt { font-size:14px; line-height:1.5; color:var(--noble); }
+  .hoja .txt h3 { margin:14px 0 4px; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--oscuro); }
+  .hoja .txt p { margin:0 0 6px; }
+  .hoja .txt b { color:var(--oscuro); font-weight:500; }
+  .hoja .txt .ley { display:block; font-size:11.5px; color:var(--greige); margin-top:2px; }
+  .hoja .cerrar { display:block; margin:16px auto 0; padding:10px 26px; border:0; border-radius:999px; background:var(--oscuro); color:#fff; font:500 13px 'Jost',sans-serif; letter-spacing:.08em; }
 </style>
 </head>
 <body>
@@ -84,6 +103,7 @@
   const I = {
     compra: '<svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
     wa: '<svg viewBox="0 0 24 24"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z"/><path d="M9 10a.5.5 0 0 0 1 0v-1a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>',
+    cambios: '<svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
     google: '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
     mp: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2v2"/></svg>',
     ig: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'
@@ -101,23 +121,23 @@
     for (let i = 0; i < T; i++) capas += `<span class="canto${i % 2 ? ' b' : ''}" style="transform:translateZ(${(i - (T - 1) / 2).toFixed(1)}px);"></span>`;
     return `<span class="moneda">${capas}<span class="cara" style="transform:translateZ(${T / 2}px);">${ic}</span><span class="cara" style="transform:rotateY(180deg) translateZ(${T / 2}px);">${ic}</span></span><span class="piso"></span>`;
   }
-  // tres filas de dos, todas del mismo tamaño; las que faltan (sin código) corren un lugar
-  const ALR = [[-80, -150], [80, -150], [-80, 0], [80, 0], [-80, 150], [80, 150]];
+  // (9-dic, JP en Alcorta: «volvamos a un hub de 5, el del medio para seguir la factura») rosetón: «Seguí tu compra» grande en el centro
+  // y las otras cuatro en las puntas de un rombo. La de Mercado Pago se sacó: ahora cobran con el QR del Point.
+  const ALR = [[-108, -118], [108, -118], [-108, 118], [108, 118]];
   function pintar() {
     const l = L(), conCompra = C.length >= 32;
     const mods = [
       { id: 'compra', centro: true, c: 'var(--pos)', ic: I.compra, nom: 'Seguí tu compra', sub: 'lo que te estamos cobrando', href: TK, oculto: !conCompra },
-      { id: 'mp', c: 'var(--mp)', ic: I.mp, nom: 'Pagá con Mercado Pago', sub: MP_SIN, href: TK, oculto: !conCompra },
       { id: 'wa', c: 'var(--wa)', ic: I.wa, nom: l.wa_t, sub: 'escribinos al local', href: 'https://wa.me/' + l.wa },
       { id: 'google', c: 'var(--google)', ic: I.google, nom: 'Tu reseña', sub: 'en Google ★★★★★', href: 'https://search.google.com/local/writereview?placeid=' + l.place },
-      { id: 'ig', c: 'var(--ig)', ic: I.ig, nom: 'Instagram', sub: '@claudiaadornooficial', href: 'https://www.instagram.com/claudiaadornooficial' },
-      { id: 'atelier', c: 'var(--atelier)', ic: I.ig, nom: 'Instagram Atelier', sub: '@atelier.claudiaadorno', href: 'https://www.instagram.com/atelier.claudiaadorno' }
+      { id: 'ig', c: 'var(--ig)', ic: I.ig, nom: 'Instagram', sub: 'oficial o atelier', href: '#ig', hoja: 'h-ig' },        // (9-dic, JP) una sola moneda: elegidor de las dos cuentas
+      { id: 'cambios', c: 'var(--atelier)', ic: I.cambios, nom: 'Cambios', sub: 'y devoluciones', href: '#cambios', hoja: 'h-cambios' }   // (9-dic, JP) el cartel de la ley, para que lo lean acá
     ];
     let k = 0;
     $('escena').innerHTML = mods.map(m => {
       if (m.oculto) return '';
-      const xy = ALR[k++];
-      return `<a class="mod${m.centro ? ' centro' : ''}${m.oculto ? ' oculto' : ''}" id="m-${m.id}" href="${esc(m.href)}" style="--c:${m.c};--x:${xy[0]}px;--y:${xy[1]}px" draggable="false">
+      const xy = m.centro ? [0, 0] : ALR[k++];
+      return `<a class="mod${m.centro ? ' centro' : ''}${m.oculto ? ' oculto' : ''}" id="m-${m.id}" href="${esc(m.href)}" style="--c:${m.c};--x:${xy[0]}px;--y:${xy[1]}px" draggable="false"${m.hoja ? ` data-hoja="${m.hoja}"` : ''}>
         <span class="bola">${moneda(m.ic)}</span><span class="nom">${esc(m.nom)}<small id="s-${m.id}">${esc(m.sub)}</small></span></a>`;
     }).join('');
     // sin código no hay compra: las cuatro se acomodan en cuadrado alrededor del centro vacío (quedan igual, el centro queda libre)
@@ -136,7 +156,7 @@
   function girarYAbrir(m) {
     if (m._abriendo) return; m._abriendo = true;
     let listo = false;
-    const ir = () => { if (listo) return; listo = true; m._abriendo = false; location.href = m.href; };  // (5-dic) siempre en la misma pestaña: el window.open después del giro lo bloquea el celular como emergente (JP: Instagram no abría)
+    const ir = () => { if (listo) return; listo = true; m._abriendo = false; if (m.dataset.hoja) hojaAbrir(m.dataset.hoja); else location.href = m.href; };  // (5-dic) siempre en la misma pestaña: el window.open después del giro lo bloquea el celular como emergente (JP: Instagram no abría)
     const mon = m.querySelector('.moneda');
     if (!mon || !mon.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { ir(); return; }
     const a = m._ang || 0, hasta = Math.ceil((a + 300) / 180) * 180;
@@ -153,9 +173,6 @@
       const v = await r.json(); if (!v) return;
       if (v.puesto && v.puesto !== PUESTO) { PUESTO = v.puesto; if (local) pintar(); }
       if (!local && v.local && LOC[v.local]) { local = v.local; pintar(); }
-      const pg = v.fase === 'ticket' && v.ticket ? v.ticket.pago : null, mp = $('m-mp'), hay = !!pg && String(pg.url || '').startsWith('https://');
-      if (mp) { mp.href = hay && !pg.pagado ? pg.url : TK; mp.classList.toggle('vivo', hay && !pg.pagado);
-        $('s-mp').textContent = !hay ? MP_SIN : pg.pagado ? 'pago recibido ✓' : 'tocá y pagá $ ' + Math.round(Number(pg.importe) || 0).toLocaleString('es-AR'); }
       const vivo = v.fase === 'ticket' || v.fase === 'emitida', m = $('m-compra'); if (!m) return;
       m.classList.toggle('vivo', vivo);
       $('s-compra').textContent = v.fase === 'ticket' ? 'tu ticket, en vivo' : v.fase === 'emitida' ? 'tu factura está lista' : 'lo que te estamos cobrando';
@@ -164,6 +181,28 @@
 
   pintar();
   if (C.length >= 32) { ver(); setInterval(ver, 3000); }
+</script>
+<div class="velo" id="h-ig" onclick="if (event.target === this) hojaCerrar()"><div class="hoja"><div class="asa"></div>
+  <h2>¿A cuál Instagram vamos?</h2><div class="sub">elegí una cuenta</div>
+  <a class="op" style="--c:var(--ig)" href="https://www.instagram.com/claudiaadornooficial"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></span><span><b>Claudia Adorno</b><small>@claudiaadornooficial</small></span></a>
+  <a class="op" style="--c:var(--atelier)" href="https://www.instagram.com/atelier.claudiaadorno"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></span><span><b>Atelier</b><small>@atelier.claudiaadorno</small></span></a>
+</div></div>
+<div class="velo" id="h-cambios" onclick="if (event.target === this) hojaCerrar()"><div class="hoja"><div class="asa"></div>
+  <h2>Cambios y devoluciones</h2><div class="sub">lo que dice la ley</div>
+  <div class="txt">
+    <h3>¿Compraste en el local?</h3>
+    <p>El derecho de arrepentimiento <b>no aplica</b>. La Ley 24.240 (art. 34) lo reserva a las compras <b>a distancia</b>: web, teléfono o redes con envío. Elegiste el producto viéndolo y tocándolo, por eso <b>no hacemos devolución de dinero</b>. Sí podés cambiarlo.</p>
+    <h3>Cambios</h3>
+    <p>Dentro de los <b>30 días corridos</b> de la compra, con el ticket, en cualquier día y horario de atención. Producto sin uso y con etiquetas. Si queda saldo a tu favor, te damos un <b>vale de cambio sin vencimiento</b>.<span class="ley">Ley 3.281 de la Ciudad de Buenos Aires</span></p>
+    <h3>¿Compraste online?</h3>
+    <p>Ahí sí: tenés <b>10 días corridos</b> desde que recibiste el producto para arrepentirte, devolverlo sin uso y recibir el reintegro.<span class="ley">Art. 34, Ley 24.240</span></p>
+  </div>
+  <button class="cerrar" onclick="hojaCerrar()">Entendido</button>
+</div></div>
+<script>
+  function hojaAbrir(id) { document.querySelectorAll('.velo').forEach(v => v.classList.remove('abierta')); const v = document.getElementById(id); if (v) { v.classList.add('abierta'); history.replaceState(null, '', '#' + id); } }
+  function hojaCerrar() { document.querySelectorAll('.velo').forEach(v => v.classList.remove('abierta')); history.replaceState(null, '', location.pathname + location.search); }
+  addEventListener('keydown', e => { if (e.key === 'Escape') hojaCerrar(); });
 </script>
 </body>
 </html>
