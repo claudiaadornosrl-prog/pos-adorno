@@ -764,6 +764,9 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .dto-promo { border-radius: 999px; padding: 3px 9px; background: var(--pr-chip); color: var(--pr-tx); white-space: nowrap; } .v-dto-pr { color: var(--pr-tx); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
 /* (la fila vieja de promociones se reemplazó por .pr-det) */
 .pd-prov td { background: #f8fafc; font-weight: 700; } .pd-items { margin: 10px 0 14px; } .pd-items td.num input.pd-desc { border-color: #fca5a5; } .pd-items td.num input { width: 44px; height: 34px; padding: 0 2px !important; text-align: center; border: 1px solid #cbd5e1; border-radius: 999px; background: white; font-size: 14px; font-weight: 600; box-sizing: border-box; } .pd-nota-box { margin-top: 14px; padding: 8px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; } .pd-nota-box input::placeholder { color: #0369a1; opacity: .7; } .pd-aviso { margin: 16px 0 6px; line-height: 1.7; font-size: 13px; } #ov .m-foot { margin-top: 16px; } #pd-filtros { gap: 5px; align-items: center; } #pd-filtros .btn, #pd-filtros label { white-space: nowrap; flex: none; } #pd-filtros .pd-bus { flex: 1 1 110px; min-width: 110px; max-width: 240px; } #pd-filtros #pd-q { width: 100%; box-sizing: border-box; padding: 5px 12px; font-size: 13px; } #pd-filtros .pils { gap: 4px; } #pd-filtros .pil { font-size: 12px; padding: 5px 9px; } #pd-filtros .pd-provs { margin: 0 1px; padding: 2px 4px; gap: 2px; } #pd-filtros .pd-provs .pil { padding: 4px 8px; } #pd-filtros .pil .badge { font-size: 10.5px; padding: 0 5px; margin-left: 4px; } #pd-filtros .btn { font-size: 12px; padding: 5px 10px; } #pd-filtros .btn .ico, #pd-filtros .btn svg { width: 14px; height: 14px; } #pd-filtros #pd-solo-lb { font-size: 12px; } #pd-filtros .stat { order: 99; flex-basis: 100%; white-space: normal; font-size: 12px; margin: -2px 0 0 4px; } .pd-t td.num input { width: 44px; height: 34px; padding: 0 2px !important; text-align: center; border: 1px solid #cbd5e1; border-radius: 999px; background: white; font-size: 14px; font-weight: 600; box-sizing: border-box; } .pd-t td.num input:focus { border-color: #0e7490; outline: none; box-shadow: 0 0 0 2px rgba(14,116,144,.15); } .pd-t td.num input.ed { border-color: #7dd3fc; background: var(--primary-bg); } .pd-t .rojo { color: var(--red); font-weight: 700; } .pd-items { margin-top: 6px; } .pd-items td input { width: 64px; text-align: right; }
+.pf-guardar { align-self: flex-start; margin-top: 4px; border: 1.5px solid #7c3aed; background: #f5f3ff; color: #5b21b6; font: inherit; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 12px; cursor: pointer; } .pf-guardar:hover { background: #7c3aed; color: #fff; }
+.cm-t { margin: 0 0 6px; font-size: 13.5px; color: #0f172a; } .cm-f { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 8px 12px; margin: 6px 0; color: #0f172a; font-size: 13.5px; } .cm-cab { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; } .cm-it { color: #334155; font-size: 13px; margin-top: 2px; }
+.cm-bot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; } .cm-f .chip { flex: none; background: #e2e8f0; color: #0f172a; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; } .cm-f .chip.cm-viejo { background: #fde68a; color: #78350f; } .btn.peligro { background: #dc2626; border-color: #dc2626; color: #fff; }
 .pf-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 6px 0; } .pf-f label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: #0f172a; grid-column: auto !important; } .pf-f label[style*="flex:2"] { grid-column: span 2 !important; } .pf-f label[style*="flex:1"] { grid-column: 1 / -1 !important; }
 .pf-f input, .pf-f select { width: 100%; box-sizing: border-box; border-radius: 999px; padding: 8px 12px; border: 1.5px solid #94a3b8; background: #fff; color: #0f172a; font: inherit; }
 .et-wrap { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; } @media (max-width: 900px) { .et-wrap { grid-template-columns: 1fr; } }
@@ -1214,7 +1217,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
     </section>
     <section id="content-pedidos" class="tab-content">
       <div class="filters" id="pd-filtros">
-        <span class="pils"><button class="pil on" data-v="falta" onclick="pdVista('falta')">Qué falta<span class="badge" id="pd-falta-n" style="display:none"></span></button><span class="pils pd-provs" id="pd-prov" title="A quién se le pide"><button class="pil on" data-p="fg" onclick="pdProv('fg')">Familia García Regueira<span class="badge" id="pd-prov-fg" style="display:none"></span></button><button class="pil" data-p="oficina" onclick="pdProv('oficina')">Oficina<span class="badge" id="pd-prov-of" style="display:none"></span></button><button class="pil" data-p="espalma" onclick="pdProv('espalma')">Espalma<span class="badge" id="pd-prov-es" style="display:none"></span></button></span><button class="pil" data-v="min" onclick="pdVista('min')">Mínimos</button><button class="pil" data-v="hechos" onclick="pdVista('hechos')">Pedidos hechos</button><button class="pil" data-v="piden" onclick="pdVista('piden')" title="Mercadería que otros locales le pidieron a este: se arma el remito de traslado desde acá">Me piden<span class="badge" id="pd-ped-n" style="display:none"></span></button></span>
+        <span class="pils"><button class="pil on" data-v="falta" onclick="pdVista('falta')">Qué falta<span class="badge" id="pd-falta-n" style="display:none"></span></button><span class="pils pd-provs" id="pd-prov" title="A quién se le pide"><button class="pil on" data-p="fg" onclick="pdProv('fg')">Familia García Regueira<span class="badge" id="pd-prov-fg" style="display:none"></span></button><button class="pil" data-p="oficina" onclick="pdProv('oficina')">Oficina<span class="badge" id="pd-prov-of" style="display:none"></span></button><button class="pil" data-p="espalma" onclick="pdProv('espalma')">Espalma<span class="badge" id="pd-prov-es" style="display:none"></span></button></span><button class="pil" data-v="min" onclick="pdVista('min')">Mínimos</button><button class="pil" data-v="hechos" onclick="pdVista('hechos')">Pedidos hechos</button><button class="pil" data-v="piden" onclick="pdVista('piden')" title="Mercadería que otros locales le pidieron a este: se arma el remito de traslado desde acá">Me piden<span class="badge" id="pd-ped-n" style="display:none"></span></button><button class="pil" onclick="compLista()" title="Señas vigentes y mercadería guardada: está en el local pero no figura disponible">Comprometido<span class="badge" id="pd-comp-n" style="display:none"></span></button></span>
         <label class="pd-bus"><input id="pd-q" placeholder="Buscar producto o proveedor" oninput="pdDebounce()"></label>
         <label class="mini cli-chk" id="pd-solo-lb" title="Mostrar solo lo que está bajo el mínimo"><input type="checkbox" id="pd-solo" checked onchange="pdRender()"> Bajo mínimo</label>
         <span class="stat" id="pd-stat"></span>
@@ -1578,7 +1581,7 @@ async function init() {
   MEDIOS = m || []; PV = pv || [];
   pMontar(); dMontar();
   if (tp) { TOPE.valor = Number(tp.valor_num) || TOPE.valor; TOPE.at = tp.actualizado_at; TOPE.error = tp.error; }
-  await cargarArticulos(); artsReloj();
+  await cargarArticulos(); artsReloj(); setTimeout(() => { compAviso(); compPill(); }, 4000);
   ptsConfig();   // sin esperar: si la llave de puntos está apagada no cambia nada
   vRender();
   setTimeout(async () => { if (esTodos()) return; try { const eq = await caraEquipo(); if (eq.some(e => e.cara)) caraPrecalentar().catch(() => {}); } catch (e) {} }, 2500);   // (JP 19-nov) que la primera factura no espere a la cámara
@@ -2326,7 +2329,7 @@ function vBuscar() {
   box.innerHTML = res.length ? res.slice(0, 5).map(a => `
     <button class="prod${a.sku === FICHA ? ' act' : ''}${a.no_comercializable && T.tipo !== 'RE' ? ' nocom' : ''}" onclick="vElegir('${esc(a.sku)}')" ondblclick="prodFicha('${esc(a.sku)}', 2)" onmouseenter="vFicha('${esc(a.sku)}')" title="${a.no_comercializable && T.tipo !== 'RE' ? 'No comercializable: no se vende ni se toma en cambio o devolución · doble clic: ficha completa en Productos' : 'Clic: agregar al ticket · doble clic: ficha completa en Productos'}">
       ${foto(a.sku)}<span class="txt"><span class="sku">${esc(a.sku)}${a.no_comercializable && T.tipo !== 'RE' ? ' <span class="chip nocom">No comercializable</span>' : ''}</span><span class="desc">${esc(a.descripcion)}${a.descripcion_adicional ? ' <i>' + esc(a.descripcion_adicional) + '</i>' : ''}</span></span>
-      <span class="stk ${a.stock <= 0 ? 'sin' : ''}" title="Stock en ${esc(LOCALES[LOCAL])}${a.reservado ? ' · ' + a.reservado + ' señado' + (a.reservado > 1 ? 's' : '') : ''}">${Number(a.stock)}${a.reservado ? '<small class="res">·' + a.reservado + '</small>' : ''}${a.flash ? '<small class="flash">' + (a.flash > 0 ? '+' : '') + a.flash + '</small>' : ''}</span><span class="pre">${plata(a.precio)}</span></button>`).join('')
+      <span class="stk ${a.stock <= 0 ? 'sin' : ''}" title="Stock en ${esc(LOCALES[LOCAL])}${a.reservado ? ' · ' + a.reservado + ' comprometido' + (a.reservado > 1 ? 's' : '') : ''}">${Number(a.stock)}${a.reservado ? '<small class="res">·' + a.reservado + '</small>' : ''}${a.flash ? '<small class="flash">' + (a.flash > 0 ? '+' : '') + a.flash + '</small>' : ''}</span><span class="pre">${plata(a.precio)}</span></button>`).join('')
     + (res.length > 5 ? `<div class="mini" style="padding:8px">… y ${res.length - 5} más: seguí escribiendo para afinar.</div>` : '')
     : '<div class="empty">No encontré nada con «' + esc(q) + '».</div>';
   vFicha(res.length ? res[0].sku : null);
@@ -2409,9 +2412,116 @@ function stockAplicarTicket(esNC) {
   vBuscar();
 }
 async function vStockOtros(sku) {
-  if (!_fStock[sku]) { const { data } = await sb.from('stock_articulos').select('local,stock').eq('sku', sku); _fStock[sku] = data || []; }
-  if (FICHA !== sku) return; const el = document.getElementById('pf-stock'); if (!el) return;
-  el.innerHTML = Object.keys(LOCALES).map(l => { const r = _fStock[sku].find(x => x.local === l); const st = r ? Number(r.stock) : 0; return `<span class="${l === LOCAL ? 'aca' : ''} ${st <= 0 ? 'sin' : ''}">${esc(LOCALES[l])}: <b>${st}</b></span>`; }).join('');
+  if (!_fStock[sku] || !_fStock[sku].comp) {
+    const [{ data }, rc] = await Promise.all([sb.from('stock_articulos').select('local,stock').eq('sku', sku), Promise.resolve(sb.rpc('pos_comprometido_sku', { p_sku: sku })).catch(() => ({}))]);
+    const l = data || []; l.comp = Object.fromEntries(((rc && rc.data) || []).map(r => [r.local, Number(r.cantidad)])); _fStock[sku] = l; }
+  if (FICHA !== sku) return; const el = document.getElementById('pf-stock'); if (!el) return; const cp = _fStock[sku].comp || {};
+  // (JP 10-dic) lo comprometido (señas y guardado) sigue en el local pero no está disponible: se muestra lo disponible y, chiquito, lo comprometido
+  el.innerHTML = Object.keys(LOCALES).map(l => { const r = _fStock[sku].find(x => x.local === l); const c = cp[l] || 0, st = (r ? Number(r.stock) : 0) - c;
+    return `<span class="${l === LOCAL ? 'aca' : ''} ${st <= 0 ? 'sin' : ''}"${c ? ` title="Hay ${st + c} en el local y ${c} comprometido${c > 1 ? 's' : ''}"` : ''}>${esc(LOCALES[l])}: <b>${st}</b>${c ? '<small class="res">·' + c + '</small>' : ''}</span>`; }).join('')
+    + (soloVer() || esTodos() ? '' : `<button class="pf-guardar" onclick="event.stopPropagation(); compGuardar('${esc(sku)}')" title="Guardar mercadería para otro local o para un cliente: sigue en el local pero deja de figurar disponible">Guardar</button>`);
+}
+// ─── MERCADERÍA COMPROMETIDA (JP 10-dic): señas vigentes + lo guardado. Sigue en el local, no figura disponible. ───
+const COMP_MOT = { otro_local: 'Para otro local', cliente: 'Para un cliente', otro: 'Otro motivo' };
+const compErr = e => toast(String((e && e.message) || e).replace(/^.*?: /, ''), 'error');
+async function compRefrescar() {   // vuelve a leer lo comprometido del local y recalcula el disponible de la lista
+  if (esTodos()) return;
+  try { const { data: rv } = await sb.rpc('pos_reservas', { p_local: LOCAL }); RESERVAS = Object.fromEntries((rv || []).map(r => [r.sku, Number(r.cantidad)])); } catch (e) { return; }
+  for (const a of ARTS) { if (a.stock_fisico == null) a.stock_fisico = Number(a.stock); a.reservado = RESERVAS[a.sku] || 0; a.stock = Number(a.stock_fisico) - a.reservado; }
+  _fStock = {}; const f = FICHA; if (document.getElementById('v-lista')) vBuscar(); if (f) vFicha(f); compPill();
+}
+async function compPill() { const b = document.getElementById('pd-comp-n'); if (!b || esTodos()) return;
+  try { const { data } = await sb.rpc('pos_comprometido_lista', { p_local: LOCAL, p_avisos: false }); const n = ((data && data.senas) || []).length + ((data && data.guardado) || []).length; b.textContent = n; b.style.display = n ? '' : 'none'; } catch (e) {} }
+function compGuardar(sku) {
+  const a = ARTS.find(x => x.sku === sku); if (!a) return; const st = _fStock[sku] || [], cp = st.comp || {};
+  const disp = l => { const r = st.find(x => x.local === l); return (r ? Number(r.stock) : (l === LOCAL ? Number(a.stock_fisico) : 0)) - (cp[l] || 0); };
+  const locs = Object.keys(LOCALES);
+  modal(`<div class="m-head"><h3>Guardar mercadería</h3></div>
+    <div class="mini" style="margin:2px 0 8px"><b>${esc(a.sku)}</b> ${esc(a.descripcion)}. Sigue en el local, pero deja de figurar disponible hasta que se libere.</div>
+    <div class="pz"><div class="pf-f"><label>Dónde está <select id="cg-local" onchange="compGuardarUI()">${locs.map(l => `<option value="${l}"${l === LOCAL ? ' selected' : ''}>${esc(LOCALES[l])} · ${disp(l)} disponible${disp(l) === 1 ? '' : 's'}</option>`).join('')}</select></label>
+      <label>Cantidad <input id="cg-cant" inputmode="numeric" value="1" autocomplete="off"></label></div>
+    <div class="pf-f"><label>Para qué <select id="cg-mot" onchange="compGuardarUI()">${Object.keys(COMP_MOT).map(k => `<option value="${k}">${COMP_MOT[k]}</option>`).join('')}</select></label>
+      <label id="cg-para-lb">Para qué local <select id="cg-para"></select></label>
+      <label id="cg-cli-lb" style="display:none">Cliente <input id="cg-cli" autocomplete="off" placeholder="Nombre y apellido"></label></div>
+    <div class="pf-f"><label style="flex:1">Nota <input id="cg-nota" autocomplete="off" placeholder="Por ejemplo: vendido en Unicenter, lo retiran el viernes"></label></div></div>
+    <div class="m-foot"><button class="btn" onclick="cerrarModal()">Cancelar</button><span class="spacer"></span><button class="btn primary" id="cg-ok" onclick="compGuardarOk('${esc(sku)}')">Guardar</button></div>`);
+  compGuardarUI(); const c = document.getElementById('cg-cant'); c.focus(); c.select();
+}
+function compGuardarUI() {
+  const g = i => document.getElementById(i), de = g('cg-local').value, mot = g('cg-mot').value, ant = g('cg-para').value;
+  g('cg-para').innerHTML = Object.keys(LOCALES).filter(l => l !== de).map(l => `<option value="${l}">${esc(LOCALES[l])}</option>`).join('');
+  if (ant && ant !== de) g('cg-para').value = ant; else if (de !== LOCAL) g('cg-para').value = LOCAL;   // guardo lo de otro local: lo más común es que sea para el mío
+  g('cg-para-lb').style.display = mot === 'otro_local' ? '' : 'none'; g('cg-cli-lb').style.display = mot === 'cliente' ? '' : 'none';
+}
+async function compGuardarOk(sku) {
+  const g = i => document.getElementById(i), n = parseInt(g('cg-cant').value, 10); if (!(n > 0)) { toast('Falta la cantidad', 'error'); return; }
+  const b = g('cg-ok'); b.disabled = true;
+  const { error } = await sb.rpc('pos_comprometer', { p: { local: g('cg-local').value, sku, cantidad: n, motivo: g('cg-mot').value, para_local: g('cg-para').value, cliente: g('cg-cli').value, nota: g('cg-nota').value } });
+  if (error) { b.disabled = false; compErr(error); return; }
+  cerrarModal(); toast('Guardado: ' + n + ' de ' + sku + ' ya no figura' + (n > 1 ? 'n' : '') + ' disponible' + (n > 1 ? 's' : ''), 'success'); compRefrescar();
+}
+// Una ficha por seña o por cosa guardada; con «aviso» lleva los dos botones de la pregunta de la mañana
+const compDias = d => d === 0 ? 'hoy' : d === 1 ? 'hace 1 día' : 'hace ' + d + ' días';
+function compFichaHTML(tipo, x, aviso) {
+  const un = n => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  const viejo = x.dias >= (tipo === 'sena' ? 30 : 14);
+  const cab = tipo === 'sena'
+    ? `<b>Seña de ${esc(tit(x.cliente_nombre || 'Consumidor final'))}</b> · ${plata(x.importe)} · factura ${esc(x.letra || '')} ${esc(x.factura || '')}`
+    : `<b>${un(x.cantidad)} × ${esc(x.sku)}</b> ${esc(x.descripcion || '')}`;
+  const det = tipo === 'sena'
+    ? (x.items || []).map(i => `<div class="cm-it">${un(i.cantidad)} × <b>${esc(i.sku)}</b> ${esc(i.descripcion || '')}</div>`).join('')
+    : `<div class="cm-it">Está en <b>${esc(LOCALES[x.local] || x.local)}</b> · ${x.motivo === 'otro_local' ? 'para <b>' + esc(LOCALES[x.para_local] || x.para_local || '') + '</b>' : x.motivo === 'cliente' ? 'para <b>' + esc(x.cliente || '') + '</b>' : 'guardado'}${x.nota ? ' · ' + esc(x.nota) : ''}${x.creado_nombre ? ' · lo guardó ' + esc(pila(x.creado_nombre)) : ''}</div>`;
+  const bajaTxt = tipo === 'sena' ? 'Dar de baja' : 'Liberar';
+  const bot = aviso ? `<button class="btn" onclick="compResponder('${tipo}', ${x.id}, false, true)">Mantener</button><button class="btn peligro" onclick="compResponder('${tipo}', ${x.id}, true, true)">${bajaTxt}</button>`
+    : (tipo === 'sena' || x.puede_liberar) && !soloVer() ? `<button class="btn peligro" onclick="${tipo === 'sena' ? `compResponder('sena', ${x.id}, true, false)` : `compLiberar(${x.id})`}">${bajaTxt}</button>` : '';
+  return `<div class="cm-f" id="cm-${tipo}-${x.id}"><div class="cm-cab"><span>${cab}</span><span class="chip ${viejo ? 'cm-viejo' : ''}">${compDias(x.dias)}</span></div>${det}${bot ? `<div class="cm-bot">${bot}</div>` : ''}</div>`;
+}
+async function compLista() {
+  if (esTodos()) { toast('Elegí un local para ver lo comprometido', 'error'); return; }
+  const { data, error } = await sb.rpc('pos_comprometido_lista', { p_local: LOCAL, p_avisos: false }); if (error) { compErr(error); return; }
+  const se = (data && data.senas) || [], gu = (data && data.guardado) || [];
+  modal(`<div class="m-head"><h3>Mercadería comprometida · ${esc(LOCALES[LOCAL])}</h3><button class="x" onclick="cerrarModal()">✕</button></div>
+    <div class="mini" style="margin:2px 0 6px">Está en el local pero no figura disponible. Para guardar algo: en Vender, buscá el artículo y tocá «Guardar» debajo del stock.</div>
+    <div class="pz"><h4 class="cm-t">Señas vigentes (${se.length})</h4>${se.map(x => compFichaHTML('sena', x, false)).join('') || '<div class="empty chico">No hay señas vigentes.</div>'}</div>
+    <div class="pz pz-art"><h4 class="cm-t">Guardado (${gu.length})</h4>${gu.map(x => compFichaHTML('guardado', x, false)).join('') || '<div class="empty chico">No hay mercadería guardada.</div>'}</div>
+    <div class="m-foot"><span class="spacer"></span><button class="btn" onclick="cerrarModal()">Cerrar</button></div>`, 'preview');
+}
+async function compLiberar(id) {
+  if (!await confirmar('¿Liberar esta mercadería? Vuelve a figurar disponible.')) return;
+  const { error } = await sb.rpc('pos_comprometido_liberar', { p_id: id, p_motivo: null }); if (error) { compErr(error); return; }
+  toast('Liberado: vuelve a estar disponible', 'success'); await compRefrescar(); compLista();
+}
+async function compResponder(tipo, id, baja, aviso) {
+  if (baja && !await confirmar(tipo === 'sena' ? '¿Dar de baja esta seña? La mercadería vuelve a estar disponible y la seña ya no se puede usar. La plata de la seña NO se devuelve.' : '¿Liberar esta mercadería? Vuelve a figurar disponible.')) return;
+  const { error } = await sb.rpc('pos_comprometido_responder', { p_tipo: tipo, p_id: id, p_baja: !!baja }); if (error) { compErr(error); return; }
+  toast(baja ? (tipo === 'sena' ? 'Seña dada de baja: la mercadería vuelve al stock disponible' : 'Liberado: vuelve a estar disponible') : 'Se mantiene. Vuelve a preguntar en ' + (tipo === 'sena' ? 30 : 14) + ' días', 'success');
+  if (baja) await compRefrescar();
+  if (!aviso) { compLista(); return; }
+  const f = document.getElementById('cm-' + tipo + '-' + id); if (f) f.remove();
+  if (!document.querySelector('#ov .cm-f')) cerrarModal();
+}
+// El aviso de la mañana: al primero que abre el POS en el local. Señas de 30, 60, 90… días y guardado de 14, 28… Nunca se da de baja solo.
+async function compAviso() {
+  if (!PERFIL || esTodos() || soloVer() || verComo()) return;
+  const k = 'pos_comp_aviso_' + LOCAL, hoy = hoyAR(); if (localStorage.getItem(k) === hoy) return;
+  let data = null; try { data = (await sb.rpc('pos_comprometido_lista', { p_local: LOCAL, p_avisos: true })).data; } catch (e) { return; }
+  const se = (data && data.senas) || [], gu = (data && data.guardado) || [];
+  localStorage.setItem(k, hoy); if (!se.length && !gu.length) return;
+  if (document.getElementById('ov').style.display === 'flex') return;   // hay otra ventana abierta: no se pisa (lo que no se contestó vuelve a salir mañana o en otra caja)
+  modal(`<div class="m-head"><h3>Mercadería comprometida hace tiempo</h3></div>
+    <div class="mini" style="margin:2px 0 6px">¿Se mantiene o vuelve al stock disponible? Si se da de baja una seña, la plata no se devuelve.</div>
+    ${se.length ? `<div class="pz"><h4 class="cm-t">Señas</h4>${se.map(x => compFichaHTML('sena', x, true)).join('')}</div>` : ''}
+    ${gu.length ? `<div class="pz pz-art"><h4 class="cm-t">Guardado</h4>${gu.map(x => compFichaHTML('guardado', x, true)).join('')}</div>` : ''}
+    <div class="m-foot"><span class="spacer"></span><button class="btn" onclick="cerrarModal()">Después</button></div>`, 'preview');
+}
+// Al emitir: ¿el ticket se lleva mercadería comprometida para otro? (lo señado por ESTE cliente, si usa su seña, no cuenta)
+function compEnTicket() {
+  const mia = {}; ((T.sena_usar && T.sena_usar.items) || []).forEach(i => { mia[i.sku] = (mia[i.sku] || 0) + Number(i.cantidad); });
+  const por = {}; T.items.forEach(it => { if (it.fijo) return; por[it.sku] = (por[it.sku] || 0) + (Number(it.cantidad) || 0); });
+  return Object.keys(por).map(sku => { const a = ARTS.find(z => z.sku === sku); if (!a || a.stock_fisico == null) return null;
+    const comp = Math.max(0, (a.reservado || 0) - (mia[sku] || 0)); if (!comp) return null;
+    const fis = Number(a.stock_fisico), toca = Math.min(comp, por[sku], por[sku] - Math.max(0, fis - comp));
+    return toca > 0 ? { sku, desc: a.descripcion, cant: por[sku], fis, comp, toca } : null; }).filter(Boolean);
 }
 function vEscanear() {
   // Enter en el buscador: si el texto es un SKU exacto (QR de la etiqueta), lo agrega directo.
@@ -5765,7 +5875,7 @@ window.ADORNO_ACCIONES = [{
     for (const a of res.slice(0, 3)) {
       if (!_fStock[a.sku]) { try { const { data } = await sb.from('stock_articulos').select('local,stock').eq('sku', a.sku); _fStock[a.sku] = data || []; } catch (e) { _fStock[a.sku] = []; } }
       const por = Object.keys(LOCALES).map(l => { const x = _fStock[a.sku].find(z => z.local === l); return LOCALES[l] + ' ' + (l === LOCAL ? Number(a.stock) : (x ? Number(x.stock) : 0)); }).join(', ');   // el de acá sale del catálogo: ya tiene restadas las señas
-      det.push(a.sku + ' (' + a.descripcion + '): ' + por + ' · ' + plata(a.precio) + (a.reservado ? ' · ' + a.reservado + ' señado' + (a.reservado > 1 ? 's' : '') + ' acá' : ''));
+      det.push(a.sku + ' (' + a.descripcion + '): ' + por + ' · ' + plata(a.precio) + (a.reservado ? ' · ' + a.reservado + ' comprometido' + (a.reservado > 1 ? 's' : '') + ' acá' : ''));
     }
     vFicha(res[0].sku);
     return { ok: true, listo: true, resumen: (r.aprox ? 'No encontré eso exacto; lo más parecido: ' : res.length === 1 ? '' : 'Encontré ' + res.length + ': ') + det.join(' | ') + (res.length > 3 ? ' | y ' + (res.length - 3) + ' más' + (r.buscar ? ': quedaron en la lista de Vender' : '; para verlos, afiná la búsqueda') + '.' : '') };
@@ -6423,7 +6533,12 @@ async function emitir(esNC) {
     if (fce && !fce.cbu_ok) { toast('A este cliente le corresponde factura de crédito MiPyME y falta cargar el CBU de la empresa: avisale a administración', 'error'); btn.disabled = false; return; } } }
   if (esMod && t.dev > 0.5 && T.modif.efectivo < t.dev - 0.5) { toast('El total nuevo es ' + plata(t.dev) + ' menor que lo ya cobrado y la factura original no se pagó en efectivo como para devolverlo: eso es una devolución, hacé una nota de crédito por la diferencia', 'error'); btn.disabled = false; return; }
   if (!await artsCartel(esNC)) { btn.disabled = false; return; }
-  if (!esNC && (T.tipo === 'FC' || T.tipo === 'MA') && !T.sena && !T.remito) { const ss = sinStockLista(); if (ss.length && !await sinStockAviso(ss)) { btn.disabled = false; return; } }   // (JP 7-dic) deja facturar, pero avisa
+  if (!esNC && (T.tipo === 'FC' || T.tipo === 'MA') && !T.sena && !T.remito) {
+    const ce = compEnTicket();   // (JP 10-dic) vender mercadería comprometida: lo autoriza la encargada
+    const ss = sinStockLista().filter(p => { const c = ce.find(z => z.sku === p.sku); return !(c && c.fis >= p.cant); });
+    if (ss.length && !await sinStockAviso(ss)) { btn.disabled = false; return; }
+    if (ce.length) { const aid = await autorizar('mov', 'Vender mercadería comprometida · ' + ce.map(c => c.toca + ' × ' + c.sku).join(', ') + (T.cliente ? ' · ' + tit(T.cliente.nombre) : ''));
+      if (aid === null) { btn.disabled = false; return; } } }   // (JP 7-dic) deja facturar, pero avisa
   const ventaAt = !esNC && T.tipo !== 'RE' && LOCAL !== 'oficina';   // en las ventas: quién atendió (no en nota de crédito ni remito; JP 19-nov: en Oficina tampoco, alcanza con quién emite)
   const qe = await quienEmite(false, null, ventaAt); if (!qe) { btn.disabled = false; return; }
   let atendio;
@@ -7554,7 +7669,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=302"></script>
+<script src="manual.js?v=303"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
