@@ -764,6 +764,8 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .dto-promo { border-radius: 999px; padding: 3px 9px; background: var(--pr-chip); color: var(--pr-tx); white-space: nowrap; } .v-dto-pr { color: var(--pr-tx); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
 /* (la fila vieja de promociones se reemplazó por .pr-det) */
 .pd-prov td { background: #f8fafc; font-weight: 700; } .pd-items { margin: 10px 0 14px; } .pd-items td.num input.pd-desc { border-color: #fca5a5; } .pd-items td.num input { width: 44px; height: 34px; padding: 0 2px !important; text-align: center; border: 1px solid #cbd5e1; border-radius: 999px; background: white; font-size: 14px; font-weight: 600; box-sizing: border-box; } .pd-nota-box { margin-top: 14px; padding: 8px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; } .pd-nota-box input::placeholder { color: #0369a1; opacity: .7; } .pd-aviso { margin: 16px 0 6px; line-height: 1.7; font-size: 13px; } #ov .m-foot { margin-top: 16px; } #pd-filtros { gap: 5px; align-items: center; } #pd-filtros .btn, #pd-filtros label { white-space: nowrap; flex: none; } #pd-filtros .pd-bus { flex: 1 1 110px; min-width: 110px; max-width: 240px; } #pd-filtros #pd-q { width: 100%; box-sizing: border-box; padding: 5px 12px; font-size: 13px; } #pd-filtros .pils { gap: 4px; } #pd-filtros .pil { font-size: 12px; padding: 5px 9px; } #pd-filtros .pd-provs { margin: 0 1px; padding: 2px 4px; gap: 2px; } #pd-filtros .pd-provs .pil { padding: 4px 8px; } #pd-filtros .pil .badge { font-size: 10.5px; padding: 0 5px; margin-left: 4px; } #pd-filtros .btn { font-size: 12px; padding: 5px 10px; } #pd-filtros .btn .ico, #pd-filtros .btn svg { width: 14px; height: 14px; } #pd-filtros #pd-solo-lb { font-size: 12px; } #pd-filtros .stat { order: 99; flex-basis: 100%; white-space: normal; font-size: 12px; margin: -2px 0 0 4px; } .pd-t td.num input { width: 44px; height: 34px; padding: 0 2px !important; text-align: center; border: 1px solid #cbd5e1; border-radius: 999px; background: white; font-size: 14px; font-weight: 600; box-sizing: border-box; } .pd-t td.num input:focus { border-color: #0e7490; outline: none; box-shadow: 0 0 0 2px rgba(14,116,144,.15); } .pd-t td.num input.ed { border-color: #7dd3fc; background: var(--primary-bg); } .pd-t .rojo { color: var(--red); font-weight: 700; } .pd-items { margin-top: 6px; } .pd-items td input { width: 64px; text-align: right; }
+.pf-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 6px 0; } .pf-f label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: #0f172a; grid-column: auto !important; } .pf-f label[style*="flex:2"] { grid-column: span 2 !important; } .pf-f label[style*="flex:1"] { grid-column: 1 / -1 !important; }
+.pf-f input, .pf-f select { width: 100%; box-sizing: border-box; border-radius: 999px; padding: 8px 12px; border: 1.5px solid #94a3b8; background: #fff; color: #0f172a; font: inherit; }
 .et-wrap { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; } @media (max-width: 900px) { .et-wrap { grid-template-columns: 1fr; } }
 .et-f { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; } .et-f label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; } .et-f input, .et-f select { width: 96px; }
 .et-cola table td.num input { width: 64px; text-align: center; } .mov-f { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; } .mov-f .cli-sin input { width: 100%; } .mov-f .cli-sin { padding: 8px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; } .mov-f .cli-sin input::placeholder { color: #0369a1; opacity: .7; } .mov-lb { font-size: 12px; font-weight: 600; color: #475569; margin: 6px 0 -4px; text-transform: uppercase; letter-spacing: .04em; } .mov-mot { display: flex; flex-wrap: wrap; gap: 6px; } #mov-sel:not(:empty) { padding: 8px 14px; border-radius: 12px; background: #f1f5f9; color: var(--text); font-size: 13px; } .mov-res { max-height: 180px; overflow: auto; } .mov-res .prod { padding: 4px 6px; } .rec-t td input { width: 70px; text-align: right; } .rec-t td input.dif { border-color: var(--red); background: #fee2e2; }
@@ -1059,6 +1061,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
       <button id="tab-pedidos" onclick="switchTab('pedidos')" title="Pedidos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span class="lb">Pedidos</span></button>
       <button id="tab-etiquetas" onclick="switchTab('etiquetas')" title="Etiquetas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="lb">Etiquetas</span></button>
       <button id="tab-vales" onclick="switchTab('vales')" title="Vales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span class="lb">Vales</span></button>
+      <button id="tab-profesionales" onclick="switchTab('profesionales')" title="Profesionales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg><span class="lb">Profesionales</span></button>
       <button id="tab-promociones" onclick="switchTab('promociones')" title="Promociones"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span class="lb">Promociones</span></button>
       <button id="tab-online" onclick="switchTab('online')" title="Online"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="lb">Online</span></button>
       <button id="tab-caja" onclick="switchTab('caja')" title="Caja"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg><span class="lb">Caja</span></button>
@@ -1161,6 +1164,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="acciones">
             <button class="btn ico" onclick="vVaciar()" title="Vaciar el ticket" aria-label="Vaciar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             <input id="v-obs" placeholder="Observación (opcional)">
+            <select id="v-prof" title="Profesional (decorador, arquitecto, diseñador) que trajo al cliente. Queda anotado adentro del sistema: no sale en el ticket, la factura ni el mail." style="max-width:210px;border-radius:999px;padding:6px 10px;border:1px solid var(--border)"><option value="">Sin profesional</option></select>
             <label class="mini cli-chk" id="v-chk-pr" style="display:none" title="Tildado es un presupuesto; sin tildar, comprobante manual"><input type="checkbox" id="v-chk-pr-in" onchange="vTipo(this.checked ? 'PR' : 'MA','X')"> Presupuesto</label>
             <label class="mini cli-chk" id="v-dias-lb" style="display:none" title="Cuántos días corridos se le respeta el precio al cliente. Sale escrito en el comprobante.">Respetar el precio <input id="v-dias" inputmode="numeric" autocomplete="off" value="" placeholder="¿?" oninput="this.classList.remove('falta');diasHasta()" style="width:52px;text-align:center;border-radius:999px;padding:3px 4px;border:1px solid #7dd3fc;background:#e0f2fe;color:#0369a1;font-weight:700"> días corridos <b id="v-dias-hasta" style="color:#0369a1"></b></label>
             <button class="btn pre-btn" id="v-pre" style="display:none" onclick="rmPreGuardar()" title="Guardar sin emitir: queda en Remitos → Pre-remitos para seguir armándolo. No es un remito oficial: no lleva número ni mueve stock"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>Guardar pre-remito</span></button>
@@ -1252,6 +1256,16 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         <span class="stat" id="vl-stat"></span>
       </div>
       <div id="vl-lista"></div>
+    </section>
+    <section id="content-profesionales" class="tab-content">
+      <div class="filters">
+        <input id="pf-q" placeholder="Buscar: nombre, celular, mail…" oninput="profRender()">
+        <select id="pf-tipo" onchange="profRender()"><option value="">Todos</option><option value="decorador">Decoradores</option><option value="arquitecto">Arquitectos</option><option value="disenador">Diseñadores</option><option value="otro">Otros</option></select>
+        <label class="mini cli-chk"><input type="checkbox" id="pf-saldo" onchange="profRender()"> Solo con saldo a devolver</label>
+        <span class="stat" id="pf-stat"></span><span class="spacer"></span>
+        <button class="btn primary" id="pf-nuevo" style="display:none" onclick="profEditar()">＋ Nuevo profesional</button>
+      </div>
+      <div id="pf-lista"></div>
     </section>
     <section id="content-promociones" class="tab-content">
       <div class="filters">
@@ -1578,11 +1592,11 @@ const HUB_TAB = { vender: 'pos.vender', vales: 'pos.vales', etiquetas: 'pos.etiq
 const hubF = f => { if (!PERFIL) return null; if (PERFIL.es_admin) return 'h'; const m = PERFIL.hub; return m && Object.keys(m).length ? (m[f] || 'o') : null; };
 const hubE = accion => (HUB_FN[accion] && hubF(HUB_FN[accion])) || (PERFIL.autoriza ? 'h' : 'a');
 const misLocales = () => PERFIL && Array.isArray(PERFIL.locales) && PERFIL.locales.length ? PERFIL.locales : [PERFIL.local];
-const TAB_AP = { vender: 'Vender', comprobantes: 'Vender', remitos: 'Mercadería', pedidos: 'Mercadería', etiquetas: 'Mercadería', vales: 'Vales', promociones: 'Promociones', online: 'Online', caja: 'Caja y ajustes', ajustes: 'Caja y ajustes' };
+const TAB_AP = { vender: 'Vender', comprobantes: 'Vender', remitos: 'Mercadería', pedidos: 'Mercadería', etiquetas: 'Mercadería', vales: 'Vales', profesionales: 'Vender', promociones: 'Promociones', online: 'Online', caja: 'Caja y ajustes', ajustes: 'Caja y ajustes' };
 const apOculto = k => !!PERFIL && Array.isArray(PERFIL.ocultos) && PERFIL.ocultos.includes(TAB_AP[k]);
 const onlineOk = () => !!PERFIL && (PERFIL.es_admin || hubF('pos.online') === 'h');
 const esTodos = () => LOCAL === 'todos';   // (JP 19-nov) el admin mirando todos los locales juntos (solo para ver)
-const TODOS_TABS = ['comprobantes', 'pedidos', 'remitos', 'vales', 'promociones', 'online', 'ajustes'];   // sin Vender, Etiquetas ni Caja
+const TODOS_TABS = ['comprobantes', 'pedidos', 'remitos', 'vales', 'profesionales', 'promociones', 'online', 'ajustes'];   // sin Vender, Etiquetas ni Caja
 const tabOk = k => (!esTodos() || TODOS_TABS.includes(k)) && (k !== 'online' || onlineOk()) && (!PERFIL || !Array.isArray(PERFIL.tabs) || PERFIL.tabs.includes(k)) && !(PERFIL && HUB_TAB[k] && hubF(HUB_TAB[k]) === 'o') && !apOculto(k);
 const soloVer = () => !!PERFIL && !PERFIL.es_admin && !PERFIL.opera_todo && !!PERFIL.ve_todo && !misLocales().includes(LOCAL);   // la oficina mirando un local: no opera
 const prestado = () => !!PERFIL && !PERFIL.es_admin && !PERFIL.opera_todo && LOCAL === 'oficina' && !misLocales().includes('oficina');
@@ -2260,7 +2274,7 @@ async function gwAsociar(nro) {
     + (f && f.numero_fmt ? ' · Factura ' + f.letra + ' ' + f.numero_fmt + (f.prueba ? ' (de prueba)' : '') + ' emitida con el código' : f && f.error ? ' · la factura no salió: ' + f.error : ''), f && f.error ? 'error' : 'success');
   if (ON.gift) cargarGift(); else cargarOnline();
 }
-function onTab(k) { if (k !== 'remitos') rmModo('lista'); if (k === 'remitos') cargarRemitos(); if (k === 'etiquetas') { etRender(); setTimeout(() => document.getElementById('et-q').focus(), 50); } if (k === 'pedidos') pdVista(LOCAL === 'oficina' ? 'piden' : PD.vista); if (k === 'comprobantes') cargarComprobantes(); if (k === 'vales') cargarVales(); if (k === 'promociones') cargarPromos(); if (k === 'online') cargarOnline(); if (k === 'caja') cargarCaja(); if (k === 'ajustes') cargarAjustes(); if (k === 'vender') setTimeout(() => document.getElementById('v-q').focus(), 50); }
+function onTab(k) { if (k !== 'remitos') rmModo('lista'); if (k === 'remitos') cargarRemitos(); if (k === 'etiquetas') { etRender(); setTimeout(() => document.getElementById('et-q').focus(), 50); } if (k === 'pedidos') pdVista(LOCAL === 'oficina' ? 'piden' : PD.vista); if (k === 'comprobantes') cargarComprobantes(); if (k === 'vales') cargarVales(); if (k === 'profesionales') cargarProf(); if (k === 'promociones') cargarPromos(); if (k === 'online') cargarOnline(); if (k === 'caja') cargarCaja(); if (k === 'ajustes') cargarAjustes(); if (k === 'vender') setTimeout(() => document.getElementById('v-q').focus(), 50); }
 
 // ═══ Tablas tipo Excel (JP 19-nov): la pieza común _shared/adorno-tablas.js, que se carga al final de la página ═══
 // Toma sola toda tabla con títulos: títulos fijos al bajar, renglones alternados, ordenar, filtrar, ocultar y ancho de columnas
@@ -4206,7 +4220,7 @@ function a4HTML(x) {
     return `<div class="a4"><div class="panel">${side}<div class="main">${(c.es_prueba || (c.preview && MODO === 'prueba')) ? `<div style="${FRANJA_PRUEBA}font-size:9.5pt;padding:2mm 4mm;margin-bottom:4mm">PRUEBA · SIN VALOR FISCAL</div>` : ''}<div class="n">${esc(titulo)}</div><div class="nro">${nroK}</div><div class="sep"></div><div class="et2">${esc(enc)}${k > 1 ? ' · continuación' : ''}</div>${pg.map(item).join('')}<div class="tot">${ult ? tot + contacto : ''}${ult ? '' : `<div class="cont">continúa en la hoja ${k + 1} →</div>`}${n > 1 ? `<div class="hoja">Hoja ${k} de ${n}</div>` : ''}</div></div></div></div>`; }).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><style>${A4_CSS}</style></head><body>${hojas}<script>for (const img of document.querySelectorAll('img.qr')) { try { const q = qrcode(0, 'M'); q.addData(img.dataset.qr); q.make(); img.src = q.createDataURL(3, 0); } catch (e) {} }<\/script></body></html>`;
 }
-function vVaciar() { espSoltar(); DNI_ESC = null; T.persona = null; PER_PREV = null; PTS.clave = null; PTS.saldo = null; T.puntos = 0; T.ptsQuiere = false; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
+function vVaciar() { espSoltar(); { const ps = document.getElementById('v-prof'); if (ps) ps.value = ''; } DNI_ESC = null; T.persona = null; PER_PREV = null; PTS.clave = null; PTS.saldo = null; T.puntos = 0; T.ptsQuiere = false; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
 // Pastillas: una por tipo; la letra (B/A) sale sola del cliente o de la factura que se devuelve y se muestra en el texto
 function vPils() {
   // Manual vive adentro de la pastilla Presupuesto: abajo, junto a la observación, el tilde "Presupuesto" (sin tildar = manual)
@@ -6468,6 +6482,8 @@ async function emitir(esNC) {
   if (verComo()) { btn.disabled = false; toast('Modo «Ver como»: hasta acá llegaría ' + pila(verComo().nombre) + '. El comprobante no se emite.', 'success'); return; }
   const { data, error } = await sb.rpc(esMod ? 'pos_modificar_factura' : 'pos_emitir', { p });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); btn.disabled = false; return; }
+  { const ps = document.getElementById('v-prof'), pid = ps && Number(ps.value);   // profesional asociado: se anota aparte, nunca en el comprobante
+    if (pid && data && data.id && ['FC', 'MA', 'NC'].includes(p.tipo)) sb.rpc('pos_profesional_asignar', { p_comprobante: data.id, p_profesional: pid }).then(r => { if (r.error) toast('El comprobante salió, pero no pude anotar el profesional: asocialo desde Comprobantes', 'error'); }); }
   if (esMod) toast('Listo: nota de crédito ' + data.nc.numero_fmt + ' por la ' + modNom + (t.dev > 0 ? ' · devolvele ' + plata(t.dev) + ' en efectivo al cliente' : ''), 'success');
   for (const pg of pagos) if (pg.detalle && pg.detalle.order_id) mpLlamar('vincular', { order_id: pg.detalle.order_id, comprobante_id: data.id }).catch(() => {});
   if (esNC) await mpDevolverNC(data.id, pagos);
@@ -7200,6 +7216,7 @@ async function verComprobante(id, recien) {
   modal(`<div class="m-head"><h3>${recien ? '✓ Emitido' : 'Comprobante'}</h3><span class="pils" style="margin-left:10px"><button class="pil on" id="pv-t2" onclick="pvTab(2)">Hoja A4</button><button class="pil" id="pv-t1" onclick="pvTab(1)">Comandera</button></span>${pvZoomHTML()}<span class="spacer"></span>
     ${x.c.pdf_url ? `<a class="btn ico primary-ico" href="${esc(x.c.pdf_url)}" target="_blank" rel="noopener" title="Abrir el PDF (hoja A4, el que va por mail)" aria-label="PDF">${_i('pdf')}</a>` : '<span class="mini" title="El PDF se arma solo apenas el comprobante tiene CAE">PDF en camino…</span>'}
     ${x.c.estado === 'emitido' && !x.c.destino_local ? `<button class="btn ico cm-wa" onclick="compWaPedir(${x.c.id})" title="Mandar el comprobante por WhatsApp" aria-label="WhatsApp">${WA_SVG}</button>` : ''}
+    ${['FC', 'MA', 'NC'].includes(x.c.tipo) && x.c.estado === 'emitido' ? `<button class="btn ico" onclick="profDeComp(${x.c.id})" title="Profesional asociado (decorador, arquitecto…): ver o cambiar" aria-label="Profesional">${_i('user')}</button>` : ''}
     ${(x.c.tipo === 'FC' || x.c.tipo === 'MA') && x.c.estado === 'emitido' ? `<button class="btn ico" onclick="pgVer(${x.c.id})" title="Pagos: verificar un pago o corregir la forma de pago" aria-label="Pagos">${_i('cobrar')}</button>` : ''}
     <button class="btn ico primary-ico" id="pv-print" onclick="pvImprimir()" title="Imprimir lo que se ve" aria-label="Imprimir">${_i('print')}</button>
     <button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
@@ -7336,6 +7353,93 @@ async function anular(id) {
 }
 
 // ═══ Caja ═══════════════════════════════════════════════════════════════
+// ═══ Profesionales (JP 10-dic): decoradores, arquitectos y diseñadores con acuerdo. Todas lo ven; el acuerdo lo carga la encargada o el admin.
+//     Nada de esto sale en el ticket, el PDF, el mail ni el celular de la clienta: vive en tablas aparte (pos_profesional*). ═══
+const PF = { lista: [], puede: false, ok: false };
+const PF_TIPO = { decorador: 'Decorador/a', arquitecto: 'Arquitecto/a', disenador: 'Diseñador/a', otro: 'Otro' }, PF_DEV = { vale: 'Vale de cambio', efectivo: 'Efectivo', transferencia: 'Transferencia', a_convenir: 'A convenir' };
+const pfAcuerdo = p => `${String(Number(p.porcentaje)).replace('.', ',')} % del ${p.base === 'neto' ? 'neto sin IVA' : 'total'} · ${PF_DEV[p.devolucion] || p.devolucion}${p.con_nc ? ' · con nota de crédito' : ''}`;
+const pfSaldo = p => Math.round((Number(p.generado) - Number(p.devuelto)) * 100) / 100;
+async function profTraer() {
+  const { data, error } = await sb.rpc('pos_profesionales_listar'); if (error || !data) return false;
+  PF.lista = data.lista || []; PF.puede = !!data.puede_cargar; PF.ok = true;
+  const s = document.getElementById('v-prof'); if (s) { const v = s.value; s.innerHTML = '<option value="">Sin profesional</option>' + PF.lista.filter(p => p.activo).map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join(''); s.value = v; }
+  return true;
+}
+async function cargarProf() { await profTraer(); document.getElementById('pf-nuevo').style.display = PF.puede ? '' : 'none'; profRender(); }
+function profRender() {
+  const q = document.getElementById('pf-q').value.trim().toLowerCase(), t = document.getElementById('pf-tipo').value, ss = document.getElementById('pf-saldo').checked;
+  const l = PF.lista.filter(p => (!q || [p.nombre, p.celular, p.email, p.doc].join(' ').toLowerCase().includes(q)) && (!t || p.tipo === t) && (!ss || pfSaldo(p) > 0));
+  document.getElementById('pf-stat').textContent = l.length + (l.length === 1 ? ' profesional' : ' profesionales') + ' · a devolver ' + plata(l.reduce((a, p) => a + Math.max(0, pfSaldo(p)), 0));
+  document.getElementById('pf-lista').innerHTML = l.length ? '<table><thead><tr><th>Profesional</th><th>Acuerdo</th><th class="num">Operaciones</th><th>Última</th><th class="num">Generado</th><th class="num">Devuelto</th><th class="num">A devolver</th></tr></thead><tbody>' +
+    l.map(p => `<tr style="cursor:pointer${p.activo ? '' : ';opacity:.55'}" onclick="profFicha(${p.id})"><td><b>${esc(p.nombre)}</b><div class="mini">${PF_TIPO[p.tipo] || ''}${p.activo ? '' : ' · inactivo'}</div></td><td>${esc(pfAcuerdo(p))}${p.acuerdo ? `<div class="mini">${esc(p.acuerdo)}</div>` : ''}</td><td class="num">${p.operaciones}</td><td>${p.ultima ? kFecha(p.ultima) : ''}</td><td class="num">${plata(p.generado)}</td><td class="num">${plata(p.devuelto)}</td><td class="num"><b>${plata(pfSaldo(p))}</b></td></tr>`).join('') + '</tbody></table>'
+    : `<div class="empty">${PF.lista.length ? 'Ninguno coincide con la búsqueda.' : 'Todavía no hay profesionales cargados.' + (PF.puede ? ' Tocá «Nuevo profesional».' : ' Los carga la encargada o el administrador.')}</div>`;
+}
+async function profFicha(id) {
+  const p = PF.lista.find(x => x.id === id); if (!p) return;
+  const { data, error } = await sb.rpc('pos_profesional_ficha', { p_id: id }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  const ops = (data && data.ops) || [], devs = (data && data.devs) || [], cont = [p.celular, p.email, p.doc].filter(Boolean).map(esc).join(' · ');
+  modal(`<div class="m-head"><h3>${esc(p.nombre)}</h3><span class="chip">${PF_TIPO[p.tipo] || ''}</span><span class="spacer"></span>${PF.puede ? `<button class="btn" onclick="profEditar(${id})">Editar</button>` : ''}<button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
+    ${cont ? `<div class="mini" style="margin:4px 0 0">${cont}</div>` : ''}
+    <div class="pz"><div class="pz-h"><span class="pz-n">1</span><span>Acuerdo</span></div><div style="font-weight:700;color:#0f172a">${esc(pfAcuerdo(p))}</div>${p.acuerdo ? `<div style="margin-top:4px;color:#0f172a;white-space:pre-wrap">${esc(p.acuerdo)}</div>` : ''}</div>
+    <div class="kpis"><div class="kpi"><div class="lb">Generado</div><div class="v">${plata(p.generado)}</div></div><div class="kpi"><div class="lb">Devuelto</div><div class="v">${plata(p.devuelto)}</div></div><div class="kpi"><div class="lb">A devolver</div><div class="v">${plata(pfSaldo(p))}</div></div></div>
+    <div class="pz pz-art"><div class="pz-h"><span class="pz-n">2</span><span>Operaciones</span></div>${ops.length ? '<table><thead><tr><th>Fecha</th><th>Comprobante</th><th>Cliente</th><th>Local</th><th class="num">Importe</th><th class="num">Le corresponde</th></tr></thead><tbody>' +
+      ops.map(o => `<tr${o.estado === 'emitido' ? '' : ' style="opacity:.5"'}><td>${kFecha(o.fecha)}</td><td><a href="#" class="pf-link" onclick="verComprobante(${o.id});return false">${o.tipo} ${o.letra} ${o.punto_venta}-${o.numero}</a>${o.estado === 'emitido' ? '' : ' · anulado'}</td><td>${esc(o.cliente_nombre || '')}</td><td>${esc(LOCALES[o.local] || o.local)}</td><td class="num">${plata(o.total)}</td><td class="num"><b>${plata(o.importe)}</b><div class="mini">${String(Number(o.porcentaje)).replace('.', ',')} %</div></td></tr>`).join('') + '</tbody></table>' : '<div class="empty chico">Todavía no tiene facturas asociadas.</div>'}</div>
+    <div class="pz pz-pag"><div class="pz-h"><span class="pz-n">3</span><span>Devoluciones</span><span class="spacer"></span><button class="btn chico" onclick="profDevolver(${id})">＋ Anotar devolución</button></div>${devs.length ? '<table><thead><tr><th>Fecha</th><th>Forma</th><th>Referencia</th><th>Quién</th><th class="num">Importe</th><th></th></tr></thead><tbody>' +
+      devs.map(d => `<tr${d.anulada ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${kFecha(d.fecha)}</td><td>${PF_DEV[d.forma] || d.forma}</td><td>${esc([d.referencia, d.nota].filter(Boolean).join(' · '))}</td><td>${esc(persona(d.creado_por) || d.creado_por || '')}</td><td class="num">${plata(d.importe)}</td><td>${PF.puede && !d.anulada ? `<button class="btn ico chico" onclick="profDevAnular(${d.id},${id})" title="Anular esta devolución" aria-label="Anular">${_i('x')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' : '<div class="empty chico">Todavía no se le devolvió nada.</div>'}</div>`, 'preview');
+}
+function profEditar(id) {
+  if (!PF.puede) { toast('Los acuerdos los carga la encargada o el administrador', 'error'); return; }
+  const p = (id && PF.lista.find(x => x.id === id)) || { nombre: '', tipo: 'decorador', porcentaje: 10, base: 'total', devolucion: 'vale', con_nc: true, activo: true };
+  const sel = (i, o, v) => `<select id="${i}">${Object.entries(o).map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`, val = v => esc(v == null ? '' : String(v));
+  modal(`<div class="m-head"><h3>${id ? 'Editar profesional' : 'Nuevo profesional'}</h3></div>
+    <div class="pz"><div class="pz-h"><span class="pz-n">1</span><span>Quién es</span></div><div class="pf-f"><label style="flex:2">Nombre <input id="pfe-nombre" value="${val(p.nombre)}" autocomplete="off"></label><label>Es ${sel('pfe-tipo', PF_TIPO, p.tipo)}</label></div>
+      <div class="pf-f"><label>Celular <input id="pfe-celular" inputmode="tel" value="${val(p.celular)}" autocomplete="off"></label><label>Mail <input id="pfe-email" value="${val(p.email)}" autocomplete="off"></label><label>DNI o CUIT <input id="pfe-doc" inputmode="numeric" value="${val(p.doc)}" autocomplete="off"></label></div></div>
+    <div class="pz pz-pag"><div class="pz-h"><span class="pz-n">2</span><span>Acuerdo</span></div><div class="pf-f"><label>Porcentaje <input id="pfe-pct" inputmode="decimal" value="${val(String(Number(p.porcentaje)).replace('.', ','))}" autocomplete="off"></label><label>Sobre ${sel('pfe-base', { total: 'El total de la factura', neto: 'El neto sin IVA' }, p.base)}</label><label>Se le devuelve en ${sel('pfe-dev', PF_DEV, p.devolucion)}</label></div>
+      <label class="mini cli-chk" style="margin:6px 0"><input type="checkbox" id="pfe-nc"${p.con_nc ? ' checked' : ''}> La devolución lleva nota de crédito</label>
+      <label style="display:block">Detalle del acuerdo<textarea id="pfe-acuerdo" rows="3" style="width:100%;border-radius:14px;padding:8px 10px;border:1px solid var(--border)" placeholder="Lo particular de este profesional: sobre qué líneas, cada cuánto se arregla, a nombre de quién va la nota de crédito…">${val(p.acuerdo)}</textarea></label>
+      ${id ? `<label class="mini cli-chk" style="margin-top:6px"><input type="checkbox" id="pfe-activo"${p.activo ? ' checked' : ''}> Activo (aparece para asociar a una factura)</label>` : ''}</div>
+    <div class="m-foot"><button class="btn" onclick="${id ? `profFicha(${id})` : 'cerrarModal()'}">Cancelar</button><span class="spacer"></span><button class="btn primary" onclick="profGuardar(${id || 'null'})">Guardar</button></div>`, 'preview');
+}
+async function profGuardar(id) {
+  const g = i => document.getElementById(i), ac = g('pfe-activo');
+  const p = { id: id || null, nombre: g('pfe-nombre').value, tipo: g('pfe-tipo').value, celular: g('pfe-celular').value, email: g('pfe-email').value, doc: g('pfe-doc').value, porcentaje: String(parseFloat(g('pfe-pct').value.replace(',', '.')) || 0), base: g('pfe-base').value, devolucion: g('pfe-dev').value, con_nc: g('pfe-nc').checked, acuerdo: g('pfe-acuerdo').value, activo: ac ? ac.checked : true };
+  const { data, error } = await sb.rpc('pos_profesional_guardar', { p }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast('Guardado', 'success'); await cargarProf(); profFicha(data);
+}
+async function profDevolver(id) {
+  const p = PF.lista.find(x => x.id === id); if (!p) return; const s = Math.max(0, pfSaldo(p));
+  const sel = `<select id="pfd-forma">${['vale', 'efectivo', 'transferencia'].map(k => `<option value="${k}"${k === p.devolucion ? ' selected' : ''}>${PF_DEV[k]}</option>`).join('')}</select>`;
+  modal(`<div class="m-head"><h3>Devolución a ${esc(p.nombre)}</h3></div><div class="mini" style="margin:4px 0 8px">A devolver: <b>${plata(s)}</b>. Acá queda anotado; el vale, el efectivo o la transferencia${p.con_nc ? ' y la nota de crédito' : ''} se hacen como siempre.</div>
+    <div class="pf-f"><label>Importe <input id="pfd-imp" inputmode="decimal" value="${s ? plata(s).replace('$', '').trim() : ''}" autocomplete="off"></label><label>Forma ${sel}</label></div>
+    <div class="pf-f"><label style="flex:1">Referencia <input id="pfd-ref" placeholder="Código del vale, número de la nota de crédito o de la transferencia" autocomplete="off"></label></div>
+    <div class="pf-f"><label style="flex:1">Nota <input id="pfd-nota" placeholder="Opcional" autocomplete="off"></label></div>
+    <div class="m-foot"><button class="btn" onclick="profFicha(${id})">Cancelar</button><span class="spacer"></span><button class="btn primary" onclick="profDevGuardar(${id})">Anotar</button></div>`);
+}
+async function profDevGuardar(id) {
+  const g = i => document.getElementById(i), imp = r2(num(g('pfd-imp').value)); if (!(imp > 0)) { toast('Falta el importe', 'error'); return; }
+  const { error } = await sb.rpc('pos_profesional_devolver', { p_id: id, p_local: esTodos() ? (PERFIL.local || 'oficina') : LOCAL, p_forma: g('pfd-forma').value, p_importe: imp, p_referencia: g('pfd-ref').value, p_nota: g('pfd-nota').value });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast('Devolución anotada', 'success'); await cargarProf(); profFicha(id);
+}
+async function profDevAnular(dev, id) {
+  if (!await confirmar('¿Anular esta devolución? Vuelve a sumar al saldo a devolver.')) return;
+  const { error } = await sb.rpc('pos_profesional_dev_anular', { p_dev: dev }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  await cargarProf(); profFicha(id);
+}
+// Desde Comprobantes: ver o cambiar el profesional de una factura ya emitida
+async function profDeComp(cid) {
+  if (!PF.ok) await profTraer();
+  const { data: a } = await sb.rpc('pos_profesional_de', { p_comprobante: cid });
+  modal(`<div class="m-head"><h3>Profesional asociado</h3></div><div class="mini" style="margin:4px 0 8px">${a ? 'Hoy: <b>' + esc(a.nombre) + '</b> · le corresponde ' + plata(a.importe) : 'Este comprobante no tiene profesional.'} No sale en la factura ni le llega al cliente.</div>
+    <div class="pf-f"><label style="flex:1">Profesional <select id="pfc-sel"><option value="">Sin profesional</option>${PF.lista.filter(p => p.activo || (a && a.id === p.id)).map(p => `<option value="${p.id}"${a && a.id === p.id ? ' selected' : ''}>${esc(p.nombre)} · ${esc(pfAcuerdo(p))}</option>`).join('')}</select></label></div>
+    <div class="m-foot"><button class="btn" onclick="verComprobante(${cid})">Cancelar</button><span class="spacer"></span><button class="btn primary" onclick="profDeCompGuardar(${cid})">Guardar</button></div>`);
+}
+async function profDeCompGuardar(cid) {
+  const v = document.getElementById('pfc-sel').value;
+  const { data, error } = await sb.rpc('pos_profesional_asignar', { p_comprobante: cid, p_profesional: v ? Number(v) : null }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast(v ? 'Asociado a ' + data.nombre + ' · le corresponde ' + plata(data.importe) : 'Quedó sin profesional', 'success'); verComprobante(cid);
+}
+(function pfEsperar() { if (typeof PERFIL !== 'undefined' && PERFIL && PERFIL.nombre) profTraer().then(ok => { if (!ok) setTimeout(pfEsperar, 60000); }); else setTimeout(pfEsperar, 2000); })();
 // ═══ Caja (JP 9-dic): un día o un rango, la planilla del día (las columnas de Ventas), los turnos con su corte y el acumulado, y los cierres ═══
 const K_COLS = [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta'], ['qr', 'QR'], ['vales', 'Vales'], ['transferencia', 'Transferencia'], ['cc', 'Cta. cte.'], ['online', 'Online'], ['fc_oficina', 'FC Oficina']];
 const kTot = r => K_COLS.reduce((t, [k]) => t + (Number(r[k]) || 0), 0), kEf = r => (Number(r.efectivo) || 0) + (Number(r.efectivo_negro) || 0);
@@ -7450,7 +7554,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=300"></script>
+<script src="manual.js?v=301"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
