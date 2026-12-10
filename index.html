@@ -5839,8 +5839,8 @@ async function linkCrear(b) {
     else if (mir.length) { eligiendo = true; espPreguntar(); }
     else if (pm && !pm.sesion) { await espMostrar(); sinMirar = !!ESP.sesion; }
   }
-  if (ESP.sesion) { espTocar(); if (!sinMirar) toast('El botón para pagar ya está en el celular de la clienta', 'success'); cobroVerificar(row); if (sinMirar) linkVer(row); }
-  else if (eligiendo) toast('Elegí la caja del cartel que escaneó la clienta: el botón para pagar le aparece en su celular', 'success');
+  if (ESP.sesion) { espTocar(); cobroVerificar(row); linkVer(row); }
+  else if (eligiendo) toast('Elegí la caja del cartel que escaneó la clienta', 'success');
   else linkVer(row);
 }
 let _linkTxt = '';
@@ -5850,10 +5850,11 @@ function linkVer(b) {
   const row = b.closest ? b.closest('.medio') : b; const L = JSON.parse(row.dataset.link); const c = T.cliente || {};
   const nom = c.nombre ? ' ' + pila(c.nombre) : ''; const cel = c.celular || (c.ficha && c.ficha.celular) || '';
   _linkTxt = `Hola${nom}! Te paso el link para pagar tu compra en Claudia Adorno por ${plata(L.importe)}: ${L.url}`;
-  window._linkUrl = L.url;
+  window._linkUrl = L.url; window._linkDat = { importe: L.importe, nombre: c.nombre || '', email: c.email || (c.ficha && c.ficha.email) || '' };
   modal(`<div class="lk1"><span class="t">${LK_IC.link} ${plata(L.importe)}</span><span class="lk-chip g" title="Después de 48 horas el link deja de funcionar">vence en 48 h</span>${MODO === 'prueba' ? '<span class="lk-chip r" title="Aunque el POS esté en prueba, este link cobra de verdad">cobra de verdad</span>' : ''}
     <input id="lk-wa" class="lk-in" inputmode="tel" autocomplete="off" placeholder="WhatsApp del cliente" value="${esc(cel)}" onkeydown="if(event.key==='Enter'){event.preventDefault();linkWa()}">
     <button class="lk-ib wa" onclick="linkWa()" title="Mandar el link por WhatsApp (se abre el chat con el mensaje listo)" aria-label="WhatsApp">${WA_LOGO}</button>
+    <button class="lk-ib" onclick="linkMail()" title="Mandar el link por mail (sale desde la casilla de Claudia Adorno)" aria-label="Mail">${_i('mail')}</button>
     <button class="lk-ib" onclick="navigator.clipboard.writeText(window._linkUrl).then(() => toast('Link copiado', 'success'))" title="Copiar el link: ${esc(L.url)}" aria-label="Copiar">${LK_IC.copy}</button>
     <button class="lk-ib" onclick="cerrarModal()" title="Cerrar (cuando el cliente pague, tocá «Ver si ya pagó» o Emitir)" aria-label="Cerrar">${_i('x')}</button></div>`, 'pastilla');
   if (!cel) setTimeout(() => { const i = document.getElementById('lk-wa'); if (i) i.focus(); }, 80);
@@ -5863,6 +5864,15 @@ function linkWa() {
   if (tel.length < 8) { toast('Escribí el WhatsApp del cliente', 'error'); i.focus(); return; }
   if (!tel.startsWith('54')) tel = '549' + tel.replace(/^0/, '').replace(/^15/, '');
   waAbrir('https://wa.me/' + tel + '?text=' + encodeURIComponent(_linkTxt));
+}
+// (JP 9-dic) el link también por mail: se anota el pedido y lo manda el robot de mails, desde la casilla de la empresa
+async function linkMail() {
+  const D = window._linkDat || {}, url = window._linkUrl;
+  const m = String(await pedirTexto('Mail del cliente para mandarle el link de ' + plata(D.importe), D.email || '') || '').trim().toLowerCase(); if (!m) return;
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)) { toast('Ese mail no parece válido', 'error'); return; }
+  const { error } = await sb.rpc('pos_link_mail_pedir', { p_local: LOCAL, p_email: m, p_nombre: D.nombre || null, p_importe: D.importe, p_url: url });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast('El link sale por mail a ' + m + ' en un momento', 'success');
 }
 async function linkSoltar(b) { const row = b.closest('.medio'); if (!await confirmar('¿Descartar este link? Si el cliente ya lo tiene, que no lo pague: armale uno nuevo.')) return; delete row.dataset.link; cobroOlvidar(row); pRender(); espTocar(); }
 let _cobroEl = null;
@@ -7440,7 +7450,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=299"></script>
+<script src="manual.js?v=300"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
