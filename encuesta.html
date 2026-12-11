@@ -30,6 +30,14 @@
   .listo { font-family:'Cormorant Garamond',Georgia,serif; font-size:21px; color:var(--noble); margin:18px 0 4px; min-height:26px; }
   .chico { font-size:12px; color:var(--greige); }
   .error { color:#9a3412; }
+  .dat { margin-top:22px; display:none; text-align:left; }
+  .dat .t { text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-size:21px; color:var(--noble); margin-bottom:4px; }
+  .dat .s { text-align:center; font-size:12px; color:var(--greige); margin-bottom:12px; }
+  .dat label { display:block; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--noble); margin:10px 6px 4px; }
+  .dat input { width:100%; border:1px solid var(--arena); border-radius:999px; padding:12px 18px; font-family:inherit; font-size:15px; color:var(--oscuro); outline:none; }
+  .dat input:focus { border-color:var(--beige); }
+  .dat .dos { display:flex; gap:8px; } .dat .dos > div { flex:1; min-width:0; }
+  .dat .err { color:#9a3412; font-size:12px; text-align:center; min-height:16px; margin-top:8px; }
   .com { margin-top:22px; display:none; }
   .com textarea { width:100%; min-height:78px; border:1px solid var(--arena); border-radius:22px; padding:12px 16px; font-family:inherit; font-size:14px; color:var(--oscuro); resize:vertical; outline:none; }
   .com textarea:focus { border-color:var(--beige); }
@@ -56,6 +64,17 @@
     <div class="ops" id="ops"></div>
     <div class="listo" id="listo"></div>
     <div class="chico" id="chico"></div>
+    <div class="dat" id="dat">
+      <div class="t" id="dat-t"></div><div class="s" id="dat-s"></div>
+      <div id="dat-quien" style="display:none">
+        <div class="dos"><div><label for="d-nom">Nombre</label><input id="d-nom" autocomplete="given-name" maxlength="60"></div><div><label for="d-ap">Apellido</label><input id="d-ap" autocomplete="family-name" maxlength="60"></div></div>
+        <label for="d-dni">DNI</label><input id="d-dni" inputmode="numeric" maxlength="10" autocomplete="off">
+      </div>
+      <div id="dat-cel"><label for="d-cel">WhatsApp</label><input id="d-cel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Con código de área, sin 0 ni 15"></div>
+      <div id="dat-mail"><label for="d-mail">Mail</label><input id="d-mail" type="email" inputmode="email" autocomplete="email" maxlength="120"></div>
+      <div class="err" id="dat-err"></div>
+      <div class="acc"><button class="btn" id="btn-dat" onclick="enviarDatos()">Enviar</button></div>
+    </div>
     <div class="com" id="com">
       <div class="chico" style="margin-bottom:8px">¿Querés dejarnos un comentario? Es opcional: si no, cerrá la ventana.</div>
       <textarea id="txt" maxlength="1000" placeholder="Lo que quieras decirnos"></textarea>
@@ -71,7 +90,9 @@
   const OPS = [[1, '●', 'No es lo que esperaba'], [2, '●●', 'Conforme'], [3, '●●●', 'Ya con ganas de volver']];   // mismo orden que en el mail
   const q = new URLSearchParams(location.search), T = (q.get('t') || '').trim();
   // (25-nov, JP) la PRIMERA opción que toca queda fija: después solo se ve «Elegiste …», un comentario opcional (uno) y Cerrar
-  let elegido = [1, 2, 3].includes(Number(q.get('p'))) ? Number(q.get('p')) : 0, guardado = 0, ya = false, comentado = false, ocupado = false;
+  let elegido = [1, 2, 3].includes(Number(q.get('p'))) ? Number(q.get('p')) : 0, guardado = 0, ya = false, comentado = false, ocupado = false, V = {};
+  // (JP 11-dic) para cerrar la encuesta se pide WhatsApp o mail (lo que le falte a la ficha) y, si la factura no tiene cliente, nombre y DNI
+  const pideDatos = () => !V.datos_ok && (V.sin_cliente || V.falta_celular || V.falta_email);
   const OP = Object.fromEntries(OPS.map(o => [o[0], o]));
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -80,7 +101,7 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
-  function aviso(t) { $('tit').textContent = 'Uy'; $('sub').textContent = ''; $('ops').innerHTML = ''; $('listo').innerHTML = '<span class="error">' + esc(t) + '</span>'; $('chico').textContent = ''; $('com').style.display = 'none'; }
+  function aviso(t) { $('dat').style.display = 'none'; $('tit').textContent = 'Uy'; $('sub').textContent = ''; $('ops').innerHTML = ''; $('listo').innerHTML = '<span class="error">' + esc(t) + '</span>'; $('chico').textContent = ''; $('com').style.display = 'none'; }
   const finCerrar = t => { $('com').style.display = 'none'; $('fin').innerHTML = `<div class="listo">${t}</div><button class="btn sec" onclick="cerrar()">Cerrar</button>`; };
   function pintar() {
     if (guardado) {
@@ -90,6 +111,15 @@
       $('ops').innerHTML = `<div class="op on solo"><span class="p">${o[1]}</span><span class="t">${o[2]}</span></div>`;
       $('listo').textContent = 'Elegiste «' + o[2] + '».';
       $('chico').textContent = guardado === 3 ? 'Nos alegra mucho. Te esperamos.' : guardado === 2 ? '¡Gracias! Nos alegra que estés conforme.' : 'Lamentamos que no haya sido lo que esperabas.';
+      if (pideDatos()) {
+        $('com').style.display = 'none'; $('dat').style.display = 'block';
+        $('dat-t').textContent = 'Un último paso';
+        $('dat-s').textContent = V.sin_cliente ? 'Dejanos tus datos para cerrar la encuesta.' : V.falta_contacto ? 'Dejanos tu WhatsApp o tu mail para cerrar la encuesta.' : 'Completá tu ' + (V.falta_celular ? 'WhatsApp' : 'mail') + ' para cerrar la encuesta.';
+        $('dat-quien').style.display = V.sin_cliente ? 'block' : 'none';
+        $('dat-cel').style.display = V.falta_celular ? 'block' : 'none'; $('dat-mail').style.display = V.falta_email ? 'block' : 'none';
+        return;
+      }
+      $('dat').style.display = 'none';
       if (comentado) finCerrar('Ya recibimos tu comentario. ¡Gracias!'); else $('com').style.display = 'block';
     } else {
       $('ops').innerHTML = OPS.map(([v, p, t]) => `<button class="op ${v === elegido ? 'on' : ''}" ${ocupado ? 'disabled' : ''} onclick="elegir(${v})"><span class="p">${p}</span><span class="t">${t}</span></button>`).join('');
@@ -109,6 +139,18 @@
     pintar();
   }
   function elegir(v) { if (!ocupado && !guardado) guardar(v); }
+  async function enviarDatos() {
+    const g = id => $(id).value.trim(), cel = g('d-cel'), mail = g('d-mail'), err = t => { $('dat-err').textContent = t; };
+    if (V.sin_cliente && (g('d-nom').length < 2 || g('d-ap').length < 2)) return err('Falta tu nombre y tu apellido');
+    if (V.sin_cliente && !/^\d{7,8}$/.test(g('d-dni').replace(/\D/g, ''))) return err('El DNI tiene 7 u 8 números');
+    if (!cel && !mail) return err(V.falta_celular && V.falta_email ? 'Dejanos tu WhatsApp o tu mail' : 'Completá el dato para cerrar');
+    err(''); $('btn-dat').disabled = true;
+    try {
+      const r = await rpc('pos_encuesta_datos', { p_codigo: T, p_celular: cel || null, p_email: mail || null, p_dni: g('d-dni') || null, p_nombre: g('d-nom') || null, p_apellido: g('d-ap') || null });
+      if (!r || !r.ok) { $('btn-dat').disabled = false; return err((r && r.error) || 'No pudimos guardar tus datos. Probá de nuevo.'); }
+      V.datos_ok = true; $('sub').textContent = '¡Listo! Encuesta cerrada'; pintar();
+    } catch (e) { $('btn-dat').disabled = false; err('No pudimos guardar tus datos (revisá tu conexión).'); }
+  }
   async function enviarComentario() {
     const t = $('txt').value.trim(); if (!t) { $('txt').focus(); return; }
     $('btn-com').disabled = true;
@@ -131,6 +173,7 @@
     let v = null;
     try { v = await rpc('pos_encuesta_ver', { p_codigo: T }); } catch (e) { aviso('No pudimos abrir la encuesta (revisá tu conexión).'); return; }
     if (!v) { aviso('Este link no es válido.'); return; }
+    V = v;
     const l = LOC[v.local] || LOC.alcorta;
     $('donde').textContent = l.donde;
     $('pie').innerHTML = `<a href="https://wa.me/${l.wa}">${esc(l.wa_label)} · ${esc(l.tel)}</a><br>Claudia Adorno SRL`;

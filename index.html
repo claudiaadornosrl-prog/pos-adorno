@@ -767,6 +767,10 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .pf-guardar { align-self: flex-start; margin-top: 4px; border: 1.5px solid #7c3aed; background: #f5f3ff; color: #5b21b6; font: inherit; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 12px; cursor: pointer; } .pf-guardar:hover { background: #7c3aed; color: #fff; }
 .cm-t { margin: 0 0 6px; font-size: 13.5px; color: #0f172a; } .cm-f { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 8px 12px; margin: 6px 0; color: #0f172a; font-size: 13.5px; } .cm-cab { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; } .cm-it { color: #334155; font-size: 13px; margin-top: 2px; }
 .cm-bot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; } .cm-f .chip { flex: none; background: #e2e8f0; color: #0f172a; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; } .cm-f .chip.cm-viejo { background: #fde68a; color: #78350f; } .btn.peligro { background: #dc2626; border-color: #dc2626; color: #fff; }
+.cli-lk { color: #1d4ed8; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.cv { color: #0f172a; } .cv h3 { margin: 0 0 4px; } .cv-cab { font-size: 13px; color: #334155; margin-bottom: 8px; } .cv-its { max-height: 46vh; overflow: auto; border: 1.5px solid #bfdbfe; background: #eff6ff; border-radius: 16px; padding: 6px 10px; }
+.cv-it { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #dbeafe; } .cv-it:last-child { border-bottom: 0; } .cv-it img, .cv-it .sin { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex: none; background: #e2e8f0; } .cv-it .d { flex: 1; font-size: 13.5px; } .cv-it small { display: block; color: #475569; } .cv-it .t { font-weight: 700; white-space: nowrap; }
+.cv-fila { display: flex; justify-content: space-between; padding: 4px 4px 0; font-size: 14px; } .cv-fila.tot { font-size: 17px; font-weight: 800; border-top: 1.5px solid #94a3b8; margin-top: 6px; padding-top: 6px; }
 .pf-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 6px 0; } .pf-f label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: #0f172a; grid-column: auto !important; } .pf-f label[style*="flex:2"] { grid-column: span 2 !important; } .pf-f label[style*="flex:1"] { grid-column: 1 / -1 !important; }
 .pf-f input, .pf-f select { width: 100%; box-sizing: border-box; border-radius: 999px; padding: 8px 12px; border: 1.5px solid #94a3b8; background: #fff; color: #0f172a; font: inherit; }
 .et-wrap { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; } @media (max-width: 900px) { .et-wrap { grid-template-columns: 1fr; } }
@@ -5481,14 +5485,29 @@ async function resTraer(gid) {
   let d = null; try { const { data, error } = await sb.rpc('pos_cliente_resumen', { p_globalid: gid }); if (!error) d = data; } catch (e) {}
   if (RES_C.clave !== gid) return; RES_C.d = d || null; vRender();
 }
+// (JP 11-dic) «Última compra» y «Último descuento» son links: abren arriba una ventanita con lo que se llevó en esa compra
+async function cliCompraVer(cual) {
+  const gid = T.cliente && T.cliente.globalid; if (!gid) return;
+  const { data, error } = await sb.rpc('pos_cliente_resumen_items', { p_globalid: gid }); const x = data && data[cual];
+  if (error || !x) { toast('No pude traer esa compra', 'error'); return; }
+  const un = n => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 }), its = x.items || [], lista = its.reduce((t, i) => t + Number(i.cantidad) * Number(i.precio || 0), 0);
+  const d = _dlg(`<div class="cv"><h3>${cual === 'ultima' ? 'Última compra' : 'Último descuento'}</h3>
+    <div class="cv-cab"><b>${fechaAR(String(x.fecha).slice(0, 10))}</b> · ${esc(LOCALES[x.local] || tit(x.local || ''))} · ${esc(x.comp || '')}${x.vendedora ? ' · atendió ' + esc(pila(x.vendedora) || tit(x.vendedora)) : ''}</div>
+    <div class="cv-its">${its.map(i => `<div class="cv-it">${IMGS[i.sku] ? `<img src="${esc(IMGS[i.sku])}" alt="" loading="lazy">` : '<span class="sin"></span>'}<span class="d"><b>${esc(i.sku || '')}</b> ${esc(tit(i.descripcion || ''))}${i.color ? ' · ' + esc(tit(i.color)) : ''}<small>${un(i.cantidad)} × ${plata(i.precio || 0)}</small></span><span class="t">${plata(i.total != null ? i.total : Number(i.cantidad) * Number(i.precio || 0))}</span></div>`).join('') || '<div class="mini">Sin detalle de artículos.</div>'}</div>
+    ${x.pct ? `<div class="cv-fila"><span>Precio de lista</span><span>${plata(lista)}</span></div><div class="cv-fila"><span>Descuento${x.estimado ? ' (aprox.)' : ''}</span><span><b>${pctTxt(x.pct)} %</b></span></div>` : ''}
+    <div class="cv-fila tot"><span>Total</span><span>${plata(x.total)}</span></div></div>
+    <div class="m-foot" style="margin-top:12px">${x.org === 'pos' ? `<button class="btn" id="dlg-ver">Ver el comprobante</button>` : ''}<span class="spacer"></span><button class="btn primary" id="dlg-no">Cerrar</button></div>`);
+  const fin = () => { d.style.display = 'none'; d.innerHTML = ''; }; d.querySelector('#dlg-no').onclick = fin; d.querySelector('#dlg-no').focus();
+  const v = d.querySelector('#dlg-ver'); if (v) v.onclick = () => { fin(); verComprobante(Number(x.cid)); };
+}
 function cliResumen() {
   const el = document.getElementById('v-cli-res'); if (!el) return; const gid = T.cliente && T.cliente.globalid;
   if (!gid) { el.style.display = 'none'; RES_C = { clave: null, d: null }; return; }
   if (RES_C.clave !== gid) { RES_C = { clave: gid, d: null }; resTraer(gid); }
   const d = RES_C.d, u = d && d.ultima, ds = d && d.descuento, p = [], fe = x => fechaAR(String(x || '').slice(0, 10));
-  if (u) p.push('Última compra: <b>' + plata(u.total) + '</b> · ' + fe(u.fecha) + (LOCALES[u.local] ? ' · ' + esc(LOCALES[u.local]) : ''));
+  if (u) p.push('<a href="#" class="cli-lk" onclick="cliCompraVer(\'ultima\');return false" title="Ver qué se llevó">Última compra</a>: <b>' + plata(u.total) + '</b> · ' + fe(u.fecha) + (LOCALES[u.local] ? ' · ' + esc(LOCALES[u.local]) : ''));
   else if (d) p.push('Todavía no tiene compras');
-  if (ds) p.push('Último descuento: <b>' + pctTxt(ds.pct) + ' %</b>' + (ds.estimado ? ' aprox.' : '') + ' · ' + fe(ds.fecha));
+  if (ds) p.push('<a href="#" class="cli-lk" onclick="cliCompraVer(\'descuento\');return false" title="Ver en qué compra fue">Último descuento</a>: <b>' + pctTxt(ds.pct) + ' %</b>' + (ds.estimado ? ' aprox.' : '') + ' · ' + fe(ds.fecha));
   else if (u) p.push('Sin descuentos anteriores');
   el.style.display = p.length ? '' : 'none'; el.innerHTML = p.map(x => '<div>' + x + '</div>').join('');
 }
@@ -7254,7 +7273,7 @@ async function traerComprobante(id) {
     if (r.data && r.data.puntos > 0) { const q = await sb.rpc('crm_puntos_saldo', { p_globalid: c.persona_globalid || c.cliente_globalid, p_prueba: !!c.es_prueba }); const f = Array.isArray(q.data) ? q.data[0] : q.data; puntos = { sumo: r.data.puntos, desde: r.data.disponible_desde, espera: !!r.data.espera_encuesta, saldo: f ? (Number(f.disponible) || 0) + (Number(f.por_liberar) || 0) + (Number(f.por_encuesta) || 0) : null }; }
   } catch (e) {} }
   let encuesta = null;   // (JP 11-dic) toda factura con clienta lleva su encuesta: el código va en el QR del ticket
-  if (c && c.tipo === 'FC' && c.estado === 'emitido' && (c.persona_globalid || c.cliente_globalid) && !c.preview) { try { encuesta = (await sb.rpc('pos_encuesta_ticket', { p_comprobante_id: c.id })).data || null; } catch (e) {} }
+  if (c && c.tipo === 'FC' && c.estado === 'emitido' && !c.preview) { try { encuesta = (await sb.rpc('pos_encuesta_ticket', { p_comprobante_id: c.id })).data || null; } catch (e) {} }
   return { c, det: det || [], pagos: pagos || [], rel, sena_items, sena_de, vales, remito, puntos, encuesta };
 }
 function ticketHTML(x) {
@@ -7675,7 +7694,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=305"></script>
+<script src="manual.js?v=306"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
