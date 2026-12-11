@@ -5505,9 +5505,9 @@ function cliResumen() {
   if (!gid) { el.style.display = 'none'; RES_C = { clave: null, d: null }; return; }
   if (RES_C.clave !== gid) { RES_C = { clave: gid, d: null }; resTraer(gid); }
   const d = RES_C.d, u = d && d.ultima, ds = d && d.descuento, p = [], fe = x => fechaAR(String(x || '').slice(0, 10));
-  if (u) p.push('<a href="#" class="cli-lk" onclick="cliCompraVer(\'ultima\');return false" title="Ver qué se llevó">Última compra</a>: <b>' + plata(u.total) + '</b> · ' + fe(u.fecha) + (LOCALES[u.local] ? ' · ' + esc(LOCALES[u.local]) : ''));
+  if (u) p.push('<a href="#" class="cli-lk" onclick="event.stopPropagation();cliCompraVer(\'ultima\');return false" title="Ver qué se llevó">Última compra</a>: <b>' + plata(u.total) + '</b> · ' + fe(u.fecha) + (LOCALES[u.local] ? ' · ' + esc(LOCALES[u.local]) : ''));
   else if (d) p.push('Todavía no tiene compras');
-  if (ds) p.push('<a href="#" class="cli-lk" onclick="cliCompraVer(\'descuento\');return false" title="Ver en qué compra fue">Último descuento</a>: <b>' + pctTxt(ds.pct) + ' %</b>' + (ds.estimado ? ' aprox.' : '') + ' · ' + fe(ds.fecha));
+  if (ds) p.push('<a href="#" class="cli-lk" onclick="event.stopPropagation();cliCompraVer(\'descuento\');return false" title="Ver en qué compra fue">Último descuento</a>: <b>' + pctTxt(ds.pct) + ' %</b>' + (ds.estimado ? ' aprox.' : '') + ' · ' + fe(ds.fecha));
   else if (u) p.push('Sin descuentos anteriores');
   el.style.display = p.length ? '' : 'none'; el.innerHTML = p.map(x => '<div>' + x + '</div>').join('');
 }
