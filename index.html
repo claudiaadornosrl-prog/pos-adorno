@@ -986,6 +986,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .totales input { border: 1px solid var(--border); border-radius: 6px; padding: 3px 4px; font-family: inherit; }
 .v-prof { max-width: 220px; border-radius: 999px; padding: 7px 12px; border: 1.5px solid #60a5fa; background: #dbeafe; color: #0f172a; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .v-prof.con { background: #1d4ed8; border-color: #1d4ed8; color: #fff; } .v-prof option { background: #fff; color: #0f172a; font-weight: 400; }
 .v-prof-det { margin-top: 10px; padding: 9px 14px; border-radius: 16px; border: 1.5px solid #60a5fa; background: #dbeafe; color: #0f172a; font-size: 14px; } .v-prof-det .ac { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #1d4ed8; color: #fff; font-weight: 600; font-size: 13px; } .v-prof-det .ob { margin-top: 4px; font-size: 13.5px; white-space: pre-wrap; }
+.gift-web.on { background: #dbeafe; border: 1.5px solid #60a5fa; border-radius: 16px; padding: 8px 12px; color: #0f172a; }
 .acciones { display: flex; gap: 8px; align-items: center; margin-top: 10px; } .acciones input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 14px; }
 .btn-cobrar { display: flex; align-items: center; gap: 8px; background: var(--primary); color: white; border: none; border-radius: 10px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .btn-cobrar:disabled { opacity: .4; cursor: default; } .btn-cobrar .ico { width: 22px; height: 22px; }
@@ -3980,7 +3981,11 @@ async function vGiftCardCod(v) {
   if (error || !data || !data.ok) { T.gift.card_err = error ? error.message.replace(/^.*?: /, '') : (data && data.motivo) || 'Esa card no se puede usar'; sonar('menos'); pinta(); return; }
   CARD_PRECIO = Number(data.precio) || CARD_PRECIO; T.gift.card = data.sku; T.items.push(cardItem()); sonar('mas'); pinta();
 }
-function vGiftQuitar() { if (!T.gift) return; T.gift = null; T.items = []; vTipo('FC', 'B'); vRender(); }
+function vGiftQuitar() { if (!T.gift) return; const eraWeb = T.gift.web; T.gift = null; T.items = []; vTipo('FC', 'B'); if (eraWeb) pMontar(); vRender(); }
+// (JP 11-dic) Oficina: la gift card que se vendió en la web. Sale nuestra gift card y se le asocia el código que pasa Familia García:
+// los dos códigos apuntan al mismo saldo. Ya está cobrada por la página: solo se ofrecen los medios de la tienda web.
+const giftWebOn = () => LOCAL === 'oficina' && !!(T.gift && T.gift.web);
+function vGiftWeb(on) { if (!T.gift) return; T.gift.web = !!on; if (!on) T.gift.fg = ''; pMontar(); vRender(); if (on) setTimeout(() => { const i = document.getElementById('gift-fg'); if (i) i.focus(); }, 50); }
 function vGiftSet(k, v) { if (!T.gift) return; T.gift[k] = k === 'mostrar_importe' ? !!v : v; if (k === 'mostrar_importe') vRender(); }
 function giftHTML() {
   if (!T.gift) return '';
@@ -3990,6 +3995,7 @@ function giftHTML() {
     <div class="gift-f"><input value="${esc(g.contacto)}" placeholder="Mail o WhatsApp de quien la recibe (si va vacío, no se manda nada)" oninput="vGiftSet('contacto',this.value)" style="flex:2"></div>
     <div class="gift-f"><input value="${esc(g.mensaje)}" maxlength="220" placeholder="Dedicatoria (opcional) · «¡Feliz cumple! Elegí lo que más te guste»" oninput="vGiftSet('mensaje',this.value)" style="flex:2"></div>
     <div class="gift-f mini"><label class="cli-chk"><input type="checkbox"${g.mostrar_importe ? ' checked' : ''} onchange="vGiftSet('mostrar_importe',this.checked)"> Mostrar el importe en la tarjeta</label><span>Sin tildar, el regalo no dice el precio: quien la recibe ve su saldo con el link.</span></div>
+    ${LOCAL === 'oficina' ? `<div class="gift-f mini gift-web${g.web ? ' on' : ''}"><label class="cli-chk"><input type="checkbox"${g.web ? ' checked' : ''} onchange="vGiftWeb(this.checked)"> <b>Venta de la web</b> · gift card de Familia García</label>${g.web ? `<input id="gift-fg" value="${esc(g.fg || '')}" maxlength="40" autocomplete="off" placeholder="Código que pasó Familia García" oninput="vGiftSet('fg',this.value)" title="Queda asociado a nuestra gift card: la caja acepta cualquiera de los dos códigos" style="flex:1">` : '<span>Tildalo si la gift card se vendió por la página: se le asocia el código de Familia García.</span>'}</div>` : ''}
     <div class="gift-f mini"><label class="cli-chk"><input type="checkbox"${g.card_on ? ' checked' : ''} onchange="vGiftCard(this.checked)"> Se lleva la <b>card física</b> (+ ${plata(CARD_PRECIO)})</label>${g.card_on ? `<input id="gift-card" inputmode="numeric" maxlength="8" value="${esc(g.card_cod || '')}" placeholder="Código de la card: 8 números" oninput="vGiftCardCod(this.value)" style="flex:0 0 230px">${g.card ? '<span class="chip green">✔ card ' + esc(g.card) + ' lista</span>' : g.card_err ? '<span class="chip red">✖ ' + esc(g.card_err) + '</span>' : '<span>Escaneá o escribí el código que tiene impreso la card.</span>'}` : `<span>Por defecto la gift card es digital. Con card física se cobran ${plata(CARD_PRECIO)} más, que se le suman al saldo si después devuelven la card.</span>`}</div></div>`;
 }
 
@@ -5626,7 +5632,7 @@ function preguntarCliente() {
 const MEDIO_ICO = { efectivo_usd: '💵', efectivo: '💵', mp_point: '📱', mp_qr: '🔳', tarjeta: '💳', link: '🔗', transferencia: '🏦', vale: '🎟️', cc: '📒', mp_point_ni: '📱', mp_qr_ni: '🔳' };
 const mIco = k => MEDIO_ICO[k] || '💰';
 // (JP 6-nov) En el comprobante X rojo (manual, sin el tilde Presupuesto) la única forma de pago es efectivo (pesos o dólares)
-function pMedios() { return MEDIOS.filter(m => (!m.solo_oficina || LOCAL === 'oficina') && !m.clave.endsWith('_ni') && !m.clave.startsWith('web_') && !(T.tipo === 'MA' && !T.gift && m.clave !== 'efectivo' && m.clave !== 'efectivo_usd')); }
+function pMedios() { if (giftWebOn()) return MEDIOS.filter(m => m.clave.startsWith('web_')); return MEDIOS.filter(m => (!m.solo_oficina || LOCAL === 'oficina') && !m.clave.endsWith('_ni') && !m.clave.startsWith('web_') && !(T.tipo === 'MA' && !T.gift && m.clave !== 'efectivo' && m.clave !== 'efectivo_usd')); }
 // Point y QR tienen variante No integrado (clave + '_ni'): se elige con la pastilla partida al lado, Integrado por defecto
 const pTieneNI = k => !!k && MEDIOS.some(x => x.clave === k + '_ni');
 function pMontar() { document.getElementById('v-pagos').innerHTML = ''; pAgregar(); }
@@ -5664,6 +5670,7 @@ function pSeg(btn) { const seg = btn.closest('.seg'); seg.querySelectorAll('butt
 function pQuitar(btn) { const box = document.getElementById('v-pagos'); btn.closest('.medio').remove(); if (!box.children.length) pAgregar(); pRender(); }
 function pLimpiar() { pMontar(); }
 async function emitirTicket() {
+  if (giftWebOn() && valeNorm(T.gift.fg || '').length < 4) { toast('Falta el código que pasó Familia García', 'error'); const i = document.getElementById('gift-fg'); if (i) i.focus(); return; }
   if (promoClave() !== _prKey || _prProm) { const antes = vTotales().tot; await promoAhora(); if (Math.abs(vTotales().tot - antes) > 0.5) { vRender(); toast('Cambiaron las promociones del ticket: revisá el total y el pago, y volvé a tocar Emitir', 'error'); return; } }
   const t = vTotales(); if (!T.items.length) return;
   if (await vetoFrena()) return;
@@ -6050,7 +6057,7 @@ async function valeConsultar(row) {
   if (error) { row.dataset.valeErr = error.message.replace(/^.*?: /, ''); pRender(); return; }
   if (!data.ok && cod.length < 14 && !esCard && !esWeb) { pRender(); return; }   // otro formato (de la web): si no existe, no se marca mientras tipea
   if (!data.ok) { row.dataset.valeErr = esCard ? 'Esa card física no está asociada a ninguna gift card vigente' : (data.motivo || 'No existe ese código'); sonar('menos'); pRender(); return; }
-  if (esCard) { ref.value = data.codigo; return valeConsultar(row); }   // sigue con el código de la gift card
+  if (esCard || data.alias) { ref.value = data.codigo; return valeConsultar(row); }   // card física o código de Familia García: sigue con el código de nuestra gift card   // sigue con el código de la gift card
   if (data.estado === 'anulado') { row.dataset.valeErr = `${cod} está anulado${data.anulado_motivo ? ' (' + data.anulado_motivo + ')' : ''}`; sonar('menos'); pRender(); return; }
   if ((data.estado === 'usado' || Number(data.saldo) <= 0) && !data.card_pendiente) { const u = data.ultimo_uso, uw = data.web_uso; row.dataset.valeErr = `${cod} ya se usó entero${u ? ' el ' + fechaAR(u.fecha) + ' en ' + (LOCALES[u.local] || u.local) + ' (Factura ' + u.letra + ' ' + u.numero + ')' : uw ? ' en la web (pedido ' + uw.nro + (uw.fecha ? ' del ' + fechaAR(uw.fecha) : '') + ')' : ''}`; sonar('menos'); pRender(); return; }
   // ya hay otro renglón con el mismo código → no se usa dos veces en el mismo ticket
@@ -6638,11 +6645,18 @@ async function emitir(esNC) {
   const giftInfo = T.gift ? { ...T.gift } : null; const ncPara = esNC && T.cliente ? T.cliente.nombre : null; const valeImp = esNC ? (pagos.find(x => x.medio === 'vale') || {}).importe : r2(t.tot - (giftInfo && giftInfo.card ? CARD_PRECIO : 0));
   espEmitida(data.id, esNC);
   vVaciar(); if (eraRE) cargarRemitos();
+  if (data.vale_codigo && giftInfo && giftInfo.web && LOCAL === 'oficina') { const r = await sb.rpc('pos_vale_fg_asociar', { p_codigo: data.vale_codigo, p_codigo_fg: giftInfo.fg });
+    if (r.error) toast('La gift card ' + data.vale_codigo + ' salió, pero NO quedó asociado el código de Familia García: ' + r.error.message.replace(/^.*?: /, '') + '. Asocialo desde Vales.', 'error'); else toast('Código de Familia García ' + r.data.codigo_fg + ' asociado a ' + data.vale_codigo, 'success'); }
   if (data.vale_codigo) valeModal(data.vale_codigo, valeCont, { id: data.id, importe: valeImp, para: giftInfo ? giftInfo.para : ncPara, de_parte: giftInfo ? giftInfo.de_parte : null }, esNC, valeWaN); else { await verComprobante(data.id, true); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
 }
 
 // ═══ Vales y gift cards (pestaña) ═══
 let _vlQ; function vlDebounce() { clearTimeout(_vlQ); _vlQ = setTimeout(cargarVales, 500); }
+async function vlFg(codigo, actual) {
+  const c = await pedirTexto('Código de la gift card de Familia García para asociar a ' + codigo + ' (los dos códigos usan el mismo saldo):', actual || ''); if (c == null) return;
+  const { data, error } = await sb.rpc('pos_vale_fg_asociar', { p_codigo: codigo, p_codigo_fg: c }); if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
+  toast(data.codigo_fg ? 'Asociado: ' + data.codigo_fg + ' → ' + codigo : 'Se quitó el código de Familia García de ' + codigo, 'success'); cargarVales();
+}
 async function cargarVales() {
   const q = document.getElementById('vl-q').value.trim(); const est = document.getElementById('vl-estado').value; const tipo = document.getElementById('vl-tipo').value;
   let qq = sb.from('pos_vales').select('*, comprobante:comprobante_id(tipo,letra,punto_venta,numero,fecha)').order('id', { ascending: false }).limit(300);
@@ -6656,11 +6670,11 @@ async function cargarVales() {
     lista.map(v => { const c = v.comprobante; return `<tr class="${v.estado === 'anulado' ? 'dim' : ''}">
       <td><span class="code">${esc(v.codigo)}</span><div class="mini">${v.origen === 'web' ? '🌐 Gift card web' : v.tipo === 'gift' ? '🎁 Gift card' : '🎟 Vale de cambio'} · ${v.origen === 'web' ? 'claudiaadorno.com' : esc(LOCALES[v.local] || v.local)} · ${new Date(v.creado_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div></td>
       <td>${esc(v.para_nombre || '')}${v.de_parte ? '<div class="mini">de parte de ' + esc(v.de_parte) + '</div>' : ''}${v.mensaje ? '<div class="mini" title="' + esc(v.mensaje) + '">«' + esc(v.mensaje.slice(0, 40)) + (v.mensaje.length > 40 ? '…' : '') + '»</div>' : ''}</td>
-      <td class="mini">${v.origen === 'web' ? 'Pedido web ' + v.web_nro : c ? `<a href="#" onclick="verComprobante(${v.comprobante_id});return false">${TIPO_NOM[c.tipo]} ${c.letra} ${fmtNum(c.punto_venta, c.numero)}</a>` : ''}</td>
+      <td class="mini">${v.codigo_fg ? '<div title="Código de Familia García asociado">🌐 ' + esc(v.codigo_fg) + '</div>' : ''}${v.origen === 'web' ? 'Pedido web ' + v.web_nro : c ? `<a href="#" onclick="verComprobante(${v.comprobante_id});return false">${TIPO_NOM[c.tipo]} ${c.letra} ${fmtNum(c.punto_venta, c.numero)}</a>` : ''}</td>
       <td class="num">${plata(v.importe)}</td>
       <td class="num">${v.estado === 'anulado' ? '<span class="chip red" title="' + esc(v.anulado_motivo || '') + '">Anulado</span>' : v.estado === 'usado' ? '<span class="chip blue">Usado</span>' : '<span class="chip green">' + plata(v.saldo) + '</span>'}</td>
       <td class="mini">${v.contacto ? esc(v.contacto) + '<br>' : ''}${v.origen === 'web' ? 'el código lo manda la web' : v.canal === 'mail' ? (v.mail_enviado_at ? '✔ mail enviado' : v.mail_error ? '<span class="chip red" title="' + esc(v.mail_error) + '">mail no salió</span>' : 'mail pendiente') : v.canal === 'wa' ? 'por WhatsApp' : 'sin envío'}</td>
-      <td class="acc"><button class="btn ico" onclick="vlUsos(${v.id},'${v.codigo}')" title="En qué compras se usó" aria-label="Usos">${_i('ver')}</button>${v.origen === 'web' ? '' : `<button class="btn ico" onclick="vlReenviar('${v.codigo}','${esc(v.contacto || '')}')" title="Reenviar (mail o WhatsApp)" aria-label="Reenviar">${_i('mail')}</button><a class="btn ico" href="${GIFT_URL}${v.codigo}" target="_blank" rel="noopener" title="Ver la tarjeta" aria-label="Tarjeta">${_i('pdf')}</a>`}${puedeAnular && v.estado === 'vigente' ? `<button class="btn ico" onclick="vlAnular('${v.codigo}')" title="Anular este vale" aria-label="Anular">${_i('x')}</button>` : ''}</td></tr>`; }).join('') + '</tbody></table>' : '<div class="empty">No hay vales con ese filtro.</div>';
+      <td class="acc"><button class="btn ico" onclick="vlUsos(${v.id},'${v.codigo}')" title="En qué compras se usó" aria-label="Usos">${_i('ver')}</button>${v.origen === 'web' ? '' : `<button class="btn ico" onclick="vlReenviar('${v.codigo}','${esc(v.contacto || '')}')" title="Reenviar (mail o WhatsApp)" aria-label="Reenviar">${_i('mail')}</button><a class="btn ico" href="${GIFT_URL}${v.codigo}" target="_blank" rel="noopener" title="Ver la tarjeta" aria-label="Tarjeta">${_i('pdf')}</a>`}${LOCAL === 'oficina' && v.tipo === 'gift' && v.origen !== 'web' && v.estado !== 'anulado' ? `<button class="btn chico" onclick="vlFg('${v.codigo}','${esc(v.codigo_fg || '')}')" title="Asociar el código de la gift card de Familia García (venta de la web)">${v.codigo_fg ? 'Cambiar cód. web' : 'Asociar cód. web'}</button>` : ''}${puedeAnular && v.estado === 'vigente' ? `<button class="btn ico" onclick="vlAnular('${v.codigo}')" title="Anular este vale" aria-label="Anular">${_i('x')}</button>` : ''}</td></tr>`; }).join('') + '</tbody></table>' : '<div class="empty">No hay vales con ese filtro.</div>';
 }
 async function vlUsos(id, codigo) {
   const [{ data }, { data: web }] = await Promise.all([sb.from('pos_vales_usos').select('importe,usado_at,local,comprobante_id,comprobante:comprobante_id(tipo,letra,punto_venta,numero,fecha)').eq('vale_id', id).order('id'),
@@ -7706,7 +7720,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=309"></script>
+<script src="manual.js?v=310"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
