@@ -984,6 +984,8 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .totales .fila { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 14px; } .totales .fila.total { font-size: 22px; font-weight: 700; color: var(--primary-dark); }
 .totales #v-arts-fila { font-size: 14px; font-weight: 700; color: var(--text, #111827); } .totales #v-arts-fila b { font-weight: 800; } .totales #v-arts-fila { -webkit-text-stroke: .5px currentColor; }   /* la tipografía no trae negrita real: se engrosa el trazo */
 .totales input { border: 1px solid var(--border); border-radius: 6px; padding: 3px 4px; font-family: inherit; }
+.v-prof { max-width: 220px; border-radius: 999px; padding: 7px 12px; border: 1.5px solid #60a5fa; background: #dbeafe; color: #0f172a; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .v-prof.con { background: #1d4ed8; border-color: #1d4ed8; color: #fff; } .v-prof option { background: #fff; color: #0f172a; font-weight: 400; }
+.v-prof-det { margin-top: 10px; padding: 9px 14px; border-radius: 16px; border: 1.5px solid #60a5fa; background: #dbeafe; color: #0f172a; font-size: 14px; } .v-prof-det .ac { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #1d4ed8; color: #fff; font-weight: 600; font-size: 13px; } .v-prof-det .ob { margin-top: 4px; font-size: 13.5px; white-space: pre-wrap; }
 .acciones { display: flex; gap: 8px; align-items: center; margin-top: 10px; } .acciones input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 14px; }
 .btn-cobrar { display: flex; align-items: center; gap: 8px; background: var(--primary); color: white; border: none; border-radius: 10px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .btn-cobrar:disabled { opacity: .4; cursor: default; } .btn-cobrar .ico { width: 22px; height: 22px; }
@@ -1168,10 +1170,11 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="pagos-tk"><div class="mini" id="v-pagos-lb">Forma de pago</div><div class="medios" id="v-pagos"></div>
             <div class="fila"><span>Pagado</span><b id="p-pagado">$ 0</b></div><div class="fila falta"><span id="p-falta-lb">Falta</span><b id="p-falta">$ 0</b></div></div>
           </div>
+          <div class="v-prof-det" id="v-prof-det" style="display:none"></div>
           <div class="acciones">
             <button class="btn ico" onclick="vVaciar()" title="Vaciar el ticket" aria-label="Vaciar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             <input id="v-obs" placeholder="Observación (opcional)">
-            <select id="v-prof" title="Profesional (decorador, arquitecto, diseñador) que trajo al cliente. Queda anotado adentro del sistema: no sale en el ticket, la factura ni el mail." style="max-width:210px;border-radius:999px;padding:6px 10px;border:1px solid var(--border)"><option value="">Sin profesional</option></select>
+            <select id="v-prof" title="Profesional (decorador, arquitecto, diseñador) que trajo al cliente. Queda anotado adentro del sistema: no sale en el ticket, la factura ni el mail." class="v-prof" onchange="profSel()"><option value="">Sin profesional</option></select>
             <label class="mini cli-chk" id="v-chk-pr" style="display:none" title="Tildado es un presupuesto; sin tildar, comprobante manual"><input type="checkbox" id="v-chk-pr-in" onchange="vTipo(this.checked ? 'PR' : 'MA','X')"> Presupuesto</label>
             <label class="mini cli-chk" id="v-dias-lb" style="display:none" title="Cuántos días corridos se le respeta el precio al cliente. Sale escrito en el comprobante.">Respetar el precio <input id="v-dias" inputmode="numeric" autocomplete="off" value="" placeholder="¿?" oninput="this.classList.remove('falta');diasHasta()" style="width:52px;text-align:center;border-radius:999px;padding:3px 4px;border:1px solid #7dd3fc;background:#e0f2fe;color:#0369a1;font-weight:700"> días corridos <b id="v-dias-hasta" style="color:#0369a1"></b></label>
             <button class="btn pre-btn" id="v-pre" style="display:none" onclick="rmPreGuardar()" title="Guardar sin emitir: queda en Remitos → Pre-remitos para seguir armándolo. No es un remito oficial: no lleva número ni mueve stock"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>Guardar pre-remito</span></button>
@@ -4334,7 +4337,7 @@ function a4HTML(x) {
     return `<div class="a4"><div class="panel">${side}<div class="main">${(c.es_prueba || (c.preview && MODO === 'prueba')) ? `<div style="${FRANJA_PRUEBA}font-size:9.5pt;padding:2mm 4mm;margin-bottom:4mm">PRUEBA · SIN VALOR FISCAL</div>` : ''}<div class="n">${esc(titulo)}</div><div class="nro">${nroK}</div><div class="sep"></div><div class="et2">${esc(enc)}${k > 1 ? ' · continuación' : ''}</div>${pg.map(item).join('')}<div class="tot">${ult ? tot + contacto : ''}${ult ? '' : `<div class="cont">continúa en la hoja ${k + 1} →</div>`}${n > 1 ? `<div class="hoja">Hoja ${k} de ${n}</div>` : ''}</div></div></div></div>`; }).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><style>${A4_CSS}</style></head><body>${hojas}<script>for (const img of document.querySelectorAll('img.qr')) { try { const q = qrcode(0, 'M'); q.addData(img.dataset.qr); q.make(); img.src = q.createDataURL(3, 0); } catch (e) {} }<\/script></body></html>`;
 }
-function vVaciar() { espSoltar(); { const ps = document.getElementById('v-prof'); if (ps) ps.value = ''; } DNI_ESC = null; T.persona = null; PER_PREV = null; PTS.clave = null; PTS.saldo = null; T.puntos = 0; T.ptsQuiere = false; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
+function vVaciar() { espSoltar(); { const ps = document.getElementById('v-prof'); if (ps) { ps.value = ''; profSel(); } } DNI_ESC = null; T.persona = null; PER_PREV = null; PTS.clave = null; PTS.saldo = null; T.puntos = 0; T.ptsQuiere = false; T.sinMail = false; T.ncOrd = null; T.ncMp = null; T.dtoE = false; T.precioAut = undefined; T.envioAut = undefined; T.envioAutP = 0; T.items = []; T.pend = 0; vPend(); T.cliente = null; T.canal = 'mail'; T.presu_id = null; T.modif = null; T.sin_cliente = false; T.nc_de = null; T.sena = null; T.sena_usar = null; T.gift = null; T.remito = null; T.re_destino = null; T.re_modo = null; T.re_pedidos = null; T.preremito_id = null; const rd = document.getElementById('v-re-dir'); if (rd) { rd.value = ''; document.getElementById('v-re-prov').value = ''; document.getElementById('v-re-prov-cuit').value = ''; document.getElementById('v-re-prov-msg').textContent = ''; document.getElementById('v-re-cot').value = ''; T.re_prov = null; document.getElementById('v-re-bultos').value = ''; document.getElementById('v-re-transp').value = ''; document.getElementById('v-re-nota').value = ''; } dMontar(); document.getElementById('v-obs').value = ''; pLimpiar(); vTipo('FC', 'B'); }
 // Pastillas: una por tipo; la letra (B/A) sale sola del cliente o de la factura que se devuelve y se muestra en el texto
 function vPils() {
   // Manual vive adentro de la pastilla Presupuesto: abajo, junto a la observación, el tilde "Presupuesto" (sin tildar = manual)
@@ -7501,10 +7504,17 @@ const PF = { lista: [], puede: false, ok: false };
 const PF_TIPO = { decorador: 'Decorador/a', arquitecto: 'Arquitecto/a', disenador: 'Diseñador/a', otro: 'Otro' }, PF_DEV = { vale: 'Vale de cambio', efectivo: 'Efectivo', transferencia: 'Transferencia', a_convenir: 'A convenir' };
 const pfAcuerdo = p => `${String(Number(p.porcentaje)).replace('.', ',')} % del ${p.base === 'neto' ? 'neto sin IVA' : 'total'} · ${PF_DEV[p.devolucion] || p.devolucion}${p.con_nc ? ' · con nota de crédito' : ''}`;
 const pfSaldo = p => Math.round((Number(p.generado) - Number(p.devuelto)) * 100) / 100;
+// (JP 11-dic) al elegir el profesional en el ticket se ve su acuerdo y la observación (solo en pantalla: no sale en ningún comprobante)
+function profSel() {
+  const s = document.getElementById('v-prof'), el = document.getElementById('v-prof-det'); if (!s || !el) return;
+  const p = PF.lista.find(x => x.id === Number(s.value));
+  s.classList.toggle('con', !!p); el.style.display = p ? '' : 'none';
+  el.innerHTML = p ? `<b>${esc(p.nombre)}</b> · ${PF_TIPO[p.tipo] || ''}<span class="ac">${esc(pfAcuerdo(p))}</span>${p.acuerdo ? `<div class="ob">${esc(p.acuerdo)}</div>` : ''}` : '';
+}
 async function profTraer() {
   const { data, error } = await sb.rpc('pos_profesionales_listar'); if (error || !data) return false;
   PF.lista = data.lista || []; PF.puede = !!data.puede_cargar; PF.ok = true;
-  const s = document.getElementById('v-prof'); if (s) { const v = s.value; s.innerHTML = '<option value="">Sin profesional</option>' + PF.lista.filter(p => p.activo).map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join(''); s.value = v; }
+  const s = document.getElementById('v-prof'); if (s) { const v = s.value; s.innerHTML = '<option value="">Sin profesional</option>' + PF.lista.filter(p => p.activo).map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join(''); s.value = v; profSel(); }
   return true;
 }
 async function cargarProf() { await profTraer(); document.getElementById('pf-nuevo').style.display = PF.puede ? '' : 'none'; profRender(); }
@@ -7696,7 +7706,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=308"></script>
+<script src="manual.js?v=309"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
