@@ -5525,12 +5525,12 @@ function cliTope() {
   if (pct <= 0 && !hot) { el.style.display = 'none'; return; }   // (JP 4-dic) si no tiene descuento, no se muestra nada
   if (hot) {
     const m = hotelMin(), falta = m ? Math.max(0, r2(m - hotelSub())) : 0, usd = 'USD ' + HOTEL.usd.toLocaleString('es-AR') + ' + IVA';
-    if (h) el.innerHTML = '<b>Descuento hasta ' + pctTxt(pct) + ' %</b><span class="mini">hotel · la compra pasa ' + usd + '</span>';
-    else el.innerHTML = (own > 0 ? '<b>Descuento hasta ' + pctTxt(own) + ' %</b>' : '<b>Hotel: ' + HOTEL.pct + ' % desde ' + usd + '</b>') + '<span class="mini">' + (m ? (own > 0 ? HOTEL.pct + ' % de hotel desde ' + plata(m) + ' · ' : 'hoy son ' + plata(m) + ' · ') + (T.items.length ? 'le faltan ' + plata(falta) : 'con IVA') : 'falta la cotización del dólar') + '</span>';
+    if (h) el.innerHTML = '<b>Hasta ' + pctTxt(pct) + ' %</b><span class="mini">hotel · la compra pasa ' + usd + '</span>';
+    else el.innerHTML = (own > 0 ? '<b>Hasta ' + pctTxt(own) + ' %</b>' : '<b>Hotel: ' + HOTEL.pct + ' % desde ' + usd + '</b>') + '<span class="mini">' + (m ? (own > 0 ? HOTEL.pct + ' % de hotel desde ' + plata(m) + ' · ' : 'hoy son ' + plata(m) + ' · ') + (T.items.length ? 'le faltan ' + plata(falta) : 'con IVA') : 'falta la cotización del dólar') + '</span>';
     el.title = 'Hoteles: ' + HOTEL.pct + ' % de descuento si la compra (precio de lista, con IVA) supera ' + usd + (m ? ' = ' + plata(m) + ' al dólar de hoy (' + plata(TC.tc) + ').' : '. Falta la cotización del dólar en Ajustes.');
     el.style.display = ''; return;
   }
-  el.innerHTML = '<b>Descuento hasta ' + pctTxt(pct) + ' %</b>' + (f.falta != null && Number(f.proximo_pct) > pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
+  el.innerHTML = '<b>Hasta ' + pctTxt(pct) + ' %</b>' + (f.falta != null && Number(f.proximo_pct) > pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
   const aMano = f.especial_pct != null && Number(f.especial_pct) >= pct;   // tope cargado a mano en Clientes (Descuento máximo)
   el.title = aMano ? 'Tiene un descuento especial cargado a mano: hasta ' + pctTxt(pct) + ' %.' : 'Compró ' + plata(f.gastado) + ' en los últimos ' + (f.dias || 360) + ' días. Por eso se le puede hacer hasta ' + pctTxt(pct) + ' % de descuento.';
   el.style.display = '';
@@ -5572,13 +5572,15 @@ function topeFila(t) {
 function cliPuntos() {
   const el = document.getElementById('v-cli-pts'); if (!el) return;
   const gid = ptsGid();   // con una empresa y su clienta cargada, los puntos son de la clienta
-  if (!gid || !ptsOn()) { el.style.display = 'none'; PTS.clave = null; PTS.saldo = null; return; }
+  // (JP 11-dic) el saldo se muestra en cualquier local (también Oficina); sumar y usar sigue siendo solo en los locales del programa
+  const ptsVer = !!(PTS.cfg && (PTS.cfg.activo || MODO === 'prueba'));
+  if (!gid || !ptsVer) { el.style.display = 'none'; PTS.clave = null; PTS.saldo = null; return; }
   const clave = gid + '|' + MODO + '|' + LOCAL;
   if (PTS.clave !== clave) { PTS.clave = clave; PTS.saldo = null; ptsTraer(gid, clave); }   // una sola consulta por clienta; si falla no reintenta en cada tecla
   const s = PTS.saldo; if (!s) { el.style.display = 'none'; return; }
   const disp = Number(s.disponible) || 0, lib = Number(s.por_liberar) || 0, vp = Number(s.valor_punto) || 1;
   const f = s.proximo_vence ? String(s.proximo_vence).slice(0, 10).split('-').reverse().join('/') : '';
-  el.title = (disp ? 'Tiene ' + ptsNum(disp) + ' puntos para usar' + (vp === 1 ? '' : ' (' + plata(disp * vp) + ')') + '.' : 'Todavía no tiene puntos para usar.') + (lib ? ' Otros ' + ptsNum(lib) + ' son de compras de esta semana: se liberan a los 7 días.' : '') + (f && s.proximo_vence_puntos ? ' El ' + f + ' vencen ' + ptsNum(s.proximo_vence_puntos) + '.' : '');
+  el.title = (disp ? 'Tiene ' + ptsNum(disp) + ' puntos para usar' + (vp === 1 ? '' : ' (' + plata(disp * vp) + ')') + '.' : 'Todavía no tiene puntos para usar.') + (lib ? ' Otros ' + ptsNum(lib) + ' son de compras de esta semana: se liberan a los 7 días.' : '') + (f && s.proximo_vence_puntos ? ' El ' + f + ' vencen ' + ptsNum(s.proximo_vence_puntos) + '.' : '') + (ptsOn() ? '' : ' En este local no se suman ni se usan puntos.');
   el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><b>' + ptsNum(disp) + '</b> ' + (disp === 1 ? 'punto' : 'puntos') + (lib ? '<span class="pts-lib">+ ' + ptsNum(lib) + ' por liberar</span>' : '');
   const usa = T.ptsQuiere || Number(T.puntos) > 0, btn = ptsBase();
   el.classList.toggle('con-btn', btn);
@@ -7694,7 +7696,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=307"></script>
+<script src="manual.js?v=308"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
