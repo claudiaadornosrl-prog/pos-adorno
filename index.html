@@ -1840,7 +1840,7 @@ function prRender() {
   if (q) v = v.filter(p => coincide(q, [p.nombre, prQue(p), prAlcT(p), prCuando(p), prLocs(p), p.creado_por, p.autorizado_por].join(' '), []));
   document.getElementById('pr-stat').textContent = v.length + (v.length === 1 ? ' promoción' : ' promociones');
   box.innerHTML = v.length ? `<table class="pr-t"><thead><tr><th>Promoción</th><th>A qué artículos</th><th>Cuándo y dónde</th><th>Estado</th><th class="num">Usos</th><th></th></tr></thead><tbody>${v.map(p => { const e = prEstado(p);
-    return `<tr><td><a href="#" onclick="prAbrir(${p.id});return false" title="Abrir la promoción"><b>${esc(p.nombre)}</b></a><div class="pr-que">${PROMO_IC}${esc(prQue(p))}</div></td>
+    return `<tr><td><a href="#" onclick="prAbrir(${p.id});return false" title="Abrir la promoción"><b>${esc(p.nombre)}</b></a><div class="pr-que">${PROMO_IC}${esc(prQue(p))}${p.acepta_descuento ? ' · acepta descuento general' : ''}</div></td>
       <td class="mini">${esc(prAlcT(p))}</td><td class="mini">${esc(prCuando(p))}<div>${esc(prLocs(p))}</div></td>
       <td><span class="chip pr-${e.k}">${e.t}</span></td><td class="num" title="Comprobantes emitidos con esta promoción">${p.usos || ''}</td>
       <td class="acc">${ed && !p.baja_at ? `<button class="btn ico" onclick="prPausa(${p.id})" title="${p.activa ? 'Pausar: deja de aplicarse hasta que la reactives' : 'Reactivar'}" aria-label="${p.activa ? 'Pausar' : 'Reactivar'}">${p.activa ? PR_IC.pausa : PR_IC.play}</button>` : ''}${ed ? `<button class="btn ico" onclick="prAbrir(${p.id},true)" title="Duplicar: arma una nueva con estos datos" aria-label="Duplicar">${PR_IC.copia}</button>` : ''}${ed && !p.baja_at ? `<button class="btn ico" onclick="prBaja(${p.id})" title="Dar de baja" aria-label="Dar de baja">${PR_IC.baja}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>`
@@ -1879,6 +1879,7 @@ function prForm() {
         <div class="pr-sec"><span class="pr-lb">Horario</span><input type="time" class="pr-in" value="${String(f.hora_desde || '').slice(0, 5)}" onchange="PR.f.hora_desde=this.value"> a <input type="time" class="pr-in" value="${String(f.hora_hasta || '').slice(0, 5)}" onchange="PR.f.hora_hasta=this.value"><span class="mini">vacío = todo el día</span></div>`)}
       ${blk(5, 'donde', 'Dónde y estado', `<div class="pr-sec"><span class="pr-lb">Locales</span>${Object.keys(LOCALES).map(l => `<button type="button" class="pil chico${f.locales.includes(l) ? ' on' : ''}" onclick="prTog('locales','${l}')">${esc(LOCALES[l])}</button>`).join('')}<span class="mini">ninguno = todos</span></div>
         <div class="pr-sec"><span class="pr-lb">Tope</span>hasta <input class="pr-in num" style="width:70px" inputmode="numeric" value="${f.tope_unidades || ''}" onchange="PR.f.tope_unidades=Math.max(0,Math.round(num(this.value)))||null"> unidades por ticket<span class="mini">vacío = sin tope</span></div>
+        <div class="pr-sec"><label class="pr-sw"><input type="checkbox"${f.acepta_descuento ? ' checked' : ''} onchange="PR.f.acepta_descuento=this.checked"> Acepta además el descuento general</label><span class="mini">destildada, estos artículos quedan afuera del descuento</span></div>
         <div class="pr-sec"><label class="pr-sw"><input type="checkbox"${f.activa !== false ? ' checked' : ''} onchange="PR.f.activa=this.checked"> Activa</label><span class="mini">destildada queda guardada pero no se aplica</span></div>`)}
     </fieldset>
     ${hs.length ? `<div class="pr-hist">${hs.map(h => `<div>${ACC[h.accion] || h.accion} <b>${esc(h.por || '')}</b>${h.autorizado_por ? ' · autorizó <b>' + esc(h.autorizado_por) + '</b>' : ''} · ${fechaAR(String(h.at).slice(0, 10))} ${String(h.at).slice(11, 16)}</div>`).join('')}</div>` : ''}
@@ -1979,7 +1980,7 @@ async function prGuardar() {
   const f = PR.f; f.nombre = document.getElementById('pr-nom').value.trim();
   if (!f.nombre) { toast('Ponele un nombre a la promoción', 'error'); document.getElementById('pr-nom').focus(); return; }
   const body = { id: f.id || null, nombre: f.nombre, tipo: f.tipo, params: prParLimpios(f), alcance: prAlcLimpio(f.alcance), alcance_b: f.tipo === 'regalo' || f.tipo === 'cruzado' ? prAlcLimpio(f.alcance_b) : null,
-    desde: f.desde || null, hasta: f.hasta || null, dias: f.dias || [], hora_desde: f.hora_desde || null, hora_hasta: f.hora_hasta || null, locales: f.locales || [], canales: f.canales && f.canales.length ? f.canales : ['local'], tope_unidades: f.tope_unidades || null, activa: f.activa !== false };
+    desde: f.desde || null, hasta: f.hasta || null, dias: f.dias || [], hora_desde: f.hora_desde || null, hora_hasta: f.hora_hasta || null, locales: f.locales || [], canales: f.canales && f.canales.length ? f.canales : ['local'], tope_unidades: f.tope_unidades || null, activa: f.activa !== false, acepta_descuento: !!f.acepta_descuento };
   await prMandar('pos_promo_guardar', { p_promo: body }, (f.id ? 'Cambiar la promoción «' : 'Crear la promoción «') + f.nombre + '»: ' + prQue(body) + ' · ' + prAlcT(body), f.id ? 'Promoción guardada' : 'Promoción creada', true);
 }
 // pide la autorización si hace falta (Rivera, Contreras o el admin) y manda a la base; si algo falla, vuelve a la ficha con lo cargado
@@ -4002,7 +4003,7 @@ function giftHTML() {
 // Comprobante ficticio con lo cargado en el ticket (para la vista previa, sin emitir)
 function vPreviewDatos() {
   const t = vTotales(); const A = T.letra === 'A'; const hoy = new Date();
-  const det = T.items.map((it, i) => { const l = r2(lineaBruta(it) * (1 - (t.imp == null ? t.pct : t.desc / (t.sub || 1) * 100) / 100)); return { nro_item: i + 1, sku: it.sku, descripcion: it.descripcion, cantidad: it.cantidad, precio_unit: pE(it.precio_unit), descuento_pct: it.promo ? 0 : it.descuento_monto > 0 ? 0 : it.descuento_pct, descuento_monto: pE(it.promo ? promoU(it) : it.descuento_monto || 0), promo_nombre: it.promo ? it.promo.nombre : null, total: l, neto: esE() ? l : r2(l / 1.21), iva: esE() ? 0 : r2(l - l / 1.21) }; });
+  const det = T.items.map((it, i) => { const l = r2(lineaBruta(it) * (1 - (t.imp == null ? t.pct : prSinDto(it) ? 0 : t.desc / (t.el || 1) * 100) / 100)); return { nro_item: i + 1, sku: it.sku, descripcion: it.descripcion, cantidad: it.cantidad, precio_unit: pE(it.precio_unit), descuento_pct: it.promo ? 0 : it.descuento_monto > 0 ? 0 : it.descuento_pct, descuento_monto: pE(it.promo ? promoU(it) : it.descuento_monto || 0), promo_nombre: it.promo ? it.promo.nombre : null, total: l, neto: esE() ? l : r2(l / 1.21), iva: esE() ? 0 : r2(l - l / 1.21) }; });
   const c = { preview: true, local: LOCAL, tipo: T.tipo, letra: T.letra, punto_venta: (PV.find(p => p.local === (T.letra === 'E' ? 'oficina' : LOCAL) && p.tipo === (T.letra === 'X' ? 'manual' : T.letra === 'E' ? 'expo' : 'fiscal')) || {}).punto_venta || 0, numero: 0,
     fecha: hoy.toISOString().slice(0, 10), hora: hoy.toTimeString().slice(0, 5), vendedora_nombre: PERFIL && PERFIL.nombre, estado: 'emitido', obs: document.getElementById('v-obs').value.trim() || null, relacionado_id: T.nc_de,
     cliente_nombre: T.cliente ? T.cliente.nombre : 'Consumidor Final', cliente_doc_tipo: T.cliente && T.cliente.doc_tipo, cliente_doc: T.cliente && T.cliente.doc, cliente_cond_iva: T.cliente ? T.cliente.cond_iva : 'CF',
@@ -4320,7 +4321,7 @@ function a4HTML(x) {
     const foto = IMGS[dd.sku]; const desc = String(dd.descripcion); const descT = desc === desc.toUpperCase() ? desc.charAt(0) + desc.slice(1).toLowerCase() : desc;
     return `<div class="it">${foto ? `<img src="${esc(foto)}" alt="">` : '<div class="sinfoto"></div>'}<div>${esc(descT)}<div class="sku">${esc(dd.sku)}${dto}</div></div><div class="num">${plata2(A ? dd.neto : dd.total)}<small>${Number(dd.cantidad)} × ${plata2(Number(dd.precio_unit) * f)}</small></div></div>`; };
   let tot = '';
-  if (Number(c.descuento_monto) > 0) tot += `<div class="fila"><span>Subtotal</span><span>${plata2(Number(c.subtotal) * f)}</span></div><div class="fila"><span>Descuento${Number(c.descuento_pct) > 0 ? ' ' + Number(c.descuento_pct) + '%' : ''}</span><span>- ${plata2(Number(c.descuento_monto) * f)}</span></div>`;
+  if (Number(c.descuento_monto) > 0) tot += `<div class="fila"><span>Subtotal</span><span>${plata2(Number(c.subtotal) * f)}</span></div><div class="fila"><span>Descuento${Number(c.descuento_pct) > 0 && !(x.det || []).some(d => d.promo_nombre) ? ' ' + Number(c.descuento_pct) + '%' : ''}</span><span>- ${plata2(Number(c.descuento_monto) * f)}</span></div>`;
   if (A) tot += `<div class="fila"><span>Neto gravado</span><span>${plata2(c.neto)}</span></div><div class="fila"><span>IVA 21%</span><span>${plata2(c.iva)}</span></div>`;
   tot += `<div class="fila total"><span>Total</span><span>${plata2(c.total)}</span></div>`;
   if (c.letra === 'B') tot += `<div class="fila imp"><span>IVA contenido</span><span>${plata2(c.iva)}</span></div><div class="fila imp"><span>Otros impuestos nacionales indirectos</span><span>$ 0,00</span></div>`;
@@ -4409,6 +4410,18 @@ function vTipo(tipo, letra) {
 }
 // Devolver más de lo vendido no se puede: los renglones de una NC guardan el máximo
 // Importe bruto del renglón: con descuento en pesos (por unidad) o en %
+// (JP 15-dic-2026) cada promoción dice si además admite el descuento general. Los renglones de una que no lo admite quedan afuera (también el que se paga en el 2x1)
+const prSinDto = it => !!it.promo && !it.promo.mas_dto;
+// Factura con promos y descuento general: el general no fue parejo, así que en la NC o al modificar cada renglón vuelve con lo que se pagó de verdad
+function dtoPorRenglon(x) { return Number(x.c.descuento_pct) > 0 && x.det.some(d => d.promo_id); }
+function dtoRenglones(x) { if (!dtoPorRenglon(x)) return false;
+  for (const it of T.items) { const d = x.det.find(z => z.sku === it.sku && Number(z.cantidad) === it.cantidad && Number(z.precio_unit) === it.precio_unit && !z._u); if (!d) continue; d._u = 1;
+    const m = Math.max(0, Math.round((it.precio_unit - Number(d.total) / it.cantidad) * 10000) / 10000); it.descuento_monto = m; it.descuento_pct = it.precio_unit ? m / it.precio_unit * 100 : 0; }
+  return true; }
+// Presupuesto con promos: el % que se hizo sobre lo que lo admite (el del comprobante es sobre todo el subtotal)
+function dtoGenPct(x) { const g = Number(x.c.descuento_pct) || 0; if (!dtoPorRenglon(x)) return g;
+  let el = 0, d0 = 0; for (const d of x.det) { const q = Number(d.cantidad), p = Number(d.precio_unit), m = Number(d.descuento_monto) || 0, b = r2(m > 0 ? q * (p - m) : q * p * (1 - (Number(d.descuento_pct) || 0) / 100)), dif = b - Number(d.total); if (d.promo_id && Math.abs(dif) < 0.05) continue; el += b; d0 += dif; }
+  return el > 0 ? Math.min(100, r2(d0 / el * 100)) : 0; }
 function lineaBruta(it) { if (it.promo) return it.cantidad * (pE(it.precio_unit) - pE(promoU(it))); return it.descuento_monto > 0 ? it.cantidad * (pE(it.precio_unit) - pE(it.descuento_monto)) : it.cantidad * pE(it.precio_unit) * (1 - it.descuento_pct / 100); }
 const dtoTexto = it => it.descuento_monto > 0 ? plata(it.descuento_monto) : it.descuento_pct > 0 ? String(it.descuento_pct).replace('.', ',') + '%' : '';
 // Casilla Dto: "10%" = porcentaje; "1000" o "$ 1.000" = pesos por unidad
@@ -4465,22 +4478,23 @@ function artsCartel(esNC) {
 function vTotales() {
   let sub = 0; for (const it of T.items) sub += r2(lineaBruta(it));
   sub = r2(sub);
-  let base = sub; const filas = [];
-  for (const row of T.items.some(i => i.promo) ? [] : document.querySelectorAll('#v-descs .dsc')) {   // con promociones no va el descuento general
+  const conPromo = T.items.some(i => i.promo), el = conPromo ? Math.max(0, Math.min(sub, r2(T.items.reduce((a, i) => a + (prSinDto(i) ? 0 : r2(lineaBruta(i))), 0)))) : sub;   // lo que admite el descuento general
+  let base = el; const filas = [];
+  for (const row of document.querySelectorAll('#v-descs .dsc')) {
     let d;
     const v = num(row.dataset.v);
     if (row.dataset.modo === 'imp') d = Math.min(base, Math.max(0, r2(v)));
     else d = r2(base * Math.min(100, Math.max(0, v)) / 100);
     filas.push({ row, d, base }); base = r2(base - d);
   }
-  const desc = r2(sub - base);
+  const desc = r2(el - base); base = r2(sub - desc);
   const sena = T.sena_usar ? Math.min(base, T.sena_usar.importe) : 0; base = r2(base - sena);
   // puntos de la clienta: un descuento más, después de los descuentos y de la seña; tope = lo que tiene para usar y lo que queda por pagar
   const pv = ptsVale(), ptsMax = ptsPuede() ? Math.max(0, Math.min(Math.floor(Number(PTS.saldo.disponible) || 0), Math.floor(base / pv))) : 0, pts = Math.max(0, Math.min(Math.floor(Number(T.puntos) || 0), ptsMax)), ptsBruto = r2(pts * pv), ptsResto = pts > 0 && T.tipo === 'FC' && r2(base - ptsBruto) <= 0 ? 0.01 : 0, ptsImp = r2(ptsBruto - ptsResto); base = r2(base - ptsImp);   // (JP 3-dic) una FACTURA cubierta entera con puntos queda en $ 0,01 para que ARCA la tome; el centavo no se cobra
   const esM = !!T.modif && T.tipo === 'FC', full = base, ya = esM ? Math.min(base, T.modif.cobrado) : 0, dev = esM ? Math.max(0, r2(T.modif.cobrado - base)) : 0; base = r2(base - ya);
   // un solo renglón en % → se manda el %, como siempre; si hay importes o varios renglones → importe exacto
-  const soloPct = filas.length === 1 && filas[0].row.dataset.modo === 'pct';
-  return { sub, desc, tot: base, full, ya, dev, sena, pct: soloPct ? Math.min(100, num(filas[0].row.dataset.v)) : (sub ? desc / sub * 100 : 0), imp: soloPct && !pts ? null : desc, filas, pts, ptsImp, ptsMax, ptsResto };   // con puntos el descuento viaja siempre en pesos (la base suma los dos)
+  const soloPct = !conPromo && filas.length === 1 && filas[0].row.dataset.modo === 'pct';   // con promos viaja en pesos: no es sobre todo el ticket
+  return { sub, el, desc, tot: base, full, ya, dev, sena, pct: soloPct ? Math.min(100, num(filas[0].row.dataset.v)) : (sub ? desc / sub * 100 : 0), imp: soloPct && !pts ? null : desc, filas, pts, ptsImp, ptsMax, ptsResto };   // con puntos el descuento viaja siempre en pesos (la base suma los dos)
 }
 function vRender() {
   const box = document.getElementById('v-renglones');
@@ -4489,19 +4503,19 @@ function vRender() {
       <td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}${(ad => ad && ad !== String(it.descripcion || '').trim() ? '<div class="adic">' + esc(ad) + '</div>' : '')(String((ARTS.find(a => a.sku === it.sku) || {}).descripcion_adicional || '').trim())}${it.entregado ? ' <span class="chip amber" title="Ya salió con el remito: no vuelve a descontar stock">entregado</span>' : ''}${esNoCom(it.sku) ? ' <span class="chip nocom" title="No se vende ni se toma en cambio o devolución: sacalo del ticket">No comercializable</span>' : ''}${it.promo ? ` <span class="chip promo" title="${it.promo.desc > 0 ? 'Promoción automática' : 'Participa de la promoción (es la que se paga)'}: ${esc(it.promo.nombre)}">${PROMO_IC}${esc(it.promo.nombre)}</span>` : ''}${it.cantidad < 0 ? ' <span class="chip viol" title="' + (T.tipo === 'NC' ? 'En la nota de crédito, el negativo SALE del stock' : 'Lo trae para cambiar: ENTRA al stock') + '">cambio · ' + (T.tipo === 'NC' ? 'sale' : 'entra') + '</span>' : ''}</div></div></div></td>
       <td class="num cant">${it.fijo ? '' : `<button class="btn ico chico" onclick="vCant(${i},1)" aria-label="Más">${_i('plus')}</button><input value="${it.cantidad}" onchange="vSet(${i},'cantidad',this.value)" inputmode="decimal" style="text-align:center"><button class="btn ico chico" onclick="vCant(${i},-1)" aria-label="Menos">${_i('minus')}</button>`}</td>
       <td class="num"><input class="din${it.fijo && !(it.precio_unit > 0) ? ' falta' : ''}" value="${it.fijo && !(it.precio_unit > 0) ? '' : plata(it.precio_unit)}" placeholder="${it.fijo ? (it.placeholder || 'Importe de la seña') : ''}" onfocus="dinFoco(this)" onblur="dinBlur(this)" onchange="vSet(${i},'precio_unit',this.value)" inputmode="decimal" style="width:114px" title="Precio unitario (IVA incluido)"${it.sku === 'CARDFISICA' ? ' readonly' : ''}></td>
-      <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="Descuento de la promoción «${esc(it.promo.nombre)}». Un artículo en promoción no lleva otro descuento.">- ${plata(r2(it.cantidad * pE(it.precio_unit)) - r2(lineaBruta(it)))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
+      <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="Descuento de la promoción «${esc(it.promo.nombre)}». ${it.promo.mas_dto ? 'Además admite el descuento general.' : 'No lleva otro descuento.'}">- ${plata(r2(it.cantidad * pE(it.precio_unit)) - r2(lineaBruta(it)))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
       <td class="num"><b class="${it.promo ? (it.promo.desc > 0 ? 'dto-promo' : '') : it.descuento_monto > 0 ? 'dto-imp' : it.descuento_pct > 0 ? 'dto-pct' : ''}" title="${it.promo ? (it.promo.desc > 0 ? 'Con promoción' : 'Participa de la promoción') : it.descuento_monto > 0 ? 'Con descuento en pesos' : it.descuento_pct > 0 ? 'Con descuento en %' : ''}">${plata(lineaBruta(it))}</b></td>
       <td>${it.fijo && it.sku !== 'CONCEPTO' && it.sku !== TR_SKU && it.sku !== ENVIO_SKU ? '' : `<button class="btn ico chico cli-x" onclick="vQuitar(${i})" title="Sacar del ticket" aria-label="Sacar">${_i('x')}</button>`}</td></tr>`).join('') + '</tbody></table>'
     : '<div class="empty chico">Todavía no agregaste nada.</div>';
   box.innerHTML += senaHTML() + giftHTML();
-  document.getElementById('v-descs').style.display = (T.sena || T.gift || T.items.some(i => i.promo)) ? 'none' : '';
+  document.getElementById('v-descs').style.display = (T.sena || T.gift || (T.items.length && T.items.every(prSinDto))) ? 'none' : '';
   const t = vTotales();
   const prAho = r2(T.items.reduce((a, i) => a + (i.promo ? r2(i.cantidad * i.precio_unit) - r2(lineaBruta(i)) : 0), 0));
   { const f = document.getElementById('v-promo-fila'), gs = [];
     for (const i of T.items) { if (!i.promo) continue; let g = gs.find(x => x.id === i.promo.id); if (!g) gs.push(g = { id: i.promo.id, nombre: i.promo.nombre, u: 0, d: 0 }); g.u = r2(g.u + Number(i.cantidad)); g.d = r2(g.d + r2(i.cantidad * i.precio_unit) - r2(lineaBruta(i))); }
     f.style.display = gs.length ? '' : 'none';
     if (gs.length) { const dg = [...document.querySelectorAll('#v-descs .dsc')].some(r => num(r.dataset.v) > 0);
-      f.innerHTML = `<div class="pr-det"><div class="pr-det-h">${PROMO_IC}<b>Promociones aplicadas</b></div>${gs.map(g => `<div class="pr-det-f"><span>${esc(g.nombre)} <span class="mini">· ${String(g.u).replace('.', ',')} ${g.u === 1 ? 'artículo' : 'artículos'}</span></span><b>- ${plata(g.d)}</b></div>`).join('')}${gs.length > 1 ? `<div class="pr-det-f tot"><span>Ahorro total</span><b>- ${plata(prAho)}</b></div>` : ''}${dg ? '<div class="mini">El descuento general no va junto con promociones.</div>' : ''}</div>`; } }
+      f.innerHTML = `<div class="pr-det"><div class="pr-det-h">${PROMO_IC}<b>Promociones aplicadas</b></div>${gs.map(g => `<div class="pr-det-f"><span>${esc(g.nombre)} <span class="mini">· ${String(g.u).replace('.', ',')} ${g.u === 1 ? 'artículo' : 'artículos'}</span></span><b>- ${plata(g.d)}</b></div>`).join('')}${gs.length > 1 ? `<div class="pr-det-f tot"><span>Ahorro total</span><b>- ${plata(prAho)}</b></div>` : ''}${dg && T.items.some(prSinDto) ? `<div class="mini">${t.el > 0 ? 'El descuento general va sobre ' + plata(t.el) + ': no incluye ' : 'No lleva descuento general: '}${esc(gs.filter(g => T.items.some(i => prSinDto(i) && i.promo.id === g.id)).map(g => '«' + g.nombre + '»').join(', '))}</div>` : ''}</div>`; } }
   { const f = document.getElementById('v-re-fila'); f.style.display = T.remito ? '' : 'none'; if (T.remito) f.innerHTML = `<span>Sobre el remito ${esc(T.remito.numero)} · la mercadería ya salió <button class="btn ico chico" onclick="vRemitoNoUsar()" title="Facturar sin el remito" aria-label="Sacar el remito">${_i('x')}</button></span><span class="mini">no descuenta stock</span>`; }
   { const f = document.getElementById('v-mod-fila'), g = document.getElementById('v-mod-dev'), on = !!T.modif && T.tipo === 'FC'; document.getElementById('v-total-lb').textContent = on ? 'A COBRAR' : 'TOTAL'; f.style.display = on ? '' : 'none'; g.style.display = on && t.dev > 0 ? '' : 'none';
     if (on) { f.innerHTML = `<span><b>Modificando ${esc(T.modif.nom)}</b> · total nuevo ${plata(t.full)} · ya cobrado <button class="btn ico chico" onclick="modifCancelar()" title="Cancelar la modificación: la factura queda como estaba" aria-label="Cancelar la modificación">${_i('x')}</button></span><b class="dto-imp">- ${plata(t.ya)}</b>`;
@@ -6278,7 +6292,7 @@ function promoAhora() {
   return pr;
 }
 function promoPoner(r) {
-  const m = {}; for (const e of r || []) { const i = Number(e.i), it = T.items[i]; if (it && !it.fijo) m[i] = { id: Number(e.promo_id), nombre: e.nombre, tipo: e.tipo, desc: r2(Number(e.desc) || 0) }; }
+  const m = {}; for (const e of r || []) { const i = Number(e.i), it = T.items[i]; if (it && !it.fijo) m[i] = { id: Number(e.promo_id), nombre: e.nombre, tipo: e.tipo, desc: r2(Number(e.desc) || 0), mas_dto: !!e.mas_dto }; }
   let cambio = false;
   T.items.forEach((it, i) => { const n = m[i] || null; if (JSON.stringify(n) !== JSON.stringify(it.promo || null)) { cambio = true; if (n) it.promo = n; else delete it.promo; } });
   if (cambio) vRender();
@@ -6722,8 +6736,8 @@ let AUT = null;
 const AUT_SOLO_ENC = ['mov', 'recibir', 'precio', 'veto', 'dtoesp'];
 // (JP 18-nov) el mayor % de descuento que recibe un artículo: su descuento combinado con el general (igual que pos_dto_max_pct en la base)
 function dtoMaxPct(t) {
-  const its = T.items.filter(x => !x.fijo && !x.promo && Number(x.precio_unit) > 0 && Number(x.cantidad) > 0);
-  const lp = x => { const b = r2(x.cantidad * x.precio_unit); return b > 0 ? Math.min(100, Math.max(0, (b - r2(lineaBruta(x))) / b * 100)) : 0; };
+  const its = T.items.filter(x => !x.fijo && !prSinDto(x) && Number(x.precio_unit) > 0 && Number(x.cantidad) > 0);
+  const lp = x => { if (x.promo) return 0; const b = r2(x.cantidad * x.precio_unit); return b > 0 ? Math.min(100, Math.max(0, (b - r2(lineaBruta(x))) / b * 100)) : 0; };
   const sub = its.reduce((a, x) => a + r2(lineaBruta(x)), 0), gp = sub > 0 ? Math.min(100, Math.max(0, r2(t.desc || 0) / sub * 100)) : 0;
   return Math.round(its.reduce((m, x) => Math.max(m, 100 - (100 - lp(x)) * (100 - gp) / 100), 0) * 100) / 100;
 }
@@ -7339,7 +7353,7 @@ function ticketHTML(x) {
     <div class="sep"></div>
     <table class="tk-det">${det.map(d => `<tr class="it"><td colspan="2">${esc(d.descripcion)}<div class="mini">${esc(d.sku)}${d.promo_nombre ? ' · ' + esc(d.promo_nombre) + (Number(d.descuento_monto) > 0 ? ' -' + $(r2(Number(d.descuento_monto) * Number(d.cantidad))) : '') : Number(d.descuento_monto) > 0 ? ' · dto ' + $(d.descuento_monto) + ' c/u' : d.descuento_pct > 0 ? ' · dto ' + d.descuento_pct + '%' : ''}</div></td></tr><tr><td>${Number(d.cantidad)}${trasl ? ' u' + (d.cantidad_recibida != null && Number(d.cantidad_recibida) < Number(d.cantidad) ? ' · llegaron ' + Number(d.cantidad_recibida) : '') : ' × ' + $(d.precio_unit)}</td><td class="num">${trasl ? '' : A ? plata2(d.neto) : plata(d.total)}</td></tr>`).join('')}</table>
     <div class="sep"></div>
-    ${Number(c.descuento_monto) > 0 ? `<div class="fila"><span>Subtotal</span><span>${$(c.subtotal)}</span></div><div class="fila"><span>Descuento${c.descuento_pct > 0 ? ' ' + c.descuento_pct + '%' : ''}</span><span>- ${$(c.descuento_monto)}</span></div>` : ''}
+    ${Number(c.descuento_monto) > 0 ? `<div class="fila"><span>Subtotal</span><span>${$(c.subtotal)}</span></div><div class="fila"><span>Descuento${c.descuento_pct > 0 && !det.some(d => d.promo_nombre) ? ' ' + c.descuento_pct + '%' : ''}</span><span>- ${$(c.descuento_monto)}</span></div>` : ''}
     ${senaUso}${ptsCanjeFila(c, ptsCent(c) ? plata2 : plata)}${A ? `<div class="fila"><span>Neto gravado</span><span>${plata2(c.neto)}</span></div><div class="fila"><span>IVA 21%</span><span>${plata2(c.iva)}</span></div>` : ''}
     ${trasl ? `<div class="fila total"><span>UNIDADES</span><span>${det.reduce((s, d) => s + Number(d.cantidad), 0)}</span></div>` : `<div class="fila total"><span>TOTAL</span><span>${A || ptsCent(c) ? plata2(c.total) : plata(c.total)}</span></div>`}
     ${c.letra === 'B' ? `<div class="mini">IVA contenido ${plata2(c.iva)}<br>Otros impuestos nacionales indirectos $ 0,00</div>` : ''}${senaDet}${valesDet}${ptsTicket(x.puntos)}${encTicket(x)}
@@ -7438,7 +7452,7 @@ async function ncElegir(id) {
   T.items = x.det.filter(d => !noCom.includes(d.sku)).map(d => ({ sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), max: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: 1 }));
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_interno || x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: x.c.cliente_informado !== false } : null;
   T.sin_cliente = true;  // la NC lleva el mismo receptor que la factura
-  dSet(Number(x.c.descuento_pct) || 0);
+  dSet(dtoRenglones(x) ? 0 : Number(x.c.descuento_pct) || 0);
   document.getElementById('v-nc-q').value = ''; document.getElementById('v-nc-res').innerHTML = '';
   document.getElementById('v-nc-sel').innerHTML = `Devuelve <b>${TIPO_NOM[x.c.tipo]} ${x.c.letra} ${fmtNum(x.c.punto_venta, x.c.numero)}</b> del ${fechaAR(x.c.fecha)} por ${plata(x.c.total)}${devuelto ? ' (ya se devolvieron ' + plata(devuelto) + ')' : ''}. Sacá o bajá la cantidad de lo que no vuelve.${noCom.length ? ' <b>No se cargó ' + esc(noCom.join(', ')) + '</b>: no es comercializable y no se toma en devolución.' : ''}`;
   pLimpiar(); vRender();
@@ -7462,7 +7476,7 @@ async function prFacturar(id) {
   T.presu_id = id;
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: false } : null;
   if (T.cliente && T.cliente.cond_iva !== 'CF') vTipo('FC', LETRA_COND[T.cliente.cond_iva]);
-  dSet(Number(x.c.descuento_pct) || 0);
+  dSet(dtoGenPct(x));
   document.getElementById('v-obs').value = 'Según presupuesto ' + fmtNum(x.c.punto_venta, x.c.numero);
   vRender();
   if (venc) toast('El presupuesto venció el ' + hastaFecha(x.c.fecha, dias) + ': cargué los precios de hoy' + (cambio ? ' (' + cambio + (cambio === 1 ? ' artículo cambió' : ' artículos cambiaron') + ')' : ' (no cambiaron)') + '. Si corresponde respetarlos, corregí el precio a mano.', 'error');
@@ -7489,7 +7503,7 @@ async function modificarFC(x) {
   T.items = x.det.map(d => { const a = ARTS.find(z => z.sku === d.sku); return { sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_monto) > 0 ? 0 : Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: a ? Number(a.stock) + Math.max(0, Number(d.cantidad)) : 1 }; });
   T.cliente = (c.cliente_globalid || c.cliente_doc) ? { nombre: c.cliente_interno || c.cliente_nombre, doc_tipo: c.cliente_doc_tipo, doc: c.cliente_doc, cond_iva: c.cliente_cond_iva, globalid: c.cliente_globalid, facturar_a_nombre: c.cliente_informado !== false, celular: c.cliente_tel || null } : null; T.persona = null; perDeComp(c);
   T.sin_cliente = !T.cliente;
-  dSet(Number(c.descuento_pct) || 0);
+  dSet(dtoRenglones(x) ? 0 : Number(c.descuento_pct) || 0);
   document.getElementById('v-obs').value = c.obs || '';
   const pg = (x.pagos || []).map(p => ({ medio: p.medio, importe: Number(p.importe) }));
   T.modif = { id: c.id, nom, total: Number(c.total), cobrado: r2(pg.reduce((t, p) => t + p.importe, 0)), efectivo: r2(pg.filter(p => p.medio === 'efectivo').reduce((t, p) => t + p.importe, 0)), pagos: pg };
@@ -7514,7 +7528,7 @@ async function modificar(id) {
   switchTab('vender'); vVaciar(); vTipo(c.tipo, 'X');
   T.items = x.det.map(d => { const a = ARTS.find(z => z.sku === d.sku); return { sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: a ? Number(a.stock) : 1 }; });
   T.cliente = (c.cliente_globalid || c.cliente_doc) ? { nombre: c.cliente_interno || c.cliente_nombre, doc_tipo: c.cliente_doc_tipo, doc: c.cliente_doc, cond_iva: c.cliente_cond_iva, globalid: c.cliente_globalid, facturar_a_nombre: false } : null;
-  dSet(Number(c.descuento_pct) || 0);
+  dSet(dtoGenPct(x));
   document.getElementById('v-obs').value = c.obs || '';
   vRender(); cargarComprobantes();
   toast('Anulé el ' + nom + ' y lo dejé cargado en el ticket: cambiá lo que haga falta y emitilo' + (rojo ? ' (cargá de nuevo la forma de pago)' : ''), 'success');
@@ -7737,7 +7751,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=311"></script>
+<script src="manual.js?v=312"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
