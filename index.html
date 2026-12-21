@@ -684,7 +684,7 @@ main { max-width: 1500px; }
 .btn.ico.peligro:hover { color: var(--red); background: var(--red-bg); } .btn.ico.primary-ico { color: var(--primary); } .btn.ico.primary-ico .ico { width: 24px; height: 24px; }
 .pils { display: flex; gap: 6px; flex-wrap: wrap; }
 .docs { display: inline-flex; gap: 5px; align-items: center; } .doc-b { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; height: 34px; justify-content: center; padding: 0 11px; border-radius: 999px; border: 2px solid var(--border); background: white; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; } .doc-b b { font-weight: 800; } .doc-b span { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .doc-b span:empty { display: none; }
-.doc-b.ocu { border-color: #d97706; background: #fde68a; color: #78350f; } .doc-b.on { border-color: #0f172a; background: #0f172a; color: white; } .doc-sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 6px; }
+.doc-b.ocu { border-color: #d97706; background: #fde68a; color: #78350f; } .doc-b.on { border-color: var(--primary); background: var(--primary); color: white; } .doc-sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 6px; }
 .tk-acc { margin-left: auto; display: inline-flex; gap: 10px; align-items: center; order: 99; } .tk-acc .btn.ico { padding: 5px; } .tk-acc .btn.ico .ico { width: 22px; height: 22px; }
 /* Regla JP (4-nov): todo en pastilla. Botones con texto, casillas y selectores del POS; los íconos van sin recuadro. */
 .btn:not(.ico), button.btn.primary:not(.ico), .btn.primary, .btn.sec { border-radius: 999px !important; padding: 7px 16px; }
@@ -7877,7 +7877,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=318"></script>
+<script src="manual.js?v=319"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
