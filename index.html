@@ -3532,14 +3532,17 @@ async function pdWaLocal(id, n) {
 }
 async function pdWaIr(id, dest, sigue) {
   const despues = () => { cerrarModal(); if (sigue === 'modal') pdModal(); else cargarPedidosLocal(); };
-  if (window._pdFileId === id && !window._pdLink && window._pdPrep) await Promise.race([window._pdPrep, _esp(3000)]);   // que llegue el link al Excel
-  const f = window._pdFileId === id ? window._pdFile : null;
-  // celular o tablet: se comparte el Excel adjunto con el texto; WhatsApp pide elegir el contacto
-  if (f && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f], text: window._pdTxt }); sb.rpc('pos_pedido_wa', { p_id: id }).then(() => {}); despues(); }
-    catch (e) { if (e && e.name !== 'AbortError') toast('No se pudo compartir el Excel: ' + (e.message || e), 'error'); }
-    return;
+  // (JP 21-dic, tablet de Unicenter: «No se pudo compartir el Excel. Tu usuario no tiene permiso») no era un permiso del usuario: en la tablet,
+  // «Compartir» solo se puede abrir en el mismo toque. Si antes se espera (el link al Excel), el iPad lo rechaza. En celular o tablet no se espera,
+  // y si igual no deja compartir, el pedido sale por el WhatsApp del local como en la compu.
+  const movil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let f = window._pdFileId === id ? window._pdFile : null;
+  if (f && movil && navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], text: window._pdTxt }); sb.rpc('pos_pedido_wa', { p_id: id }).then(() => {}); despues(); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
   }
+  if (window._pdFileId === id && !window._pdLink && window._pdPrep) await Promise.race([window._pdPrep, _esp(3000)]);   // que llegue el link al Excel
+  f = window._pdFileId === id ? window._pdFile : null;
   const el = document.getElementById('pd-wa-num'); const n = pdWaNum(el && (el.dataset.num || el.value));
   if (!n) { toast('Escribí el número de WhatsApp con código de área, sin 0 ni 15 (por ejemplo 11 2345 6789)', 'error'); if (el) el.focus(); return; }
   try { localStorage.setItem('pos_pd_wa_' + dest, (el.dataset.num || el.value).trim()); } catch (e) {}
@@ -7877,7 +7880,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=319"></script>
+<script src="manual.js?v=320"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
