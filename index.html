@@ -683,6 +683,8 @@ main { max-width: 1500px; }
 .btn.ico:hover { background: var(--gray-light); color: var(--text); } .btn.ico.chico { padding: 3px; } .btn.ico.chico .ico { width: 16px; height: 16px; }
 .btn.ico.peligro:hover { color: var(--red); background: var(--red-bg); } .btn.ico.primary-ico { color: var(--primary); } .btn.ico.primary-ico .ico { width: 24px; height: 24px; }
 .pils { display: flex; gap: 6px; flex-wrap: wrap; }
+.docs { display: inline-flex; gap: 5px; align-items: center; } .doc-b { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; height: 34px; justify-content: center; padding: 0 11px; border-radius: 999px; border: 2px solid var(--border); background: white; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; } .doc-b b { font-weight: 800; } .doc-b span { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .doc-b span:empty { display: none; }
+.doc-b.ocu { border-color: #d97706; background: #fde68a; color: #78350f; } .doc-b.on { border-color: #0f172a; background: #0f172a; color: white; } .doc-sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 6px; }
 .tk-acc { margin-left: auto; display: inline-flex; gap: 10px; align-items: center; order: 99; } .tk-acc .btn.ico { padding: 5px; } .tk-acc .btn.ico .ico { width: 22px; height: 22px; }
 /* Regla JP (4-nov): todo en pastilla. Botones con texto, casillas y selectores del POS; los íconos van sin recuadro. */
 .btn:not(.ico), button.btn.primary:not(.ico), .btn.primary, .btn.sec { border-radius: 999px !important; padding: 7px 16px; }
@@ -1110,6 +1112,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
       <div class="pos" id="pos">
         <div class="pos-ticket">
           <div class="pils tipos" id="v-tipos">
+            <span class="docs" id="v-docs"><button class="doc-b on" data-d="0" onclick="docIr(0)"><b>1</b><span></span></button><button class="doc-b" data-d="1" onclick="docIr(1)"><b>2</b><span></span></button><button class="doc-b" data-d="2" onclick="docIr(2)"><b>3</b><span></span></button><i class="doc-sep"></i></span>
             <span class="tk-acc"><button class="btn ico esp-b" id="v-esp" style="display:none" onclick="espClic()" aria-label="El ticket en el celular de la clienta"></button><button class="btn ico" onclick="vVaciar()" title="Limpiar el documento (empezar de cero)" aria-label="Limpiar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button><button class="btn ico" onclick="vPreview()" title="Vista previa: comandera y hoja A4" aria-label="Vista previa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn ico" onclick="vPreview('imprimir')" title="Imprimir (comandera; desde la vista previa también la A4)" aria-label="Imprimir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button></span>
             <button class="pil on" data-t="FC" onclick="vTipo('FC', T.cliente && LETRA_COND[T.cliente.cond_iva] || 'B')" title="Factura: sale B, o A sola cuando el cliente tiene CUIT de responsable inscripto">Factura</button>
             <span class="pil-sep" data-e="1" style="display:none"></span>
@@ -1467,7 +1470,7 @@ const T = { tipo: 'FC', letra: 'B', items: [], cliente: null, sin_cliente: false
 // Abrir la app de WhatsApp, un mail o un teléfono no es irse del POS: no pregunta.
 const ticketArmado = () => !!(T.items.length || T.gift || T.sena);
 let _sinAviso = 0;
-window.addEventListener('beforeunload', e => { if (Date.now() - _sinAviso < 3000 || !ticketArmado()) return; e.preventDefault(); e.returnValue = ''; });
+window.addEventListener('beforeunload', e => { if (Date.now() - _sinAviso < 3000 || !(ticketArmado() || DOCS.g.some(Boolean))) return; e.preventDefault(); e.returnValue = ''; });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && /^(mailto|tel|whatsapp|sms):/i.test(a.getAttribute('href') || '')) _sinAviso = Date.now(); }, true);
 // Clodi (panel común, 2ª vuelta del «Ir a …»): con un ticket armado no cambia de módulo sola y su botón «Ir a …» pregunta antes;
 // si la persona ya dijo que sí en esa pregunta, Chrome no vuelve a preguntar
@@ -1605,6 +1608,7 @@ async function init() {
   pMontar(); dMontar();
   if (tp) { TOPE.valor = Number(tp.valor_num) || TOPE.valor; TOPE.at = tp.actualizado_at; TOPE.error = tp.error; }
   await cargarArticulos(); artsReloj(); setTimeout(() => { compAviso(); compPill(); }, 4000);
+  docsRestaurar();
   ptsConfig();   // sin esperar: si la llave de puntos está apagada no cambia nada
   vRender();
   setTimeout(async () => { if (esTodos()) return; try { const eq = await caraEquipo(); if (eq.some(e => e.cara)) caraPrecalentar().catch(() => {}); } catch (e) {} }, 2500);   // (JP 19-nov) que la primera factura no espere a la cámara
@@ -1657,7 +1661,7 @@ function todosUI() {
   if (PERFIL && PERFIL.es_admin) document.querySelectorAll('#tabs button[id^="tab-"]').forEach(b => { b.style.display = tabOk(b.id.slice(4)) ? '' : 'none'; });
   if (t) { const act = document.querySelector('.tab-content.active'); if (act && !TODOS_TABS.includes(act.id.replace('content-', ''))) switchTab('comprobantes'); }
 }
-async function cambiarLocal(l) { LOCAL = l; todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
+async function cambiarLocal(l) { LOCAL = l; todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); DOCS.g = [null, null, null]; pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
 async function cargarArticulos() {
   // Catálogo del local en memoria (≈5.000 filas): búsqueda instantánea y escaneo sin ir a la base.
   if (esTodos()) { ARTS = []; return; }   // «Todos los locales»: no se vende
@@ -2727,7 +2731,7 @@ function rmModo(m) {
   else { if (pos.parentElement === rp) { document.getElementById('content-vender').appendChild(pos); if (T.tipo === 'RE') vVaciar(); } ov.style.display = 'none'; }
   RM.modo = m;
 }
-function rmNuevo() { if (esTodos()) { toast('Para hacer un remito, elegí el local arriba', 'error'); return; } rmModo('nuevo'); vVaciar(); vTipo('RE', 'X'); document.getElementById('rm-ov-tit').textContent = 'Nuevo remito'; setTimeout(() => document.getElementById('v-cli-doc').focus(), 50); }
+function rmNuevo() { if (esTodos()) { toast('Para hacer un remito, elegí el local arriba', 'error'); return; } rmModo('nuevo'); docLibre(); vVaciar(); vTipo('RE', 'X'); document.getElementById('rm-ov-tit').textContent = 'Nuevo remito'; setTimeout(() => document.getElementById('v-cli-doc').focus(), 50); }
 // Remito a otro local (traslado, JP 6-nov): sin cliente ni precios que importen; baja acá y queda en tránsito hasta que el destino lo reciba
 function reDestino(m) {
   const sel = document.getElementById('v-re-dest');
@@ -3963,7 +3967,7 @@ async function movGuardar() {
 }
 async function rmFacturar(id) {
   const x = await traerComprobante(id); if (!x.c) return;
-  switchTab('vender'); vVaciar();
+  switchTab('vender'); docLibre(); vVaciar();
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: false } : { nombre: x.c.cliente_nombre, cond_iva: 'CF', facturar_a_nombre: false };
   vTipo('FC', T.cliente && T.cliente.cond_iva !== 'CF' ? LETRA_COND[T.cliente.cond_iva] : 'B');
   vRemitoUsar({ id: x.c.id, numero: fmtNum(x.c.punto_venta, x.c.numero), items: x.det.map(d => ({ sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0 })) });
@@ -4600,7 +4604,77 @@ async function espMostrar(cod) {
   toast(p.mirando ? 'La clienta ya ve este ticket en su celular' : 'Listo: cuando la clienta escanee el código, ve este ticket', 'success');
 }
 function espLimpiar() { if (document.getElementById('esp-panel')) cerrarModal(); clearTimeout(ESP.t); ESP.sesion = null; ESP.puesto = null; ESP.datos = null; ESP.datos_at = null; ESP.usados = null; ESP.ult = ''; ESP.mirando = false; }
+// (JP 21-dic: «un botoncito tipo 1, 2 y 3 y que puedan tener en simultáneo 3 facturas abiertas en preparación… dentro de la misma pestaña»)
+// TRES DOCUMENTOS A LA VEZ. El ticket sigue siendo uno solo (T + lo que vive en la pantalla: descuentos, pagos, casillas). Al saltar se guarda
+// el que está (T copiado, los renglones de descuento y de pago tal cual, con sus cobros, y el valor de cada casilla) y se pone el otro.
+// DOCS.g[i] = null si ese lugar está vacío o es el que está en pantalla (DOCS.n). Un remito (se arma en su propia ventana) no se guarda.
+// Al recargar la página vuelven los tres (sessionStorage, solo en esta pestaña y solo si fue una recarga): sin la forma de pago, que se elige de nuevo.
+var DOCS = { n: 0, g: [null, null, null], bloq: 0, salto: false, t: null };
+const DOC_BASE = () => ({ tipo: 'FC', letra: 'B', items: [], cliente: null, sin_cliente: false, nc_de: null, gift: null });
+const docCasillas = () => [...document.querySelectorAll('.pos-ticket input[id], .pos-ticket select[id], .pos-ticket textarea[id]')].filter(e => !e.closest('#v-descs, #v-pagos') && e.type !== 'file');
+const docVacio = () => !ticketArmado() && !T.cliente && !T.nc_de && !T.modif && !T.persona && T.tipo === 'FC';
+function docGuardar() {
+  const vals = {}; for (const e of docCasillas()) vals[e.id] = e.type === 'checkbox' ? e.checked : e.value;
+  return { T: Object.assign({}, T), descs: [...document.getElementById('v-descs').children], pagos: [...document.getElementById('v-pagos').children], vals, dni: DNI_ESC, per: PER_PREV };
+}
+function docPoner(d) {
+  DOCS.salto = true;
+  try {
+    for (const k of Object.keys(T)) delete T[k]; Object.assign(T, DOC_BASE()); vVaciar();
+    if (d) {
+      Object.assign(T, d.T); document.querySelector('.pos-ticket').classList.toggle('es-ma', T.tipo === 'MA'); vTipo(T.tipo, T.letra);
+      const box = document.getElementById('v-descs');
+      if (d.ser) { box.innerHTML = ''; for (const x of d.descs) { dAgregar(); const row = box.lastElementChild; row.dataset.modo = x.modo; row.dataset.v = x.v; row.querySelector('.dval').value = x.txt || ''; } if (!box.children.length) dAgregar(); }
+      else { box.innerHTML = ''; d.descs.forEach(n => box.appendChild(n)); const pg = document.getElementById('v-pagos'); pg.innerHTML = ''; d.pagos.forEach(n => pg.appendChild(n)); }
+      for (const id in d.vals) { const e = document.getElementById(id); if (e) { if (e.type === 'checkbox') e.checked = !!d.vals[id]; else e.value = d.vals[id]; } }
+      profSel(); DNI_ESC = d.dni || null; PER_PREV = d.per || null; vPils(); vPend();
+    }
+  } finally { DOCS.salto = false; }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  vRender(); pRender();
+}
+function docIr(n) {
+  if (n === DOCS.n || !(n >= 0 && n < 3)) return;
+  if (DOCS.bloq) { toast('Esperá a que termine de emitirse este documento', 'error'); return; }
+  if (T.tipo === 'RE') return;
+  DOCS.g[DOCS.n] = docVacio() ? null : docGuardar();
+  const d = DOCS.g[n]; DOCS.g[n] = null; DOCS.n = n; docPoner(d); docsPintar(); docsAnotar();
+}
+// antes de traer algo al ticket (un presupuesto, una factura para devolver, un remito nuevo): si el de pantalla tiene algo y hay un lugar vacío, va ahí
+function docLibre() { if (DOCS.bloq || docVacio() || T.tipo === 'RE') return; const i = [0, 1, 2].find(k => k !== DOCS.n && !DOCS.g[k]); if (i != null) docIr(i); }
+const DOC_TIPO = { NC: 'N. crédito', PR: 'Presup.', MA: 'Manual' };
+function docRotulo(t) { const c = t.cliente && (t.cliente.nombre || ''), n = (t.items || []).length; const quien = c ? tit(String(c).split(/[ ,]+/)[0]) : n ? n + ' art.' : ''; return [t.tipo === 'MA' && t.gift ? '' : DOC_TIPO[t.tipo], quien].filter(Boolean).join(' · '); }
+function docsPintar() {
+  const box = document.getElementById('v-docs'); if (!box) return; box.style.display = T.tipo === 'RE' ? 'none' : '';
+  box.querySelectorAll('.doc-b').forEach(b => { const i = Number(b.dataset.d), aca = i === DOCS.n, d = DOCS.g[i], ocu = aca ? !docVacio() : !!d, r = ocu ? docRotulo(aca ? T : d.T) : '';
+    b.classList.toggle('on', aca); b.classList.toggle('ocu', ocu && !aca); b.lastElementChild.textContent = r; b.title = 'Documento ' + (i + 1) + (aca ? ' (en pantalla)' : ocu ? ' en preparación: ' + (r || 'con datos') + ' · tocá para verlo' : ' · libre'); b.setAttribute('aria-pressed', aca); });
+}
+// lo que se anota para volver después de una recarga: sin los renglones de pago (los cobros no se pueden rearmar)
+function docSer(d, vivo) {
+  const filas = vivo ? [...document.getElementById('v-descs').children] : d.descs;
+  return { ser: true, T: d.T, vals: d.vals, descs: d.ser ? d.descs : filas.map(r => ({ modo: r.dataset.modo, v: r.dataset.v, txt: (r.querySelector('.dval') || {}).value || '' })) };
+}
+function docsAnotar() { clearTimeout(DOCS.t); DOCS.t = setTimeout(() => {
+  try {
+    if (!PERFIL || !LOCAL) return; const g = DOCS.g.map((d, i) => i === DOCS.n ? (docVacio() || T.tipo === 'RE' ? null : docSer(docGuardar(), true)) : d ? docSer(d) : null);
+    if (g.some(Boolean)) sessionStorage.setItem('pos_docs', JSON.stringify({ n: DOCS.n, local: LOCAL, email: PERFIL.email || '', at: Date.now(), g })); else sessionStorage.removeItem('pos_docs');
+  } catch (e) {} }, 400); }
+function docsRestaurar() {
+  let x = null; try { x = JSON.parse(sessionStorage.getItem('pos_docs') || 'null'); } catch (e) {}
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  if (!x || nav.type !== 'reload' || x.local !== LOCAL || x.email !== ((PERFIL && PERFIL.email) || '') || Date.now() - x.at > 12 * 3600000 || !Array.isArray(x.g) || !docVacio()) { try { sessionStorage.removeItem('pos_docs'); } catch (e) {} return; }
+  try {
+    const n = x.n >= 0 && x.n < 3 ? x.n : 0; let hubo = 0;
+    for (const i of [0, 1, 2].filter(k => k !== n)) { const d = x.g[i]; if (!d || !d.T) continue; DOCS.n = i; docPoner(d); DOCS.g[i] = docGuardar(); hubo++; }
+    DOCS.n = n; docPoner(x.g[n] && x.g[n].T ? x.g[n] : null); if (x.g[n] && x.g[n].T) hubo++; docsPintar();
+    if (hubo) toast((hubo === 1 ? 'Recuperé el documento que estaba en preparación' : 'Recuperé los ' + hubo + ' documentos que estaban en preparación') + ': revisá la forma de pago', 'success');
+  } catch (e) { DOCS.g = [null, null, null]; DOCS.n = 0; docPoner(null); docsPintar(); }
+}
+{ const r0 = vRender; vRender = function () { const r = r0.apply(this, arguments); if (!DOCS.salto) { docsPintar(); docsAnotar(); } return r; };
+  const e0 = emitirTicket; emitirTicket = async function () { DOCS.bloq++; try { return await e0.apply(this, arguments); } finally { DOCS.bloq--; } };
+  const e1 = emitir; emitir = async function () { DOCS.bloq++; try { return await e1.apply(this, arguments); } finally { DOCS.bloq--; } }; }
 function espSoltar(avisar) {
+  if (DOCS.salto) return;   // saltar de un documento a otro no corta el código de la clienta
   const s = ESP.sesion; if (!s) return; espLimpiar(); espPinta();
   sb.rpc('pos_espejo_cerrar', { p_sesion: s }).then(() => {}, () => {});
   if (avisar) toast('El código dejó de mostrar este ticket', 'success');
@@ -5873,7 +5947,7 @@ window.ADORNO_ACCIONES = [{
     for (const i of pedidos) { const a = ARTS.find(x => x.sku.toUpperCase() === i.q) || ARTS.find(x => x.sku.toUpperCase().replace(/[^A-Z0-9]/g, '') === i.q.replace(/[^A-Z0-9]/g, '')); if (a) enc.push({ a, n: i.n }); else mal.push(i.q); }
     if (mal.length) return { ok: false, error: 'no encuentro ' + (mal.length === 1 ? 'el código ' : 'los códigos ') + mal.join(', ') + ' en ' + (LOCALES[LOCAL] || 'este local') };
     if (T.items.length && !await confirmar('Hay un ticket empezado. ¿Lo vacío para armar el nuevo?')) return { ok: false, error: 'quedó el ticket que ya estaba' };
-    switchTab('vender'); vVaciar(); if (p.comprobante === 'presupuesto') vTipo('PR', 'X');
+    switchTab('vender'); docLibre(); vVaciar(); if (p.comprobante === 'presupuesto') vTipo('PR', 'X');
     for (const e of enc) { T.pend = e.n; vAgregar(e.a.sku); }
     const cliTxt = await clodiCliente(clodiDoc(p));
     const t = vTotales(); let medio = p.comprobante === 'presupuesto' ? null : CLODI_MEDIOS[p.medio_pago]; if (medio === 'mp_qr' && !qrOn()) medio = 'mp_point';   // el QR ahora se cobra desde la Point
@@ -5896,7 +5970,7 @@ window.ADORNO_ACCIONES = [{
   preparar: async (p) => {
     const imp = r2(Number(p.importe) || 0); if (!(imp > 0)) return { ok: false, error: 'decime de cuánta plata es la gift card' };
     if (T.items.length && !await confirmar('Hay un ticket empezado. ¿Lo vacío para armar la gift card?')) return { ok: false, error: 'quedó el ticket que ya estaba' };
-    const cli = T.cliente; switchTab('vender'); vVaciar(); if (cli) T.cliente = cli;
+    const cli = T.cliente; switchTab('vender'); docLibre(); vVaciar(); if (cli) T.cliente = cli;
     const cliTxt = await clodiCliente(clodiDoc(p));
     await vGiftIniciar(imp); if (!T.gift) return { ok: false, error: 'no pude abrir la gift card en el ticket' };
     for (const k of ['para', 'de_parte', 'mensaje', 'contacto']) if (p[k] && String(p[k]).trim()) T.gift[k] = String(p[k]).trim();
@@ -7551,7 +7625,7 @@ async function modificarFC(x) {
   if (ya && ya.length) { toast('Esa factura ya tiene una nota de crédito: no se puede modificar', 'error'); return; }
   if (T.items.length && !await confirmar('Hay artículos en el ticket. ¿Los saco y cargo la ' + nom + ' para modificarla?')) return;
   if (!await confirmar('Vas a modificar la ' + nom + '. Se carga en el ticket con lo mismo: cambiá lo que haga falta y tocá Emitir. Recién ahí salen juntas la nota de crédito por el total de esta factura y la factura nueva. Lo ya cobrado pasa a la nueva: solo se cobra o se devuelve la diferencia. Si cerrás el ticket sin emitir, no pasa nada. ¿Sigo?')) return;
-  switchTab('vender'); vVaciar(); vTipo('FC', c.letra);
+  switchTab('vender'); docLibre(); vVaciar(); vTipo('FC', c.letra);
   T.items = x.det.map(d => { const a = ARTS.find(z => z.sku === d.sku); return { sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_monto) > 0 ? 0 : Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: a ? Number(a.stock) + Math.max(0, Number(d.cantidad)) : 1 }; });
   T.cliente = (c.cliente_globalid || c.cliente_doc) ? { nombre: c.cliente_interno || c.cliente_nombre, doc_tipo: c.cliente_doc_tipo, doc: c.cliente_doc, cond_iva: c.cliente_cond_iva, globalid: c.cliente_globalid, facturar_a_nombre: c.cliente_informado !== false, celular: c.cliente_tel || null } : null; T.persona = null; perDeComp(c);
   T.sin_cliente = !T.cliente;
@@ -7577,7 +7651,7 @@ async function modificar(id) {
   const { error } = await sb.rpc('pos_anular', { p_id: id, p_motivo: 'Modificación', p_autorizacion_id: aid || null, p_modifica: true });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
   if (rojo) await cargarArticulos();
-  switchTab('vender'); vVaciar(); vTipo(c.tipo, 'X');
+  switchTab('vender'); docLibre(); vVaciar(); vTipo(c.tipo, 'X');
   T.items = x.det.map(d => { const a = ARTS.find(z => z.sku === d.sku); return { sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: a ? Number(a.stock) : 1 }; });
   T.cliente = (c.cliente_globalid || c.cliente_doc) ? { nombre: c.cliente_interno || c.cliente_nombre, doc_tipo: c.cliente_doc_tipo, doc: c.cliente_doc, cond_iva: c.cliente_cond_iva, globalid: c.cliente_globalid, facturar_a_nombre: false } : null;
   dSet(dtoGenPct(x));
@@ -7803,7 +7877,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=316"></script>
+<script src="manual.js?v=317"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
