@@ -845,6 +845,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .pts-fila .pts-usar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pts-fila .pts-usar > svg { width: 16px; height: 16px; fill: #d97706; stroke: none; flex: none; } .pts-fila .dval { width: 92px; text-align: right; }
 .cli-tope { border-color: #7dd3fc; background: #e0f2fe; color: #075985; flex-direction: column; align-items: flex-start; gap: 0; border-radius: 16px; line-height: 1.2; } .cli-tope .mini { font-size: 12px; color: #075985; }
 .cartel-pil.dni-esc { border-radius: 32px; padding: 16px 20px 16px 24px; max-width: 560px; } .cartel-pil.dni-esc input { margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 2px solid #7dd3fc; font-size: 15px; font-family: inherit; outline: none; background: #fff; color: #0f172a; } .pts-falta-dni .btn.chico { margin-left: 8px; }
+.cli-regalo { display: flex; gap: 7px; align-items: flex-start; margin-top: 5px; padding: 6px 12px; border-radius: 14px; background: #fbcfe8; color: #831843; font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .cli-regalo svg { width: 17px; height: 17px; flex: none; margin-top: 1px; }
 .cli-res { font-size: 13.5px; color: var(--text); margin-top: 3px; line-height: 1.35; overflow-wrap: anywhere; } .cli-res b { font-weight: 700; } .cli-res .sep { color: var(--muted); margin: 0 6px; }
 .cli-tags { flex: none; display: inline-flex; gap: 6px; flex-wrap: wrap; } .cli-tag { padding: 5px 12px; border-radius: 999px; border: 1px solid #c4b5fd; background: #ede9fe; color: #5b21b6; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tope-fila { margin: -2px 0 6px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #dcfce7; color: #166534; } .tope-fila.pasa { background: #fee2e2; color: #991b1b; }
@@ -1139,7 +1140,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
           <div class="pz pz-cli"><div class="pz-h"><span class="pz-n">1</span><span>Cliente</span></div>
           <div class="cli" id="v-cli">
             <div class="cli-sin" id="v-cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="v-cli-doc" placeholder="Cliente: DNI, CUIT o nombre · o escaneá el DNI" autocomplete="off" oninput="cliSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();cliEnter();} if(event.key==='Escape'){cliSugCerrar()}"><button class="btn ico chico" onclick="buscarPorNombre()" title="Buscar por nombre" aria-label="Buscar por nombre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
-            <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div><div class="cli-res" id="v-cli-res" style="display:none"></div><div class="cli-veto" id="v-cli-veto" style="display:none"></div></div>
+            <div class="cli-con" id="v-cli-con" style="display:none" onclick="editarCliente()" title="Tocá para editar la ficha del cliente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="cli-datos"><b id="v-cli-nombre"></b><div class="mini" id="v-cli-det"></div><div class="mini" id="v-cli-arca"></div><div class="cli-res" id="v-cli-res" style="display:none"></div><div class="cli-regalo" id="v-cli-regalo" style="display:none"></div><div class="cli-veto" id="v-cli-veto" style="display:none"></div></div>
               <span class="cli-pts" id="v-cli-pts" style="display:none" onclick="event.stopPropagation()"></span>
               <span class="cli-pts cli-tope" id="v-cli-tope" style="display:none" onclick="event.stopPropagation()"></span>
               <span class="cli-tags" id="v-cli-tags" style="display:none" onclick="event.stopPropagation()"></span>
@@ -5327,7 +5328,7 @@ function cliRender(t) {
   document.getElementById('v-cli').classList.toggle('con', !!c); if (!c) document.getElementById('v-cli').classList.remove('vetado');
   document.getElementById('v-cli-sin').style.display = c ? 'none' : '';
   document.getElementById('v-cli-con').style.display = c ? '' : 'none';
-  cliPuntos(); cliTope(); cliTags(); cliResumen();
+  cliPuntos(); cliRegalo(); cliTope(); cliTags(); cliResumen();
   if (!c) return;
   document.getElementById('v-cli-nombre').textContent = c.nombre || 'Cliente nuevo';
   { const ve = document.getElementById('v-cli-veto'); document.getElementById('v-cli').classList.toggle('vetado', !!c.veto); ve.style.display = c.veto ? '' : 'none'; ve.textContent = c.veto ? 'VETADO · no se le puede facturar · ' + (c.veto.motivo || 'sin motivo cargado') : ''; }
@@ -5503,13 +5504,26 @@ const ptsCent = c => Number(c.puntos_desc) > 0 && Number(c.total) > 0 && Number(
 const ptsNum = n => Math.round(Number(n) || 0).toLocaleString('es-AR');
 // ── Tope de descuento de la clienta (lo calcula Clientes: crm_descuento_tope, según lo que compró en el último año) ──
 //    Se muestra al lado de los puntos y avisa si el descuento del ticket lo pasa. Con una empresa y su clienta cargada, es el de la clienta.
-var TOPE_C = { clave: null, fila: null };
+//    (JP 18-dic) cuenta también la venta en curso: se manda lo que suma el ticket antes de los descuentos (p_venta) y se vuelve a
+//    pedir cuando cambian los renglones. Si la base todavía no acepta p_venta, se pide como antes.
+var TOPE_C = { clave: null, fila: null, venta: 0, pide: 0 }, _topeT = null, _topeSinVenta = false;
+function topeVenta() { if (!(T.tipo === 'FC' || T.tipo === 'MA') || T.modif || !T.items.length) return 0; try { return Math.max(0, r2(vTotales().sub || 0)); } catch (e) { return 0; } }
 const pctTxt = n => String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',');
+const topeDeVenta = f => f.venta != null ? Number(f.venta) || 0 : f.con_venta != null ? Math.max(0, Number(f.con_venta) - (Number(f.gastado) || 0)) : 0;   // lo que la base contó del ticket (columna `venta`; acepta también `con_venta`)
 async function topeTraer(gid) {
-  let fila = null;
-  try { const { data, error } = await sb.rpc('crm_descuento_tope', { p_globalid: gid }); if (!error) fila = Array.isArray(data) ? data[0] : data; } catch (e) {}
-  if (TOPE_C.clave !== gid) return; TOPE_C.fila = fila || null; vRender();
+  let fila = null, mal = false; const venta = topeVenta(), n = ++TOPE_C.pide; TOPE_C.venta = venta;
+  try {
+    let r = venta > 0 && !_topeSinVenta ? await sb.rpc('crm_descuento_tope', { p_globalid: gid, p_venta: venta }) : null;
+    if (r && r.error && /PGRST202|p_venta|42883/.test((r.error.code || '') + ' ' + (r.error.message || ''))) { _topeSinVenta = true; r = null; }
+    if (!r) r = await sb.rpc('crm_descuento_tope', { p_globalid: gid });
+    if (!r.error) fila = Array.isArray(r.data) ? r.data[0] : r.data; else mal = true;
+  } catch (e) { mal = true; }
+  if (TOPE_C.clave !== gid || TOPE_C.pide !== n) return;
+  if (!mal || !TOPE_C.fila) TOPE_C.fila = fila || null;   // si falla la consulta, queda el último tope conocido
+  vRender();
 }
+// antes de emitir: que el tope esté calculado con el ticket como quedó
+async function topeAlDia() { const gid = ptsGid(); if (!gid || TOPE_C.clave !== gid) return; clearTimeout(_topeT); if (TOPE_C.venta !== topeVenta() || !TOPE_C.fila) await topeTraer(gid); }
 // (JP 4-dic) las etiquetas de la ficha (VIP, Frecuente…) al lado de los puntos y del descuento
 function cliTags() {
   const el = document.getElementById('v-cli-tags'); if (!el) return; const f = T.cliente && T.cliente.ficha, tg = f && Array.isArray(f.tags) ? f.tags.filter(Boolean) : [];
@@ -5555,10 +5569,31 @@ const esHotel = () => { const f = T.cliente && T.cliente.ficha; return !!(f && A
 const hotelMin = () => TC.tc > 0 ? r2(HOTEL.usd * TC.tc * 1.21) : 0;
 const hotelSub = () => r2(T.items.reduce((a, x) => a + (Number(x.cantidad) > 0 ? r2(x.cantidad * x.precio_unit) : 0), 0));
 function hotelPct() { if (!esHotel() || !(T.tipo === 'FC' || T.tipo === 'MA')) return 0; const m = hotelMin(); return m > 0 && hotelSub() >= m ? HOTEL.pct : 0; }
+// (JP 19-dic, vía Clientes: «regalo de cumple por un tercero», etapa 2) Si quien compra tiene cargado un regalo en la ficha de una clienta
+// (Clientes › ficha › Regalo de cumple) y falta poco para ese cumple, el ticket lo avisa y deja hacerle hasta el % guardado (10 %) sin pedir
+// la autorización por tope. Lo busca la base por la ficha o por el celular (pos_regalo_buscar). Al emitir con descuento queda usado (pos_regalo_usar).
+var RGL = { clave: null, filas: [] };
+const REG_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+async function regTraer(gid, cel) {
+  let filas = [];
+  try { const r = await sb.rpc('pos_regalo_buscar', { p_globalid: gid, p_cel: cel || null }); if (!r.error && Array.isArray(r.data)) filas = r.data; } catch (e) {}
+  if (RGL.clave !== gid) return; RGL.filas = filas; if (filas.length) vRender();
+}
+const regalos = () => RGL.clave && RGL.clave === ptsGid() && (T.tipo === 'FC' || T.tipo === 'MA') && !T.modif ? RGL.filas : [];
+const regPct = () => regalos().reduce((m, g) => Math.max(m, Number(g.pct) || 0), 0);
+function cliRegalo() {
+  const el = document.getElementById('v-cli-regalo'); if (!el) return; const gid = ptsGid();
+  if (!gid) RGL = { clave: null, filas: [] }; else if (RGL.clave !== gid) { RGL = { clave: gid, filas: [] }; regTraer(gid, T.cliente && (T.cliente.celular || (T.cliente.ficha && T.cliente.ficha.celular))); }
+  const gs = regalos(); if (!gs.length) { el.style.display = 'none'; return; }
+  el.innerHTML = REG_ICO + '<span>' + gs.map(g => { const d = (g.deseos || []).map(x => [x.sku, tit(x.descripcion || '')].filter(Boolean).join(' ')).filter(Boolean);
+    return 'Viene por el regalo de <b>' + esc(tit(g.clienta_nombre || '')) + '</b> (cumple ' + String(g.cumple || '').slice(8, 10) + '/' + String(g.cumple || '').slice(5, 7) + ') · hasta ' + pctTxt(g.pct) + ' %' + (d.length ? ' · le gustaría: ' + esc(d.join(', ')) : '') + (g.nota ? ' · ' + esc(g.nota) : ''); }).join('<br>') + '</span>';
+  el.style.display = '';
+}
 function cliTope() {
   const el = document.getElementById('v-cli-tope'); if (!el) return; const gid = ptsGid();
-  if (!gid) { TOPE_C = { clave: null, fila: null }; } else if (TOPE_C.clave !== gid) { TOPE_C = { clave: gid, fila: null }; topeTraer(gid); }
-  const f = TOPE_C.fila, own = f ? Number(f.tope_pct) || 0 : 0, hot = esHotel(), h = hotelPct(), pct = Math.max(own, h);
+  if (!gid) { clearTimeout(_topeT); TOPE_C = { clave: null, fila: null, venta: 0, pide: TOPE_C.pide }; } else if (TOPE_C.clave !== gid) { clearTimeout(_topeT); TOPE_C = { clave: gid, fila: null, venta: 0, pide: TOPE_C.pide }; topeTraer(gid); }
+  else if (TOPE_C.venta !== topeVenta()) { clearTimeout(_topeT); _topeT = setTimeout(() => { if (TOPE_C.clave === gid && TOPE_C.venta !== topeVenta()) topeTraer(gid); }, 500); }
+  const f = TOPE_C.fila, own = f ? Number(f.tope_pct) || 0 : 0, hot = esHotel(), h = hotelPct(), rg = regPct(), pct = Math.max(own, h, rg);
   if (pct <= 0 && !hot) { el.style.display = 'none'; return; }   // (JP 4-dic) si no tiene descuento, no se muestra nada
   if (hot) {
     const m = hotelMin(), falta = m ? Math.max(0, r2(m - hotelSub())) : 0, usd = 'USD ' + HOTEL.usd.toLocaleString('es-AR') + ' + IVA';
@@ -5567,13 +5602,14 @@ function cliTope() {
     el.title = 'Hoteles: ' + HOTEL.pct + ' % de descuento si la compra (precio de lista, con IVA) supera ' + usd + (m ? ' = ' + plata(m) + ' al dólar de hoy (' + plata(TC.tc) + ').' : '. Falta la cotización del dólar en Ajustes.');
     el.style.display = ''; return;
   }
+  if (rg > own) { el.innerHTML = '<b>Hasta ' + pctTxt(rg) + ' %</b><span class="mini">por el regalo de cumple</span>'; el.title = 'Viene por un regalo de cumple: en esta compra se le puede hacer hasta ' + pctTxt(rg) + ' % de descuento.'; el.style.display = ''; return; }
   el.innerHTML = '<b>Hasta ' + pctTxt(pct) + ' %</b>' + (f.falta != null && Number(f.proximo_pct) > pct ? '<span class="mini">le faltan ' + plata(f.falta) + ' para el ' + pctTxt(f.proximo_pct) + ' %</span>' : '');
   const aMano = f.especial_pct != null && Number(f.especial_pct) >= pct;   // tope cargado a mano en Clientes (Descuento máximo)
-  el.title = aMano ? 'Tiene un descuento especial cargado a mano: hasta ' + pctTxt(pct) + ' %.' : 'Compró ' + plata(f.gastado) + ' en los últimos ' + (f.dias || 360) + ' días. Por eso se le puede hacer hasta ' + pctTxt(pct) + ' % de descuento.';
+  el.title = aMano ? 'Tiene un descuento especial cargado a mano: hasta ' + pctTxt(pct) + ' %.' : 'Compró ' + plata(f.gastado) + ' en los últimos ' + (f.dias || 360) + ' días' + (topeDeVenta(f) > 0 ? ', más ' + plata(topeDeVenta(f)) + ' de esta compra' : '') + '. Por eso se le puede hacer hasta ' + pctTxt(pct) + ' % de descuento.';
   el.style.display = '';
 }
 // null = sin clienta o todavía no se sabe. Con hotel que llega al mínimo, vale el 35 % aunque el tope por compras sea menor o no haya llegado.
-const topeCli = () => { const base = TOPE_C.fila && T.cliente && TOPE_C.clave === ptsGid() ? Number(TOPE_C.fila.tope_pct) || 0 : null, h = hotelPct(); return h ? Math.max(base || 0, h) : base; };
+const topeCli = () => { const base = TOPE_C.fila && T.cliente && TOPE_C.clave === ptsGid() ? Number(TOPE_C.fila.tope_pct) || 0 : null, h = Math.max(hotelPct(), regPct()); return h ? Math.max(base || 0, h) : base; };
 // (JP 7-dic: «otro tema que tenemos que abordar son las facturas MiPyme») Factura de crédito electrónica MiPyME (FCE): a una empresa
 // grande, desde cierto importe, ARCA exige FCE en vez de la factura común (y rechaza la común). Si le corresponde a un CUIT lo dice
 // ARCA: se pregunta con pos_fce_consultar (lo contesta el servicio del CAE en unos segundos y queda guardado 30 días). Cuando
@@ -5600,7 +5636,7 @@ function fceFila(t) {
   el.style.display = ''; el.innerHTML = `<span><b>Factura de crédito MiPyME</b>${f.cbu_ok ? '' : ' <span class="chip red">falta cargar el CBU</span>'}</span><label>Vence el pago <input type="date" id="v-fce-vto" min="${hoyAR()}" value="${esc(T.fce_vto)}" onchange="if (this.value && this.value >= hoyAR()) T.fce_vto = this.value; else this.value = T.fce_vto"></label>`;
 }
 function topeFila(t) {
-  const el = document.getElementById('v-tope-fila'); if (!el) return; const f = TOPE_C.fila, usa = (f || esHotel()) && T.cliente && (T.tipo === 'FC' || T.tipo === 'MA') ? dtoMaxPct(t) : 0;
+  const el = document.getElementById('v-tope-fila'); if (!el) return; const f = TOPE_C.fila, usa = (f || esHotel() || regPct()) && T.cliente && (T.tipo === 'FC' || T.tipo === 'MA') ? dtoMaxPct(t) : 0;
   if (!usa) { el.style.display = 'none'; return; }
   const pct = topeCli() || 0, pasa = usa > pct + 0.005;
   el.className = 'tope-fila' + (pasa ? ' pasa' : ''); el.style.display = '';
@@ -6648,7 +6684,7 @@ async function emitir(esNC) {
       const pct = dtoMaxPct(t); let forzar = false;
       if (hubE('descuento') === 'h') { try { const { data: tope } = await sb.rpc('pos_mi_tope', { p_accion: 'descuento' }); forzar = tope != null && pct > Number(tope) + 0.01; } catch (e) {} }
       // (JP 4-dic: «Pedir autorización») si pasa el tope de descuento de la clienta, lo tiene que autorizar otra persona aunque el perfil pueda hacer descuentos
-      const tcli = topeCli(), pasaCli = tcli != null && pct > tcli + 0.005; if (pasaCli) forzar = true;
+      await topeAlDia(); const tcli = topeCli(), pasaCli = tcli != null && pct > tcli + 0.005; if (pasaCli) forzar = true;
       const aid = await autorizar('descuento', 'Descuento del ' + pct + '% (' + plata(r2(dl + dg)) + ') · total ' + plata(t.full != null ? t.full : t.tot) + (T.cliente ? ' · ' + tit(T.cliente.nombre) : '') + (pasaCli ? ' · PASA el tope de la clienta (' + pctTxt(tcli) + ' %)' : ''), forzar, pasaCli ? { pct, tope_cliente: tcli } : { pct });
       if (aid === null) { btn.disabled = false; return; } dtoAut = aid || undefined; } }
   let efAut;   // cobrar en efectivo: cajera, encargada o admin
@@ -6675,10 +6711,12 @@ async function emitir(esNC) {
     if (esMod) fns.push('pos.nota_credito');
     for (const f of fns) if (!await hubReg(f, det, qe.id || null, qe.desc)) { btn.disabled = false; return; } }
   if (verComo()) { btn.disabled = false; toast('Modo «Ver como»: hasta acá llegaría ' + pila(verComo().nombre) + '. El comprobante no se emite.', 'success'); return; }
+  const regUso = !esNC && !esMod && dtoMaxPct(t) > 0 ? regalos().map(g => g.id) : [];   // regalo de cumple: si la venta lleva descuento, el beneficio queda usado
   const { data, error } = await sb.rpc(esMod ? 'pos_modificar_factura' : 'pos_emitir', { p });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); btn.disabled = false; return; }
   { const ps = document.getElementById('v-prof'), pid = ps && Number(ps.value);   // profesional asociado: se anota aparte, nunca en el comprobante
     if (pid && data && data.id && ['FC', 'MA', 'NC'].includes(p.tipo)) sb.rpc('pos_profesional_asignar', { p_comprobante: data.id, p_profesional: pid }).then(r => { if (r.error) toast('El comprobante salió, pero no pude anotar el profesional: asocialo desde Comprobantes', 'error'); }); }
+  if (data && data.id) for (const rid of regUso) sb.rpc('pos_regalo_usar', { p_id: rid, p_comprobante: data.id }).then(() => {}, () => {});
   if (esMod) toast('Listo: nota de crédito ' + data.nc.numero_fmt + ' por la ' + modNom + (t.dev > 0 ? ' · devolvele ' + plata(t.dev) + ' en efectivo al cliente' : ''), 'success');
   for (const pg of pagos) if (pg.detalle && pg.detalle.order_id) mpLlamar('vincular', { order_id: pg.detalle.order_id, comprobante_id: data.id }).catch(() => {});
   if (esNC) await mpDevolverNC(data.id, pagos);
@@ -7765,7 +7803,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=314"></script>
+<script src="manual.js?v=316"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
