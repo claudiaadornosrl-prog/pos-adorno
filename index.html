@@ -1668,7 +1668,7 @@ function todosUI() {
   if (PERFIL && PERFIL.es_admin) document.querySelectorAll('#tabs button[id^="tab-"]').forEach(b => { b.style.display = tabOk(b.id.slice(4)) ? '' : 'none'; });
   if (t) { const act = document.querySelector('.tab-content.active'); if (act && !TODOS_TABS.includes(act.id.replace('content-', ''))) switchTab('comprobantes'); }
 }
-async function cambiarLocal(l) { LOCAL = l; todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); DOCS.g = [null, null, null]; pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
+async function cambiarLocal(l) { const _cen = !!EC; LOCAL = l; ET_IMPS = null; if (_cen) ecCerrar(); etDestino().then(async () => { if (_cen && (await etImpresoras()).length) etCentrar(); }).catch(() => {});   /* (JP 27-dic) la etiquetadora y el centrado siguen al local elegido */ todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); DOCS.g = [null, null, null]; pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
 async function cargarArticulos() {
   // Catálogo del local en memoria (≈5.000 filas): búsqueda instantánea y escaneo sin ir a la base.
   if (esTodos()) { ARTS = []; return; }   // «Todos los locales»: no se vende
