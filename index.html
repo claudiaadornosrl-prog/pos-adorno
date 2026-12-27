@@ -919,6 +919,7 @@ input.din.falta { background: #e0f2fe; border-color: #38bdf8; width: 150px !impo
 .ec-fila { display: flex; align-items: center; justify-content: center; gap: 2px; max-width: 100%; } #et-cen-bar { border: 2px solid var(--primary); border-radius: 16px; padding: 10px 12px; margin-top: 10px; background: #fff; }
 .ec-fl { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 999px; } .ec-fl:hover { color: #0f172a; } .ec-fl svg, .ec-fl:hover svg, .ec-fl:active svg { transform: none !important; transition: none !important; animation: none !important; }   /* sin la animación común de íconos (aa-anim): pisaba el giro y la flecha cambiaba de dirección */
 .ec-cruz { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0; }
+.et-sent { flex: none; width: 22px; display: flex; flex-direction: column; align-items: center; color: var(--primary); padding: 6px 0; } .et-sent i { flex: 1; width: 4px; border-radius: 999px; background: currentColor; margin-bottom: -4px; } .et-sent.arr { flex-direction: column-reverse; } .et-sent.arr i { margin: -4px 0 0; } .et-sent.arr svg { transform: rotate(180deg) !important; } .et-sent svg { transform: none !important; animation: none !important; flex: none; }
 .ec-res { font-weight: 700; color: #0f172a; margin: 4px 0; text-align: center; } .ec-res:empty { display: none; }
 .ec-zona { position: relative; flex: none; background: #e2e8f0; border-radius: 14px; overflow: hidden; touch-action: none; }
 .ec-dib { position: absolute; border: 0; background: #fff; pointer-events: none; }
@@ -1272,7 +1273,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         <div class="card et-rollo">
           <h3>Así va saliendo el rollo</h3>
           <div class="mini" id="et-prev-lb" style="margin-bottom:6px"></div>
-          <div class="pv-a4" style="padding:10px;max-height:60vh;overflow:auto"><iframe id="et-prev" style="width:100%;border:none;background:#fff;border-radius:6px;height:60px"></iframe></div>
+          <div style="display:flex;gap:6px;align-items:stretch"><div id="et-sent" class="et-sent" style="display:none" title="Para este lado sale el rollo de la etiquetadora: la fila de la punta de la flecha es la primera en salir"><i></i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 20 3 6h18z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="pv-a4" style="padding:10px;max-height:60vh;overflow:auto;flex:1;min-width:0"><iframe id="et-prev" style="width:100%;border:none;background:#fff;border-radius:6px;height:60px"></iframe></div></div>
           <div id="et-cen-bar" style="display:none"></div>
           <details style="margin-top:12px"><summary class="mini" style="cursor:pointer">Rollo e impresora (medidas, por fila, nombre)</summary>
           <div class="mini" style="margin-bottom:8px">Medidas en milímetros. Se imprime por el driver de Windows de la impresora (Zebra); en el diálogo de impresión elegí la Zebra y la hoja sale del tamaño de una fila de etiquetas. Queda guardado en esta computadora.</div>
@@ -3764,6 +3765,7 @@ function etPrevVivo() {
   clearTimeout(_etPv);
   _etPv = setTimeout(() => {
     const ifr = document.getElementById('et-prev'), lb = document.getElementById('et-prev-lb'); if (!ifr) return; const r = etRollo(); const cola = ET.cola.length || !EC ? ET.cola : [{ sku: EC.i.sku || 'SKU123', cantidad: r.cols }]; const tot = cola.reduce((s, i) => s + i.cantidad, 0);
+    { const fs = document.getElementById('et-sent'); if (fs) { fs.style.display = tot ? '' : 'none'; fs.className = 'et-sent' + (r.girar === 0 ? ' arr' : ''); } }   // (JP 27-dic) para qué lado sale el rollo: girada, lo primero que sale es la fila de abajo
     if (!tot) { ifr.style.height = '60px'; ifr.srcdoc = '<body style="margin:0;font-family:sans-serif;font-size:12px;color:#6b7280;padding:14px">Sumá productos y acá ves cómo sale cada fila del rollo.</body>'; lb.textContent = ''; return; }
     const filas = Math.ceil(tot / r.cols); const Z = Math.max(1, Math.min(2.2, (ifr.parentElement.clientWidth - 24) / ((r.margen + r.cols * r.ancho + (r.cols - 1) * r.gap) * 3.78)));
     lb.textContent = tot + (tot === 1 ? ' etiqueta' : ' etiquetas') + ' · ' + filas + (filas === 1 ? ' fila' : ' filas') + ' de ' + r.cols + ' · ' + r.ancho + ' × ' + r.alto + ' mm';
@@ -7972,7 +7974,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=324"></script>
+<script src="manual.js?v=325"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
