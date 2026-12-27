@@ -7520,6 +7520,7 @@ function vigilarCAE(id) {
     if (!c || c.cae_estado === 'pendiente') return;
     clearInterval(_caeTimer);
     const x = window._ultimoTicket; if (x && x.c.id === id) { Object.assign(x.c, c); const w = document.querySelector('#ov .tk-wrap'); if (w) { w.innerHTML = ticketHTML(x); pintarQR(w); } }
+    if (window._impA === id) { window._impA = null; if (c.cae_estado === 'ok') setTimeout(() => facturaAImprimir(id, (window._ultimoTicket && window._ultimoTicket.c.id === id ? window._ultimoTicket.c.local : LOCAL)), 300); }
     toast(c.cae_estado === 'ok' ? 'CAE ' + c.cae + ' autorizado por ARCA' : 'ARCA rechazó el CAE: ' + (c.cae_error || ''), c.cae_estado === 'ok' ? 'success' : 'error');
     if (document.getElementById('content-comprobantes').classList.contains('active')) cargarComprobantes();
   }, 2000);
@@ -7543,6 +7544,17 @@ async function verComprobante(id, recien) {
     <div id="pv-2" class="pv-a4" style="display:none"><iframe id="pv-if" title="Hoja A4"></iframe></div>`, 'preview');
   window._ultimoTicket = x; window._pv = x; pvZoomIni(); pvTab(2); pintarQR(document.querySelector('#ov .tk-wrap')); pvSoloA4(x);
   if (x.c.letra !== 'X' && x.c.cae_estado === 'pendiente') vigilarCAE(id);
+  // (JP 26-dic) la factura A sale SIEMPRE impresa por la comandera al emitirla, además del mail o el WhatsApp: si el mail falla, el cliente se la lleva en la mano.
+  // Espera el CAE (sin CAE no es una factura); si ARCA la rechaza no imprime.
+  if (recien && x.c.tipo === 'FC' && x.c.letra === 'A' && x.c.local !== 'oficina' && LOCAL !== 'oficina') { if (x.c.cae_estado === 'pendiente') window._impA = id; else if (x.c.cae_estado !== 'error') setTimeout(() => facturaAImprimir(id, x.c.local), 500); }   // solo en los locales, no en Oficina
+}
+// (JP 26-dic) Factura A de los locales: sale sola por la comandera, sin abrir ninguna ventana. La imprime el programa de impresión
+// del local (el servicio arma el ticket y lo deja en su cola). Si ese programa no está conectado, o el local no tiene comandera
+// automática, se abre la ventana de impresión de siempre para que igual salga en papel.
+async function facturaAImprimir(id, local) {
+  let sola = false;
+  try { const r = await sb.rpc('pos_ticket_auto', { p_local: local || LOCAL }); sola = !r.error && r.data === true; } catch (e) {}
+  if (sola) toast('La factura A sale sola por la comandera', 'success'); else imprimir(id);
 }
 async function imprimir(id) {
   if (window._ultimoTicket && window._ultimoTicket.c.id === id && (window._ultimoTicket.c.letra === 'X' || window._ultimoTicket.c.tipo === 'RE')) { toast('Los remitos, los comprobantes manuales y los presupuestos no se imprimen en la comandera: van en hoja A4', 'error'); return; }
@@ -7880,7 +7892,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=320"></script>
+<script src="manual.js?v=321"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
