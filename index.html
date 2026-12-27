@@ -916,15 +916,13 @@ input.din.falta { background: #e0f2fe; border-color: #38bdf8; width: 150px !impo
 .gf-card img { width: 84px; filter: brightness(0) invert(1); display: block; } .gf-card .gf-t { font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: #b8b0a4; margin-top: 4px; } .gf-card .gf-m { margin-top: auto; align-self: flex-end; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1; min-height: 22px; }
 .gf-der { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .gf-f { flex: 1 1 100%; display: flex; gap: 8px; align-items: center; } .gf-f input { flex: 1; min-width: 0; font-size: 17px; text-align: right; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; } .gf-f .btn { flex: none; }
 .chip.nocom { background: #fee2e2; color: #b91c1c; } .prod.nocom { background: #fef2f2; } .prod.nocom .pre { color: var(--muted); text-decoration: line-through; } .prod.nocom .sku .chip { margin-left: 4px; vertical-align: 1px; }
-.ec-paso { display: flex; gap: 10px; align-items: flex-start; background: #dbeafe; color: #0f172a; border-radius: 14px; padding: 9px 12px; margin: 8px 0; font-size: 14px; line-height: 1.35; }
-.ec-paso > b:first-child { flex: none; width: 24px; height: 24px; border-radius: 999px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
-.ec-fila { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; } #et-cen-bar { border: 2px solid var(--primary); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
-.ec-fl { width: 36px; height: 36px; flex: none; border-radius: 999px; font-size: 20px; padding: 0; justify-content: center; background: var(--primary); color: #fff; border-color: var(--primary); }
-.ec-res { font-weight: 700; color: #0f172a; margin: 6px 0; text-align: center; }
-.ec-zona { position: relative; margin: 8px auto; background: #e2e8f0; border-radius: 14px; overflow: hidden; max-width: 100%; touch-action: none; }
+.ec-fila { display: flex; align-items: center; justify-content: center; gap: 2px; max-width: 100%; } #et-cen-bar { border: 2px solid var(--primary); border-radius: 16px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+.ec-fl { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 999px; } .ec-fl:hover { color: #0f172a; }
+.ec-cruz { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0; }
+.ec-res { font-weight: 700; color: #0f172a; margin: 4px 0; text-align: center; } .ec-res:empty { display: none; }
+.ec-zona { position: relative; flex: none; background: #e2e8f0; border-radius: 14px; overflow: hidden; touch-action: none; }
 .ec-dib { position: absolute; border: 0; background: #fff; pointer-events: none; }
 .ec-marco { position: absolute; box-sizing: border-box; border: 3px solid #1d4ed8; border-radius: 10px; background: rgba(29, 78, 216, .08); cursor: grab; touch-action: none; user-select: none; } .ec-marco:active { cursor: grabbing; }
-.ec-marco span { position: absolute; left: 6px; bottom: -1px; transform: translateY(100%); font-size: 11px; font-weight: 700; color: #1d4ed8; white-space: nowrap; }
 .prod.sena { border: 2px dashed #1d4ed8; background: #eff6ff; } .prod.gift, .gift-box { border: 2px dashed #0e7490; background: #ecfeff; } .gift-box { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; } .gift-box .sena-h b { color: #0e7490; } .gift-f { display: flex; gap: 8px; margin: 6px 0; align-items: center; } .gift-f input:not([type=checkbox]) { flex: 1; min-width: 0; text-align: left; } .code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: 1px; } .vale-cod { text-align: center; padding: 10px; } .vale-cod .code { font-size: 22px; } .vale-cod img.qr { width: 120px; height: 120px; margin-top: 8px; } .vale-cont { flex: 1; min-width: 180px; } .pd-provs { display: inline-flex; gap: 4px; padding: 3px 6px; margin: 0 6px 0 2px; border-radius: 999px; background: #e0f2fe; vertical-align: middle; } input, select, textarea, button { font-family: inherit; } table td input { font-size: 14px; } #dlg { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 700; display: none; align-items: center; justify-content: center; padding: 16px; } #dlg .box { background: white; border-radius: 16px; padding: 18px; max-width: 480px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); } .dlg-msg { font-size: 15px; line-height: 1.4; margin-bottom: 14px; white-space: pre-wrap; color: var(--text); } #dlg-in { width: 100%; box-sizing: border-box; padding: 9px 16px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; font: inherit; color: var(--text); } #dlg .m-foot { display: flex; align-items: center; gap: 8px; } tr.tr-fila { cursor: pointer; } tr.tr-det > td { background: #f0f9ff; padding: 10px 14px; } .tr-det-in table { background: white; border-radius: 12px; max-width: 620px; } #v-pagos .medio:has(.mp-zona.cz) .med { flex: 1 1 110px; min-width: 110px; } #v-pagos .medio:has(.mp-zona.cz) .ref { flex: 0 1 110px; min-width: 70px; } .medio .mp-zona.cz { gap: 4px; } .medio .mp-zona.cz .btn.chico { padding-left: 10px; padding-right: 10px; } #a-pl td.num, #a-pl th.num { white-space: nowrap; } #a-pl { overflow-x: auto; } .cai-f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin-top: 10px; } .cai-l { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted, #64748b); } .cai-l input, .cai-l select { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 999px; padding: 8px 14px; font: inherit; color: var(--text); background: white; } @media (max-width: 640px) { .cai-f { grid-template-columns: 1fr; } } #qe-box { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 6px; } #qe-video { width: 280px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; background: #1C1612; transform: scaleX(-1); } #qe-msg { font-size: 14px; text-align: center; min-height: 20px; } #qe-msg.ok { color: #15803d; font-weight: 700; font-size: 18px; }
 #qe-msg:empty { display: none; }
 /* (JP 17-nov) la casilla donde está parado el cursor se pinta de amarillo, para que se vea de un vistazo dónde se está escribiendo */
@@ -1274,9 +1272,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
         </div>
         <div class="card et-rollo">
           <h3>Así va saliendo el rollo</h3>
-          <div id="et-cen-bar" style="display:none"></div>
           <div class="mini" id="et-prev-lb" style="margin-bottom:6px"></div>
           <div class="pv-a4" style="padding:10px;max-height:60vh;overflow:auto"><iframe id="et-prev" style="width:100%;border:none;background:#fff;border-radius:6px;height:60px"></iframe></div>
+          <div id="et-cen-bar" style="display:none"></div>
           <details style="margin-top:12px"><summary class="mini" style="cursor:pointer">Rollo e impresora (medidas, por fila, nombre)</summary>
           <div class="mini" style="margin-bottom:8px">Medidas en milímetros. Se imprime por el driver de Windows de la impresora (Zebra); en el diálogo de impresión elegí la Zebra y la hoja sale del tamaño de una fila de etiquetas. Queda guardado en esta computadora.</div>
           <div class="et-f"><label>Ancho <input id="et-ancho" inputmode="decimal"></label><label>Alto <input id="et-alto" inputmode="decimal"></label><label>Por fila <input id="et-cols" inputmode="numeric"></label></div>
@@ -3890,14 +3888,14 @@ async function etCentrar(id) {
   const i = data.find(x => x.id === id) || data[0]; EC = { l: data, i, dx: Number(i.dx), dy: Number(i.dy) }; switchTab('etiquetas'); ecPinta(); { const b = document.getElementById('et-cen-bar'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); }
 }
 function ecMover(ax, n) { if (!EC) return; const b = Number(EC.i[ax]); const v = Math.max(Math.max(-8, b - EC_P), Math.min(Math.min(8, b + EC_P), Math.round((EC[ax] + n * 0.5) * 8) / 8)); EC[ax] = v; ecPinta(); }
-const EC_K = 7, EC_P = 6;   // dibujo para centrar: px por mm y margen (mm) para poder sacar el recuadro para afuera
-const ecTexto = (ddx, ddy) => ddx || ddy ? 'El sistema va a correr la impresión ' + [ddx ? ecMm(ddx) + (ddx > 0 ? ' a la derecha' : ' a la izquierda') : '', ddy ? ecMm(ddy) + (ddy > 0 ? ' para abajo' : ' para arriba') : ''].filter(Boolean).join(' y ') : 'Todavía no moviste el recuadro';
+const EC_K = 7, EC_P = 5;   // dibujo para centrar: px por mm y margen (mm) para poder sacar el recuadro para afuera
+const ecTexto = (ddx, ddy) => ddx || ddy ? 'El sistema va a correr la impresión ' + [ddx ? ecMm(ddx) + (ddx > 0 ? ' a la derecha' : ' a la izquierda') : '', ddy ? ecMm(ddy) + (ddy > 0 ? ' para abajo' : ' para arriba') : ''].filter(Boolean).join(' y ') : '';
 // (JP 26-dic) la persona muestra cómo está saliendo: arrastra el recuadro (el borde de la etiqueta de verdad) sobre el dibujo. Si el recuadro
 // queda 2 mm a la derecha del dibujo, la impresión está saliendo 2 mm a la izquierda: se corrige moviéndola esos 2 mm a la derecha (mismo signo).
 function ecArrastra(e) {
   if (!EC) return; e.preventDefault(); const m = e.currentTarget, i = EC.i, x0 = e.clientX, y0 = e.clientY, dx0 = EC.dx, dy0 = EC.dy; try { m.setPointerCapture(e.pointerId); } catch (_) {}
   const tope = (v, base) => Math.max(Math.max(-8, base - EC_P), Math.min(Math.min(8, base + EC_P), v));
-  const mover = ev => { EC.dx = tope(Math.round((dx0 + (ev.clientX - x0) / EC_K) * 2) / 2, Number(i.dx)); EC.dy = tope(Math.round((dy0 + (ev.clientY - y0) / EC_K) * 2) / 2, Number(i.dy));
+  const mover = ev => { EC.dx = tope(Number(i.dx) + Math.round((dx0 - Number(i.dx) + (ev.clientX - x0) / EC_K) * 2) / 2, Number(i.dx)); EC.dy = tope(Number(i.dy) + Math.round((dy0 - Number(i.dy) + (ev.clientY - y0) / EC_K) * 2) / 2, Number(i.dy));   // de a medio milímetro desde lo guardado
     const ddx = EC.dx - Number(i.dx), ddy = EC.dy - Number(i.dy); m.style.left = Math.round((EC_P + ddx) * EC_K) + 'px'; m.style.top = Math.round((EC_P + ddy) * EC_K) + 'px'; const r = document.getElementById('ec-res'); if (r) r.textContent = ecTexto(ddx, ddy); };
   const fin = () => { m.removeEventListener('pointermove', mover); m.removeEventListener('pointerup', fin); m.removeEventListener('pointercancel', fin); ecPinta(); };
   m.addEventListener('pointermove', mover); m.addEventListener('pointerup', fin); m.addEventListener('pointercancel', fin);
@@ -3905,16 +3903,17 @@ function ecArrastra(e) {
 function ecCerrar() { EC = null; const b = document.getElementById('et-cen-bar'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } etPrevVivo(); }
 function ecPinta() {   // (JP 26-dic) se centra sobre la misma vista previa del rollo: las flechas mueven el dibujo y se ve hacia dónde va
   const b = document.getElementById('et-cen-bar'); if (!b || !EC) return; const i = EC.i, ddx = EC.dx - Number(i.dx), ddy = EC.dy - Number(i.dy), cambio = ddx || ddy;
-  const fl = (t, ax, n, d) => `<button class="btn ec-fl" onclick="ecMover('${ax}',${n})" title="Mover el recuadro medio milímetro ${t}" aria-label="Mover el recuadro ${t}">${d}</button>`;
+  const fl = (t, ax, n, g) => `<button class="ec-fl" onclick="ecMover('${ax}',${n})" title="Mover el recuadro medio milímetro ${t}" aria-label="Mover el recuadro ${t}"><svg viewBox="0 0 24 24" width="30" height="30" style="transform:rotate(${g}deg)"><path d="M12 5 21 19H3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`;
   b.style.display = '';
   b.innerHTML = `${EC.l.length > 1 ? '<div class="acciones" style="margin-bottom:8px">' + EC.l.map(x => `<button class="btn chico${x.id === i.id ? ' primary' : ''}" onclick="etCentrar(${x.id})">${esc(x.nombre)}</button>`).join('') + '</div>' : ''}
-    <div class="ec-paso"><b>1</b><span>Mirá una etiqueta recién impresa, con el texto derecho. <b>Arrastrá el recuadro azul</b> hasta que quede como el borde de la etiqueta que tenés en la mano: el sistema calcula solo cuánto correrla.</span></div>
-    <div class="ec-zona" style="width:${Math.round((i.ancho + 2 * EC_P) * EC_K)}px;height:${Math.round((i.alto + 2 * EC_P) * EC_K)}px">
-      <iframe class="ec-dib" style="left:${Math.round(EC_P * EC_K)}px;top:${Math.round(EC_P * EC_K)}px;width:${Math.ceil(i.ancho * EC_K)}px;height:${Math.ceil(i.alto * EC_K)}px" srcdoc="${esc(etHTML([{ sku: (ET.cola[0] || {}).sku || i.sku || 'SKU123', cantidad: 1 }]).replace('</style>', '.et { transform: none !important; left: 0 !important; } body { zoom: ' + (EC_K / 3.7795).toFixed(3) + '; overflow: hidden; }</style>'))}"></iframe>
-      <div class="ec-marco" id="ec-marco" style="left:${Math.round((EC_P + ddx) * EC_K)}px;top:${Math.round((EC_P + ddy) * EC_K)}px;width:${Math.round(i.ancho * EC_K)}px;height:${Math.round(i.alto * EC_K)}px" onpointerdown="ecArrastra(event)"><span>borde de la etiqueta</span></div></div>
-    <div class="ec-fila"><span class="mini" style="color:#0f172a">Ajuste fino</span>${fl('a la izquierda', 'dx', -1, '◀')}${fl('arriba', 'dy', -1, '▲')}${fl('abajo', 'dy', 1, '▼')}${fl('a la derecha', 'dx', 1, '▶')}</div>
+    <div class="ec-cruz">${fl('arriba', 'dy', -1, 0)}
+      <div class="ec-fila">${fl('a la izquierda', 'dx', -1, 270)}
+        <div class="ec-zona" title="Mirá una etiqueta recién impresa, con el texto derecho, y arrastrá el recuadro azul hasta que quede como el borde de la etiqueta que tenés en la mano. El sistema calcula solo cuánto correr la impresión. Las flechas mueven el recuadro de a medio milímetro. Después guardá y sacá una fila de prueba; si sigue corrida, repetí." style="width:${Math.round((i.ancho + 2 * EC_P) * EC_K)}px;height:${Math.round((i.alto + 2 * EC_P) * EC_K)}px">
+          <iframe class="ec-dib" style="left:${Math.round(EC_P * EC_K)}px;top:${Math.round(EC_P * EC_K)}px;width:${Math.ceil(i.ancho * EC_K)}px;height:${Math.ceil(i.alto * EC_K)}px" srcdoc="${esc(etHTML([{ sku: (ET.cola[0] || {}).sku || i.sku || 'SKU123', cantidad: 1 }]).replace('</style>', '.et { transform: none !important; left: 0 !important; } body { zoom: ' + (EC_K / 3.7795).toFixed(3) + '; overflow: hidden; }</style>'))}"></iframe>
+          <div class="ec-marco" id="ec-marco" title="Mirá una etiqueta recién impresa, con el texto derecho, y arrastrá el recuadro azul hasta que quede como el borde de la etiqueta que tenés en la mano. El sistema calcula solo cuánto correr la impresión. Las flechas mueven el recuadro de a medio milímetro. Después guardá y sacá una fila de prueba; si sigue corrida, repetí." style="left:${Math.round((EC_P + ddx) * EC_K)}px;top:${Math.round((EC_P + ddy) * EC_K)}px;width:${Math.round(i.ancho * EC_K)}px;height:${Math.round(i.alto * EC_K)}px" onpointerdown="ecArrastra(event)"></div></div>
+        ${fl('a la derecha', 'dx', 1, 90)}</div>
+      ${fl('abajo', 'dy', 1, 180)}</div>
     <div class="ec-res" id="ec-res">${ecTexto(ddx, ddy)}</div>
-    <div class="ec-paso"><b>2</b><span>Guardá y sacá una fila de prueba (3 etiquetas${i.sku || ET.cola.length ? ' de ' + esc((ET.cola[0] || {}).sku || i.sku) : ''}). Si todavía está corrida, repetí.</span></div>
     <div class="mini" style="color:#0f172a;margin:6px 0">${esc(i.nombre)}${i.en_linea ? '' : ' <span class="chip red">sin conexión</span>'}${i.por ? ' · lo ajustó ' + esc(i.por) + ' el ' + esc(i.cuando || '') : ''}</div><div class="acciones"><button class="btn" onclick="ecCerrar()">Cerrar</button><span class="spacer"></span><button class="btn" onclick="ecGuardar(false)" ${cambio ? '' : 'disabled'}>Guardar</button><button class="btn primary" onclick="ecGuardar(true)">${cambio ? 'Guardar y probar' : 'Imprimir fila de prueba'}</button></div>`;
   etPrevVivo();
 }
@@ -7974,7 +7973,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=323"></script>
+<script src="manual.js?v=324"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
