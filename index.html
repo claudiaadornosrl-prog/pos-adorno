@@ -667,7 +667,8 @@ nav.tabs::-webkit-scrollbar { display: none; }
 nav.tabs button { display: flex; align-items: center; height: 34px; padding: 0 7px; border: none; border-radius: 9px; background: transparent; color: #fff; opacity: .85; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background .15s, opacity .15s; }
 nav.tabs button .lb { max-width: 0; overflow: hidden; opacity: 0; margin-left: 0; transition: max-width .25s ease, opacity .18s, margin-left .25s; }
 nav.tabs button:hover .lb, nav.tabs button.active .lb { max-width: 170px; opacity: 1; margin-left: 6px; }
-nav.tabs button:hover { background: rgba(255,255,255,.18); opacity: 1; }
+nav.tabs button { position: relative; } .tab-n { position: absolute; top: 0; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #25d366; color: #fff; font-size: 11px; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--primary); pointer-events: none; }
+.tabs button:hover { background: rgba(255,255,255,.18); opacity: 1; }
 nav.tabs button.active { background: #fff; color: var(--primary-dark); opacity: 1; font-weight: 700; }
 .kebab-tabs-btn { display: none; margin-right: -4px; }
 @media (max-width: 900px) {
@@ -1092,7 +1093,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
     <nav class="tabs ab-tabs" id="tabs">
       <button id="tab-vender" class="active" onclick="switchTab('vender')" title="Vender"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="lb">Vender</span></button>
       <button id="tab-comprobantes" onclick="switchTab('comprobantes')" title="Comprobantes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/></svg><span class="lb">Comprobantes</span></button>
-      <button id="tab-remitos" onclick="switchTab('remitos')" title="Remitos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span class="lb">Remitos</span></button>
+      <button id="tab-remitos" onclick="switchTab('remitos')" title="Remitos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span class="lb">Remitos</span><span class="tab-n" id="tabn-remitos" style="display:none"></span></button>
       <button id="tab-pedidos" onclick="switchTab('pedidos')" title="Pedidos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span class="lb">Pedidos</span></button>
       <button id="tab-etiquetas" onclick="switchTab('etiquetas')" title="Etiquetas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="lb">Etiquetas</span></button>
       <button id="tab-vales" onclick="switchTab('vales')" title="Vales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span class="lb">Vales</span></button>
@@ -1669,7 +1670,7 @@ function todosUI() {
   if (PERFIL && PERFIL.es_admin) document.querySelectorAll('#tabs button[id^="tab-"]').forEach(b => { b.style.display = tabOk(b.id.slice(4)) ? '' : 'none'; });
   if (t) { const act = document.querySelector('.tab-content.active'); if (act && !TODOS_TABS.includes(act.id.replace('content-', ''))) switchTab('comprobantes'); }
 }
-async function cambiarLocal(l) { const _cen = !!EC; LOCAL = l; ET_IMPS = null; if (_cen) ecCerrar(); etDestino().then(async () => { if (_cen && (await etImpresoras()).length) etCentrar(); }).catch(() => {});   /* (JP 27-dic) la etiquetadora y el centrado siguen al local elegido */ todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); DOCS.g = [null, null, null]; pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
+async function cambiarLocal(l) { const _cen = !!EC; LOCAL = l; ET_IMPS = null; setTimeout(() => { if (tabOk('remitos')) rmBadge().catch(() => {}); }, 400); if (_cen) ecCerrar(); etDestino().then(async () => { if (_cen && (await etImpresoras()).length) etCentrar(); }).catch(() => {});   /* (JP 27-dic) la etiquetadora y el centrado siguen al local elegido */ todosUI(); if (soloVer()) toast('Estás mirando ' + LOCALES[l] + ' en solo lectura: comprobantes, caja y pedidos. Para operar, volvé a ' + LOCALES[misLocales()[0]], 'success'); _fStock = {}; FICHA = null; localStorage.setItem('pos_local', l); DOCS.g = [null, null, null]; pMontar(); vVaciar(); pdOficina(); prestadoUI(); espCargar(); await cargarArticulos(); cargarComprobantes(); cargarCaja(); }
 async function cargarArticulos() {
   // Catálogo del local en memoria (≈5.000 filas): búsqueda instantánea y escaneo sin ir a la base.
   if (esTodos()) { ARTS = []; return; }   // «Todos los locales»: no se vende
@@ -1698,6 +1699,7 @@ function artsTope(rows) { for (const r of rows) if (r.updated_at && (!ARTS_TOPE 
 function artsFila(r) { const a = Object.assign({}, r); a.stock_fisico = Number(r.stock); a.reservado = RESERVAS[r.sku] || 0; a.stock = a.stock_fisico - a.reservado; return a; }
 function artsReloj() {
   if (_artsReloj) return; _artsReloj = true;
+  if (tabOk('remitos')) { rmBadge().catch(() => {}); setInterval(() => { if (document.visibilityState === 'visible') rmBadge().catch(() => {}); }, 180000); }   // (JP 28-dic) globito de Remitos sin abrir la pestaña
   espCargar(); setInterval(() => espPoll(), 5000);   // (1-dic) el ticket en el celular de la clienta
   setInterval(() => { if (document.visibilityState === 'visible') artsAlDia(); }, 180000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - _artsUlt > 60000) artsAlDia(); });
@@ -2921,15 +2923,17 @@ async function trDevAceptar(id) {
 function trFgrVer(id) { PD.hechos = window._PFGR || PD.hechos || []; pdVer(id); }
 function trFgrRecibir(id) { PD.hechos = window._PFGR || PD.hechos || []; const p = PD.hechos.find(x => x.id === id); if (p) pdRecibirFgr(p); }
 async function rmBadge() {
-  if (esTodos()) { for (const id of ['rm-pre-n', 'rm-tr-n', 'pd-ped-n']) { const b = document.getElementById(id); if (b) b.style.display = 'none'; } return; }   // «Todos los locales»: los contadores son de cada local
+  if (esTodos()) { for (const id of ['rm-pre-n', 'rm-tr-n', 'pd-ped-n', 'tabn-remitos']) { const b = document.getElementById(id); if (b) b.style.display = 'none'; } return; }   // «Todos los locales»: los contadores son de cada local
   try { const { data: pr } = await sb.rpc('pos_preremitos_listar', { p_local: LOCAL }); const b = document.getElementById('rm-pre-n'); if (b) { const n = (pr || []).length; b.textContent = n || ''; b.style.display = n ? '' : 'none'; } } catch (e) {}
   const { count } = await sb.from('pos_comprobantes').select('id', { count: 'exact', head: true }).eq('tipo', 'RE').eq('destino_local', LOCAL).eq('transito_estado', 'en_transito').eq('estado', 'emitido');
   const { count: cd } = await sb.from('pos_comprobantes').select('id', { count: 'exact', head: true }).eq('tipo', 'RE').eq('local', LOCAL).eq('dif_estado', 'pendiente');
   const { count: cv } = await sb.from('pos_comprobantes').select('id', { count: 'exact', head: true }).eq('tipo', 'RE').eq('local', LOCAL).eq('transito_estado', 'rechazado').eq('estado', 'emitido');
   let nf = 0; try { const { data: pf } = await sb.rpc('pos_pedidos_listar', { p_local: LOCAL }); nf = (pf || []).filter(p => p.estado === 'en_transito' && p.destino !== 'oficina' && !p.ajuste_de).length; } catch (e) {}   // pedidos a Familia García por recibir
   const nt = (count || 0) + (cd || 0) + (cv || 0) + nf;
+  { const g = document.getElementById('tabn-remitos'); if (g) { g.textContent = nt > 99 ? '99+' : nt || ''; g.style.display = nt ? '' : 'none'; g.parentNode.title = nt ? 'Remitos · ' + nt + (nt === 1 ? ' novedad' : ' novedades') + ' para revisar' : 'Remitos'; } }   // (JP 28-dic) globito en la pestaña, como en WhatsApp
   const b = document.getElementById('rm-tr-n'); if (!b) return; b.textContent = nt || ''; b.style.display = nt ? '' : 'none';
-  const { data: ped } = await sb.rpc('pos_pedidos_para_remito', { p_local: LOCAL }); const n = new Set((ped || []).filter(p => p.estado !== 'sin_stock').map(mpKey)).size;   // pedidos con algo para mandar const p = document.getElementById('pd-ped-n'); if (p) { p.textContent = n || ''; p.style.display = n ? '' : 'none'; }
+  const { data: ped } = await sb.rpc('pos_pedidos_para_remito', { p_local: LOCAL }); const n = new Set((ped || []).filter(p => p.estado !== 'sin_stock').map(mpKey)).size;   // pedidos con algo para mandar
+  const p = document.getElementById('pd-ped-n'); if (p) { p.textContent = n || ''; p.style.display = n ? '' : 'none'; }
 }
 const puedeRecibir = () => hubE('recibir') === 'h';
 // En tránsito: lo que viene a este local y lo que este local mandó
@@ -4607,7 +4611,7 @@ function vRender() {
       <td><div class="art">${foto(it.sku, 'chica')}<div><b>${esc(it.sku)}</b><div class="mini">${esc(it.descripcion)}${(ad => ad && ad !== String(it.descripcion || '').trim() ? '<div class="adic">' + esc(ad) + '</div>' : '')(String((ARTS.find(a => a.sku === it.sku) || {}).descripcion_adicional || '').trim())}${it.entregado ? ' <span class="chip amber" title="Ya salió con el remito: no vuelve a descontar stock">entregado</span>' : ''}${esNoCom(it.sku) ? ' <span class="chip nocom" title="No se vende ni se toma en cambio o devolución: sacalo del ticket">No comercializable</span>' : ''}${it.promo ? ` <span class="chip promo" title="${it.promo.desc > 0 ? 'Promoción automática' : 'Participa de la promoción (es la que se paga)'}: ${esc(it.promo.nombre)}">${PROMO_IC}${esc(it.promo.nombre)}</span>` : ''}${it.cantidad < 0 ? ' <span class="chip viol" title="' + (T.tipo === 'NC' ? 'En la nota de crédito, el negativo SALE del stock' : 'Lo trae para cambiar: ENTRA al stock') + '">cambio · ' + (T.tipo === 'NC' ? 'sale' : 'entra') + '</span>' : ''}</div></div></div></td>
       <td class="num cant">${it.fijo ? '' : `<button class="btn ico chico" onclick="vCant(${i},1)" aria-label="Más">${_i('plus')}</button><input value="${it.cantidad}" onchange="vSet(${i},'cantidad',this.value)" inputmode="decimal" style="text-align:center"><button class="btn ico chico" onclick="vCant(${i},-1)" aria-label="Menos">${_i('minus')}</button>`}</td>
       <td class="num"><input class="din${it.fijo && !(it.precio_unit > 0) ? ' falta' : ''}" value="${it.fijo && !(it.precio_unit > 0) ? '' : plata(it.precio_unit)}" placeholder="${it.fijo ? (it.placeholder || 'Importe de la seña') : ''}" onfocus="dinFoco(this)" onblur="dinBlur(this)" onchange="vSet(${i},'precio_unit',this.value)" inputmode="decimal" style="width:114px" title="Precio unitario (IVA incluido)"${it.sku === 'CARDFISICA' ? ' readonly' : ''}></td>
-      <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="Descuento de la promoción «${esc(it.promo.nombre)}». ${it.promo.mas_dto ? 'Además admite el descuento general.' : 'No lleva otro descuento.'}">- ${plata(r2(it.cantidad * pE(it.precio_unit)) - r2(lineaBruta(it)))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
+      <td class="num">${it.fijo ? '' : it.promo ? (!(it.promo.desc > 0) ? '' : `<span class="v-dto-pr" title="${it.cantidad < 0 ? 'Lo trae para cambiar: se le reconoce al precio de la promoción' : 'Descuento de la promoción'} «${esc(it.promo.nombre)}». ${it.promo.mas_dto ? 'Además admite el descuento general.' : 'No lleva otro descuento.'}">- ${plata(Math.abs(r2(it.cantidad * pE(it.precio_unit)) - r2(lineaBruta(it))))}</span>`) : `<input value="${dtoTexto(it)}" onfocus="dtoFoco(this)" onchange="vDto(${i},this.value)" onblur="vRender()" placeholder="$ o %" title="Descuento del renglón: un número son pesos por unidad; con % al final es porcentaje" style="width:80px;text-align:right">`}</td>
       <td class="num"><b class="${it.promo ? (it.promo.desc > 0 ? 'dto-promo' : '') : it.descuento_monto > 0 ? 'dto-imp' : it.descuento_pct > 0 ? 'dto-pct' : ''}" title="${it.promo ? (it.promo.desc > 0 ? 'Con promoción' : 'Participa de la promoción') : it.descuento_monto > 0 ? 'Con descuento en pesos' : it.descuento_pct > 0 ? 'Con descuento en %' : ''}">${plata(lineaBruta(it))}</b></td>
       <td>${it.fijo && it.sku !== 'CONCEPTO' && it.sku !== TR_SKU && it.sku !== ENVIO_SKU ? '' : `<button class="btn ico chico cli-x" onclick="vQuitar(${i})" title="Sacar del ticket" aria-label="Sacar">${_i('x')}</button>`}</td></tr>`).join('') + '</tbody></table>'
     : '<div class="empty chico">Todavía no agregaste nada.</div>';
@@ -4616,10 +4620,10 @@ function vRender() {
   const t = vTotales();
   const prAho = r2(T.items.reduce((a, i) => a + (i.promo ? r2(i.cantidad * i.precio_unit) - r2(lineaBruta(i)) : 0), 0));
   { const f = document.getElementById('v-promo-fila'), gs = [];
-    for (const i of T.items) { if (!i.promo) continue; let g = gs.find(x => x.id === i.promo.id); if (!g) gs.push(g = { id: i.promo.id, nombre: i.promo.nombre, u: 0, d: 0 }); g.u = r2(g.u + Number(i.cantidad)); g.d = r2(g.d + r2(i.cantidad * i.precio_unit) - r2(lineaBruta(i))); }
+    for (const i of T.items) { if (!i.promo) continue; const c = Number(i.cantidad) < 0; let g = gs.find(x => x.id === i.promo.id && x.c === c); if (!g) gs.push(g = { id: i.promo.id, nombre: i.promo.nombre, u: 0, d: 0, c }); g.u = r2(g.u + Number(i.cantidad)); g.d = r2(g.d + r2(i.cantidad * i.precio_unit) - r2(lineaBruta(i))); }
     f.style.display = gs.length ? '' : 'none';
     if (gs.length) { const dg = [...document.querySelectorAll('#v-descs .dsc')].some(r => num(r.dataset.v) > 0);
-      f.innerHTML = `<div class="pr-det"><div class="pr-det-h">${PROMO_IC}<b>Promociones aplicadas</b></div>${gs.map(g => `<div class="pr-det-f"><span>${esc(g.nombre)} <span class="mini">· ${String(g.u).replace('.', ',')} ${g.u === 1 ? 'artículo' : 'artículos'}</span></span><b>- ${plata(g.d)}</b></div>`).join('')}${gs.length > 1 ? `<div class="pr-det-f tot"><span>Ahorro total</span><b>- ${plata(prAho)}</b></div>` : ''}${dg && T.items.some(prSinDto) ? `<div class="mini">${t.el > 0 ? 'El descuento general va sobre ' + plata(t.el) + ': no incluye ' : 'No lleva descuento general: '}${esc(gs.filter(g => T.items.some(i => prSinDto(i) && i.promo.id === g.id)).map(g => '«' + g.nombre + '»').join(', '))}</div>` : ''}</div>`; } }
+      f.innerHTML = `<div class="pr-det"><div class="pr-det-h">${PROMO_IC}<b>Promociones aplicadas</b></div>${gs.map(g => `<div class="pr-det-f"><span>${esc(g.nombre)} <span class="mini">· ${String(Math.abs(g.u)).replace('.', ',')} ${Math.abs(g.u) === 1 ? 'artículo' : 'artículos'}${g.c ? ' de cambio' : ''}</span></span><b${g.c ? ' title="Lo que trae para cambiar se le reconoce al precio de la promoción"' : ''}>${g.c ? '+' : '-'} ${plata(Math.abs(g.d))}</b></div>`).join('')}${gs.length > 1 ? `<div class="pr-det-f tot"><span>${gs.some(g => g.c) ? 'Neto de promociones' : 'Ahorro total'}</span><b>${prAho < 0 ? '+' : '-'} ${plata(Math.abs(prAho))}</b></div>` : ''}${dg && T.items.some(prSinDto) ? `<div class="mini">${t.el > 0 ? 'El descuento general va sobre ' + plata(t.el) + ': no incluye ' : 'No lleva descuento general: '}${esc(gs.filter(g => T.items.some(i => prSinDto(i) && i.promo.id === g.id)).map(g => '«' + g.nombre + '»').join(', '))}</div>` : ''}</div>`; } }
   { const f = document.getElementById('v-re-fila'); f.style.display = T.remito ? '' : 'none'; if (T.remito) f.innerHTML = `<span>Sobre el remito ${esc(T.remito.numero)} · la mercadería ya salió <button class="btn ico chico" onclick="vRemitoNoUsar()" title="Facturar sin el remito" aria-label="Sacar el remito">${_i('x')}</button></span><span class="mini">no descuenta stock</span>`; }
   { const f = document.getElementById('v-mod-fila'), g = document.getElementById('v-mod-dev'), on = !!T.modif && T.tipo === 'FC'; document.getElementById('v-total-lb').textContent = on ? 'A COBRAR' : 'TOTAL'; f.style.display = on ? '' : 'none'; g.style.display = on && t.dev > 0 ? '' : 'none';
     if (on) { f.innerHTML = `<span><b>Modificando ${esc(T.modif.nom)}</b> · total nuevo ${plata(t.full)} · ya cobrado <button class="btn ico chico" onclick="modifCancelar()" title="Cancelar la modificación: la factura queda como estaba" aria-label="Cancelar la modificación">${_i('x')}</button></span><b class="dto-imp">- ${plata(t.ya)}</b>`;
@@ -6232,7 +6236,7 @@ function linkVer(b) {
   const row = b.closest ? b.closest('.medio') : b; const L = JSON.parse(row.dataset.link); const c = T.cliente || {};
   const nom = c.nombre ? ' ' + pila(c.nombre) : ''; const cel = c.celular || (c.ficha && c.ficha.celular) || '';
   _linkTxt = `Hola${nom}! Te paso el link para pagar tu compra en Claudia Adorno por ${plata(L.importe)}: ${L.url}`;
-  window._linkUrl = L.url; window._linkDat = { importe: L.importe, nombre: c.nombre || '', email: c.email || (c.ficha && c.ficha.email) || '' };
+  window._linkUrl = L.url; window._linkExt = L.ext || ''; window._linkNom = c.nombre ? pila(c.nombre) : ''; window._linkDat = { importe: L.importe, nombre: c.nombre || '', email: c.email || (c.ficha && c.ficha.email) || '' };
   modal(`<div class="lk1"><span class="t">${LK_IC.link} ${plata(L.importe)}</span><span class="lk-chip g" title="Después de 48 horas el link deja de funcionar">vence en 48 h</span>${MODO === 'prueba' ? '<span class="lk-chip r" title="Aunque el POS esté en prueba, este link cobra de verdad">cobra de verdad</span>' : ''}
     <input id="lk-wa" class="lk-in" inputmode="tel" autocomplete="off" placeholder="WhatsApp del cliente" value="${esc(cel)}" onkeydown="if(event.key==='Enter'){event.preventDefault();linkWa()}">
     <button class="lk-ib wa" onclick="linkWa()" title="Mandar el link por el WhatsApp del local (queda en la charla del cliente, en Clientes)" aria-label="WhatsApp">${WA_LOGO}</button>
@@ -6245,16 +6249,17 @@ function linkVer(b) {
 // sale por el WhatsApp DEL LOCAL (Edge wa-enviar, texto libre: { local_id, celular, texto }) y queda en su charla de Clientes › WhatsApp. Solo si el local no tiene el número
 // conectado (Oficina), o Meta no deja mandarlo (pasaron 24 h y no hay plantilla aprobada), se abre el WhatsApp de esta PC como antes.
 let _waOcupado = false;
-async function waLocalMandar(tel, txtPC, que) {
+async function waLocalMandar(tel, txtPC, que, extra) {   // extra (v387): { accion: 'vale' | 'link_pago', … } → wa-enviar arma el mensaje y, fuera de las 24 h, usa la plantilla aprobada por Meta
   if (_waOcupado) return; _waOcupado = true; toast('Mandando ' + que + ' por el WhatsApp del local…');
   let r = null, err = null;
   try {
-    const { data, error } = await sb.functions.invoke('wa-enviar', { body: { local_id: LOCAL, celular: tel, texto: txtPC } });
+    const { data, error } = await sb.functions.invoke('wa-enviar', { body: extra ? { ...extra, celular: tel } : { local_id: LOCAL, celular: tel, texto: txtPC } });
     if (error) { try { err = await error.context.json(); } catch (e) { err = { error: error.message || String(error) }; } } else r = data;
   } catch (e) { err = { error: (e && e.message) || String(e) }; }
   _waOcupado = false;
   if (r && r.ok) { toast('✓ ' + que.charAt(0).toUpperCase() + que.slice(1) + ': mandado por el WhatsApp del local. Queda en la charla del cliente, en Clientes › WhatsApp.', 'success'); return true; }
-  const e = String((err && err.error) || ''), motivo = /no tiene|conectad/i.test(e) ? 'Este local no tiene el WhatsApp conectado al sistema' : /Pasaron más de/i.test(e) ? 'El cliente no le escribió al local en las últimas 24 h' : 'No se pudo mandar por el WhatsApp del local' + (e ? ' (' + e.slice(0, 90) + ')' : '');
+  if (extra && err && err.error && !err.fuera_24h && !err.sin_numero && !/Failed to|fetch|network|non-2xx/i.test(String(err.error))) { toast('No se mandó ' + que + ': ' + String(err.error).slice(0, 160), 'error'); return false; }   // vale usado, link vencido o ya pagado, sin permiso: no se abre el WhatsApp de la PC con algo que no sirve
+  const e = String((err && err.error) || ''), motivo = (err && err.sin_numero) || /no tiene|conectad/i.test(e) ? 'Este local no tiene el WhatsApp conectado al sistema' : (err && err.fuera_24h) || /Pasaron más de/i.test(e) ? 'El cliente no le escribió al local en las últimas 24 h' + (extra ? ' y Meta todavía no aprobó este mensaje' : '') : 'No se pudo mandar por el WhatsApp del local' + (e ? ' (' + e.slice(0, 90) + ')' : '');
   toast(motivo + ': se abrió el WhatsApp de esta PC con el mensaje listo, falta tocar Enviar.', 'error');
   waAbrir('https://wa.me/' + tel + '?text=' + encodeURIComponent(txtPC)); return false;
 }
@@ -6262,7 +6267,7 @@ function linkWa() {
   const i = document.getElementById('lk-wa'); let tel = (i.value || '').replace(/[^0-9]/g, '');
   if (tel.length < 8) { toast('Escribí el WhatsApp del cliente', 'error'); i.focus(); return; }
   if (!tel.startsWith('54')) tel = '549' + tel.replace(/^0/, '').replace(/^15/, '');
-  waLocalMandar(tel, _linkTxt, 'el link de pago');
+  waLocalMandar(tel, _linkTxt, 'el link de pago', window._linkExt ? { accion: 'link_pago', external_reference: window._linkExt, ...(window._linkNom ? { nombre: window._linkNom } : {}) } : null);
 }
 // (JP 9-dic) el link también por mail: se anota el pedido y lo manda el robot de mails, desde la casilla de la empresa
 async function linkMail() {
@@ -6385,14 +6390,14 @@ function valeModal(codigo, contacto, data, esNC, wa) {
     <div class="mini" style="margin:8px 0">${mail ? '✉ Sale por mail a <b>' + esc(mail) + '</b> en un ratito (lo manda el servicio, como las facturas).' : 'Sin mail cargado: no sale por mail (se puede reenviar después desde la pestaña Vales).'} Y por WhatsApp: poné el número y tocá «Enviar por WhatsApp»; sale por el WhatsApp del local.</div>
     <div class="vale-wa-fila"><input id="vm-wa" inputmode="tel" autocomplete="off" placeholder="WhatsApp del cliente: 11 1234 5678" value="${esc(telIni)}" onkeydown="if(event.key==='Enter'){event.preventDefault();valeWa()}"><button class="btn primary" onclick="valeWa()">Enviar por WhatsApp</button></div>
     <div class="m-foot"><button class="btn" onclick="navigator.clipboard.writeText('${link}').then(() => toast('Link copiado', 'success'))">Copiar el link</button><a class="btn" href="${link}" target="_blank" rel="noopener">Ver la tarjeta</a><button class="btn" onclick="cerrarModal(); verComprobante(${data.id}, true)">Ver el comprobante</button></div>`);
-  _valeTxt = txt; window._valeEsNC = !!esNC; pintarQR(document.querySelector('#ov .vale-cod'));
+  _valeTxt = txt; window._valeEsNC = !!esNC; window._valeCod = codigo; pintarQR(document.querySelector('#ov .vale-cod'));
   if (!telIni) setTimeout(() => { const i = document.getElementById('vm-wa'); if (i) i.focus(); }, 80);
 }
 function valeWa() {
   const i = document.getElementById('vm-wa'); let tel = (i.value || '').replace(/\D/g, '');
   if (tel.length < 8) { toast('Escribí el WhatsApp del cliente', 'error'); i.focus(); return; }
   if (!tel.startsWith('54')) tel = '549' + tel.replace(/^0/, '').replace(/^15/, '');
-  waLocalMandar(tel, _valeTxt, window._valeEsNC ? 'el vale de cambio' : 'la gift card');
+  waLocalMandar(tel, _valeTxt, window._valeEsNC ? 'el vale de cambio' : 'la gift card', window._valeCod ? { accion: 'vale', codigo: window._valeCod } : null);
 }
 let _mpPoll = null;
 // ¿Hay un cobro integrado de este importe ya aprobado y sin factura (se cerró el ticket, se recargó la página)? Se ofrece tomarlo.
@@ -6481,10 +6486,10 @@ function pRender() {
 // por renglón. Se recalcula cuando cambian los artículos, las cantidades, los precios o el medio de pago (las promos por medio piden uno solo).
 var PROMO_IC = '<svg class="pr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
 var _prKey = '', _prT = null, _prProm = null;   // var: se usan desde vRender aunque se llame antes de llegar acá
-function promoU(it) { return it.promo && Number(it.cantidad) > 0 ? Math.min(Number(it.precio_unit) || 0, r2(it.promo.desc / it.cantidad)) : 0; }   // descuento por unidad, como lo guarda la base
+function promoU(it) { const q = Math.abs(Number(it.cantidad) || 0); return it.promo && q > 0 ? Math.min(Number(it.precio_unit) || 0, r2(it.promo.desc / q)) : 0; }   // descuento por unidad, como lo guarda la base
 function promoAplica() { return (T.tipo === 'FC' || T.tipo === 'PR' || T.tipo === 'MA') && !T.sena && !T.gift && !T.modif; }
 function promoMedio() { if (T.tipo === 'PR') return null; const ms = [...new Set(pPagos().map(p => p.medio))]; return ms.length === 1 ? ms[0] : null; }
-function promoClave() { return promoAplica() && T.items.some(i => !i.fijo && i.cantidad > 0) ? JSON.stringify([LOCAL, T.tipo, promoMedio(), T.items.map(i => [i.sku, i.cantidad, i.precio_unit])]) : ''; }
+function promoClave() { return promoAplica() && T.items.some(i => !i.fijo && Number(i.cantidad) !== 0) ? JSON.stringify([LOCAL, T.tipo, promoMedio(), T.items.map(i => [i.sku, i.cantidad, i.precio_unit])]) : ''; }
 function promoProg() { const k = promoClave(); if (k === _prKey) return; clearTimeout(_prT); if (!k) { promoAhora(); return; } _prT = setTimeout(promoAhora, 250); }
 function promoAhora() {
   clearTimeout(_prT); const k = promoClave();
@@ -6493,7 +6498,7 @@ function promoAhora() {
   const items = T.items.map(i => ({ sku: i.sku, cantidad: i.cantidad, precio: i.precio_unit })), medio = promoMedio();
   const pr = _prProm = (async () => {
     let r = [];
-    if (k) { try { const { data, error } = await sb.rpc('pos_promo_calcular', { p_local: LOCAL, p_items: items, p_medio: medio }); if (error) throw error; r = data || []; }
+    if (k) { try { const { data, error } = await sb.rpc('pos_promo_calcular_v2', { p_local: LOCAL, p_items: items, p_medio: medio }); if (error) throw error; r = data || []; }
              catch (e) { if (_prKey === k) _prKey = ''; return; } }   // sin conexión: se vuelve a probar en el próximo cambio o al emitir
     if (promoClave() !== k) return;   // el ticket cambió mientras tanto: ya viene otro cálculo
     promoPoner(r);
@@ -7974,7 +7979,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=326"></script>
+<script src="manual.js?v=327"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
