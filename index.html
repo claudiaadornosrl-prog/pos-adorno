@@ -1037,6 +1037,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .qe-mon.au.sin .qe-cara { filter: grayscale(1); opacity: .5; box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #cbd5e1; } .qe-mon.au.sin .qe-nom { color: #64748b; }
 .qe-mon.accion { width: 88px; } .qe-mon.accion .qe-cara { width: 76px; height: 76px; background: var(--primary); color: #fff; } .qe-mon.accion .qe-cara svg { width: 36px; height: 36px; } .qe-mon.accion .qe-nom { font-size: 14px; font-weight: 700; color: var(--primary); max-width: 88px; }
 .qe-mon.accion.clave .qe-cara { background: #fff; color: var(--primary); box-shadow: 0 0 0 2px var(--primary), 0 3px 10px rgba(15, 23, 42, .15); }
+.aj-zona { margin-top: 0; } .aj-n { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: currentColor; align-items: center; justify-content: center; font-size: 13px; } .aj-n { color: inherit; } .aj-zona .aj-n { -webkit-text-stroke: 0; } .aj-zona.em .aj-n { background: #0284c7; color: #fff; } .aj-zona.at .aj-n { background: #16a34a; color: #fff; } .aj-sel { display: flex; align-items: center; gap: 10px; margin-top: 6px; color: #0f172a; } .aj-sel:empty { display: none; }
 .aut-clave .btn { flex: none; white-space: nowrap; } @media (max-width: 760px) { .au-top { flex-wrap: wrap; } }
 .aut-p { display: flex; align-items: center; gap: 8px; padding: 5px 0; } .aut-p .nom { flex: 1; } .aut-p .nom .mini { display: block; } .aut-clave { display: flex; gap: 8px; margin-top: 12px; } .aut-clave input { flex: 1; border: 1.5px solid var(--border); border-radius: 999px; padding: 8px 12px; font-family: inherit; font-size: 14px; }
 .cf-arca { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.45); }
@@ -1242,7 +1243,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
     <section id="content-remitos" class="tab-content">
       <div class="filters" id="rm-filtros">
         <button class="btn primary" id="rm-nuevo" onclick="rmNuevo()" title="Nuevo remito"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Remito</button>
-        <span class="pils"><button class="pil" data-f="pre" onclick="rmFiltro('pre')" title="Remitos guardados sin emitir: se siguen armando (separar, embalar, agregar) y al final, con los bultos, se emiten">Pre-remitos<span class="badge" id="rm-pre-n" style="display:none"></span></button><button class="pil on" data-f="tr" onclick="rmFiltro('tr')">En tránsito<span class="badge" id="rm-tr-n" style="display:none"></span></button><button class="pil" data-f="ac" onclick="rmFiltro('ac')" title="Traslados que el destino ya aceptó (entraron al stock)">Aceptados</button><span class="pil-sep"></span><button class="btn primary" id="rm-mov-nuevo" onclick="movNuevo()" title="Movimiento manual de stock: entrada, baja o ajuste. Desde el usuario del local pide la autorización de la encargada."><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Movimiento</button><button class="pil" data-f="mov" onclick="rmFiltro('mov')" title="Entradas, bajas y ajustes de stock hechos a mano (solo encargada)">Movimientos</button></span>
+        <span class="pils"><button class="pil" data-f="pre" onclick="rmFiltro('pre')" title="Remitos guardados sin emitir: se siguen armando (separar, embalar, agregar) y al final, con los bultos, se emiten">Pre-remitos<span class="badge" id="rm-pre-n" style="display:none"></span></button><button class="pil on" data-f="tr" onclick="rmFiltro('tr')">En tránsito<span class="badge" id="rm-tr-n" style="display:none"></span></button><button class="pil" data-f="ac" onclick="rmFiltro('ac')" title="Traslados que el destino ya aceptó (entraron al stock)">Aceptados</button><span class="pil-sep"></span><button class="btn primary" id="rm-mov-nuevo" onclick="movNuevo()" title="Movimiento manual de stock: entrada, baja o ajuste. Desde el usuario del local pide la autorización de la encargada."><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Movimiento</button><button class="pil" data-f="mov" onclick="rmFiltro('mov')" title="Entradas, bajas y ajustes de stock hechos a mano (solo encargada)">Movimientos</button><span class="pil-sep"></span><button class="btn primary" id="rm-aj-nuevo" onclick="ajNuevo()" title="Cambiar en el stock un artículo por otro que vale lo mismo (color o modelo mal cargado). Lo autoriza la cajera o la encargada."><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Ajuste</button><button class="pil" data-f="aj" onclick="rmFiltro('aj')" title="Cambios de un artículo por otro del mismo precio">Ajustes de stock</button></span>
         <label>Buscar <input id="rm-q" placeholder="lo que sea: cliente, artículo, dirección, número…" oninput="rmDebounce()"></label>
         <span class="stat" id="rm-stat"></span>
       </div>
@@ -2747,6 +2748,71 @@ function vRemitoUsar(x) {
 }
 function vRemitoNoUsar() { T.remito = null; T.items.forEach(i => delete i.entregado); vRender(); }
 let RM = { modo: 'lista', filtro: 'tr' }, _rmT; function rmDebounce() { clearTimeout(_rmT); _rmT = setTimeout(cargarRemitos, 500); }
+// (JP 31-dic-2026) Remitos → Ajustes: cambiar en el stock un artículo por otro que vale lo mismo (color o modelo mal cargado),
+// sin hacer una factura de 1 centavo. Lo autoriza la cajera o la encargada. La base (pos_stock_ajuste) valida el precio y deja dos movimientos.
+let AJ = { sale: null, entra: null };
+const AJ_REF = 'Ajuste entre artículos';
+const ajArt = k => ARTS.find(a => a.sku === AJ[k]);
+function ajNuevo(prev) {
+  if (esTodos()) { toast('Para hacer un ajuste, elegí el local arriba', 'error'); return; }
+  AJ = { sale: null, entra: null };
+  const lado = (k, n, t, ph) => `<div class="qe-zona ${k === 'sale' ? 'em' : 'at'} aj-zona"><div class="qe-rot"><span class="aj-n">${n}</span>${t}</div><div class="cli-sin">${_i('buscar')}<input id="aj-q-${k}" placeholder="${ph}" autocomplete="off" oninput="ajBuscar('${k}')" onkeydown="if(event.key==='Enter'){event.preventDefault();ajEnter('${k}')}"></div><div class="mov-res prod-lista" id="aj-res-${k}"></div><div id="aj-sel-${k}" class="aj-sel"></div></div>`;
+  modal(`<div class="m-head"><h3>Ajuste entre artículos · ${esc(LOCALES[LOCAL])}</h3><span class="spacer"></span><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
+    <div class="mov-f">${lado('sale', 1, 'Figura en el sistema', 'El que está cargado de más: SKU, descripción o escaneá')}${lado('entra', 2, 'Es en realidad', 'El que hay de verdad: solo aparecen los del mismo precio')}
+      <div class="cli-sin">${_i('plus')}<input id="aj-cant" placeholder="Cantidad" inputmode="numeric" style="max-width:160px" value="1"><span class="mini">unidades</span></div>
+      <div class="cli-sin">${_i('edit')}<input id="aj-det" placeholder="Detalle (opcional)" autocomplete="off"></div>
+    </div>
+    <div class="m-foot"><button class="btn" onclick="cerrarModal()">Cancelar</button><span class="spacer"></span><button class="btn primary" id="aj-ok" onclick="ajGuardar()">Guardar</button></div>`);
+  if (prev) { if (prev.sale) ajElegir('sale', prev.sale); if (prev.entra) ajElegir('entra', prev.entra); document.getElementById('aj-cant').value = prev.cant; document.getElementById('aj-det').value = prev.det || ''; return; }   // vuelve del cartel de autorización como estaba
+  setTimeout(() => { const q = document.getElementById('aj-q-sale'); if (q) q.focus(); }, 50);
+}
+function ajBuscar(k) {
+  const q = document.getElementById('aj-q-' + k).value.trim().toUpperCase(), box = document.getElementById('aj-res-' + k); if (!q) { box.innerHTML = ''; return; }
+  const otro = ajArt(k === 'sale' ? 'entra' : 'sale');
+  const r = ARTS.filter(a => (a.sku + ' ' + a.descripcion).toUpperCase().includes(q) && Number(a.precio) > 0 && (!otro || (a.sku !== otro.sku && Number(a.precio) === Number(otro.precio)))).slice(0, 8);
+  box.innerHTML = r.length ? r.map(a => `<button class="prod" onclick="ajElegir('${k}','${esc(a.sku)}')">${foto(a.sku, 'chica')}<span class="txt"><span class="sku">${esc(a.sku)}</span><span class="desc">${esc(a.descripcion)}</span></span><span class="stk ${a.stock <= 0 ? 'sin' : ''}">${Number(a.stock)}</span><span class="mini">${plata(a.precio)}</span></button>`).join('')
+    : `<div class="mini" style="padding:6px 4px">${otro ? 'No hay otro artículo de ' + plata(otro.precio) + ' con ese texto: el ajuste es solo entre artículos del mismo precio.' : 'Sin resultados'}</div>`;
+}
+function ajEnter(k) { const q = document.getElementById('aj-q-' + k).value.trim().toUpperCase(); const b = [...document.querySelectorAll('#aj-res-' + k + ' .prod')]; const x = b.find(e => e.querySelector('.sku').textContent.toUpperCase() === q) || b[0]; if (x) x.click(); }
+function ajElegir(k, sku) {
+  const a = ARTS.find(x => x.sku === sku); if (!a) return; AJ[k] = sku;
+  document.getElementById('aj-res-' + k).innerHTML = ''; document.getElementById('aj-q-' + k).value = sku;
+  document.getElementById('aj-sel-' + k).innerHTML = `${foto(a.sku, 'chica')}<span><b>${esc(a.sku)}</b> · ${esc(a.descripcion)}<br><span class="mini">Stock en ${esc(LOCALES[LOCAL])}: <b>${Number(a.stock_fisico != null ? a.stock_fisico : a.stock)}</b> · <b>${plata(a.precio)}</b></span></span>`;
+  const otroK = k === 'sale' ? 'entra' : 'sale', o = ajArt(otroK);
+  if (o && (o.sku === a.sku || Number(o.precio) !== Number(a.precio))) { AJ[otroK] = null; document.getElementById('aj-sel-' + otroK).innerHTML = ''; document.getElementById('aj-q-' + otroK).value = ''; toast('No valen lo mismo: elegí de nuevo el otro artículo', 'error'); }
+  const sig = document.getElementById(!AJ.sale ? 'aj-q-sale' : !AJ.entra ? 'aj-q-entra' : 'aj-cant'); if (sig) { sig.focus(); if (sig.select) sig.select(); }
+}
+async function ajGuardar() {
+  const a = ajArt('sale'), b = ajArt('entra'), cant = num(document.getElementById('aj-cant').value), det = document.getElementById('aj-det').value.replace(/\s+/g, ' ').trim();
+  if (!a) { toast('Elegí el artículo que figura en el sistema', 'error'); return; } if (!b) { toast('Elegí el artículo que hay de verdad', 'error'); return; }
+  if (!(cant > 0) || cant !== Math.floor(cant)) { toast('Poné la cantidad', 'error'); return; }
+  { const hay = Number(a.stock_fisico != null ? a.stock_fisico : a.stock) || 0; if (hay < cant && !await confirmar('De ' + a.sku + ' figuran ' + hay + ' en ' + LOCALES[LOCAL] + ' y vas a sacar ' + cant + ': va a quedar en negativo. ¿Seguro que ese es el que figura de más?')) return; }   // (aviso de Stock) el error típico es cargarlo al revés
+  if (!document.getElementById('aj-ok')) return;
+  document.getElementById('aj-ok').disabled = true;
+  const prev = { sale: a.sku, entra: b.sku, cant: document.getElementById('aj-cant').value, det };
+  const aid = await autorizar('ajuste', 'Ajuste de stock en ' + LOCALES[LOCAL] + ' · ' + cant + ' × ' + a.sku + ' pasa a ' + b.sku + ' (' + plata(a.precio) + ' c/u)' + (det ? ' · ' + det : ''));
+  if (aid === null) { ajNuevo(prev); return; }
+  const { data, error } = await sb.rpc('pos_stock_ajuste', { p_local: LOCAL, p_sku_sale: a.sku, p_sku_entra: b.sku, p_cantidad: cant, p_motivo: det || null, p_autorizacion_id: aid || null });
+  if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); if (!document.getElementById('aj-ok')) ajNuevo(prev); else document.getElementById('aj-ok').disabled = false; return; }
+  cerrarModal(); toast('Ajuste anotado: ' + cant + ' × ' + data.sale + ' pasó a ' + data.entra, 'success');
+  if (STOCK_FUENTE === 'libro') [[a, -cant], [b, cant]].forEach(([x, d]) => { x.stock_fisico = Number(x.stock_fisico != null ? x.stock_fisico : x.stock) + d; x.stock = x.stock_fisico - (x.reservado || 0); x.flash = d; delete _fStock[x.sku]; setTimeout(() => { delete x.flash; }, 6000); });
+  rmFiltro('aj');
+}
+async function cargarAjStock() {
+  const q = document.getElementById('rm-q').value.trim().toUpperCase();
+  let qm = sb.from('stock_movimientos').select('*').like('ref', AJ_REF + '%').order('id', { ascending: false }).limit(600);
+  if (!esTodos()) qm = qm.eq('local', LOCAL);
+  const { data, error } = await qm; if (error) { toast(error.message, 'error'); return; }
+  const desc = s => (ARTS.find(a => a.sku === s) || {}).descripcion || '';
+  const filas = (data || []).filter(m => Number(m.cantidad) < 0).map(m => { const e = /^entra (\S+)/.exec(m.detalle || ''), au = /autorizó (.+)$/.exec(m.detalle || ''); return { m, entra: e ? e[1] : '', aut: au ? au[1] : '', det: (m.ref || '').slice(AJ_REF.length).replace(/^ · /, '') }; })
+    .filter(f => !q || (f.m.sku + ' ' + f.entra + ' ' + desc(f.m.sku) + ' ' + desc(f.entra) + ' ' + f.det + ' ' + (f.m.usuario_email || '') + ' ' + f.aut).toUpperCase().includes(q));
+  document.getElementById('rm-stat').textContent = filas.length + (filas.length === 1 ? ' ajuste' : ' ajustes');
+  const art = s => `<b>${esc(s)}</b><div class="mini">${esc(desc(s))}</div>`;
+  const nota = (STOCK_FUENTE === 'libro' ? '' : '<div class="mini" style="margin-bottom:8px">Hasta el cierre del año el stock que se muestra viene del Dragonfish: el ajuste queda anotado en el libro.</div>') + '<div class="mini" style="margin-bottom:8px">Para deshacer un ajuste, hacé el ajuste al revés.</div>';
+  document.getElementById('rm-lista').innerHTML = nota + (filas.length ? `<table><thead><tr><th>Cuándo</th><th>Figuraba</th><th></th><th>Era en realidad</th><th class="num">Cantidad</th><th>Detalle</th><th>Quién</th></tr></thead><tbody>` +
+    filas.map(f => `<tr class="${f.m.anulado_at ? 'dim' : ''}"><td class="mini">${movFecha(f.m.creado_at)}${esTodos() ? '<div><span class="chip gray">' + esc(LOCALES[f.m.local] || f.m.local) + '</span></div>' : ''}</td><td>${art(f.m.sku)}</td><td>→</td><td>${art(f.entra)}</td><td class="num"><b>${Math.abs(Number(f.m.cantidad))}</b></td><td>${esc(f.det)}${f.m.anulado_at ? '<div class="mini">Anulado</div>' : ''}</td><td class="mini">${esc(pila(String(f.m.usuario_email || '').split('@')[0]))}${f.aut ? '<div>autorizó ' + esc(pila(f.aut)) + '</div>' : ''}</td></tr>`).join('') + '</tbody></table>'
+    : `<div class="empty">Todavía no hay ajustes${esTodos() ? '' : ' en ' + esc(LOCALES[LOCAL])}. Con «+ Ajuste» se cambia un artículo por otro que vale lo mismo.</div>`);
+}
 function rmFiltro(f) { RM.filtro = f; cargarRemitos(); }
 // Las dos ventanas de Vender se mudan a la pestaña Remitos para armar uno (mismo buscador, mismo ticket) y vuelven al salir
 function rmModo(m) {
@@ -2839,6 +2905,7 @@ async function cargarRemitos() {
   if (RM.filtro === 'pre') return cargarPreremitos();
   if (RM.filtro === 'tr' || RM.filtro === 'ac') return cargarTransito(RM.filtro === 'ac');
   if (RM.filtro === 'mov') return cargarMovimientos();
+  if (RM.filtro === 'aj') return cargarAjStock();
   let qq = sb.from('pos_comprobantes').select('*, fact:facturado_en(tipo,letra,punto_venta,numero)').eq('tipo', 'RE').order('id', { ascending: false }).limit(300);
   qq = RM.filtro === 'pend' ? qq.eq('local', LOCAL) : qq.or(`local.eq.${LOCAL},destino_local.eq.${LOCAL}`);
   if (RM.filtro === 'pend') qq = qq.is('facturado_en', null).is('destino_local', null).eq('estado', 'emitido');
@@ -3978,7 +4045,7 @@ async function cargarMovimientos() {
   document.getElementById('rm-stat').textContent = lista.length + (lista.length === 1 ? ' movimiento' : ' movimientos') + (MOV_FILTRO ? ' · ' + lista.reduce((t, m) => t + Number(m.cantidad), 0) + ' unidades netas' : '');
   document.getElementById('rm-lista').innerHTML = `<div class="pils mov-mot" style="margin-bottom:10px"><span class="mini" style="align-self:center;margin-right:4px">Motivo:</span>${['', ...MOV_MOTIVOS, 'Traslado', 'Compra'].map(t => `<button type="button" class="pil ${MOV_FILTRO === t ? 'on' : ''}" onclick="movFiltrar('${t}')">${t || 'Todos'}</button>`).join('')}</div>` + (STOCK_FUENTE === 'libro' ? '' : '<div class="mini" style="margin-bottom:8px">Hasta el cierre del año el stock que se muestra viene del Dragonfish: el movimiento queda anotado en el libro.</div>') +
     (lista.length ? `<table><thead><tr><th>Cuándo</th><th>Qué</th><th>Artículo</th><th class="num">Cantidad</th><th>Motivo</th><th>Quién</th><th></th></tr></thead><tbody>` +
-    lista.map(m => `<tr class="${m.anulado_at ? 'dim' : ''}"><td class="mini">${movFecha(m.creado_at)}</td><td>${esc(MOV_NOM[m.tipo] || m.tipo)}${esTodos() ? '<div><span class="chip gray">' + esc(LOCALES[m.local] || m.local) + '</span></div>' : ''}</td><td><b>${esc(m.sku)}</b><div class="mini">${esc((ARTS.find(a => a.sku === m.sku) || {}).descripcion || '')}</div></td><td class="num ${Number(m.cantidad) < 0 ? 'rojo' : ''}"><b>${Number(m.cantidad) > 0 ? '+' : ''}${Number(m.cantidad)}</b>${m.detalle ? '<div class="mini">' + esc(m.detalle) + '</div>' : ''}</td><td>${m.ref ? '<div>' + esc(m.ref) + '</div>' : ''}${m.comprobante_id ? (REM[m.comprobante_id] ? `<a href="#" onclick="verComprobante(${m.comprobante_id});return false" title="Ver el remito"><b>Remito ${esc(remNum(REM[m.comprobante_id]))}</b></a><div class="mini">Tránsito <b>${trNum(REM[m.comprobante_id])}</b> · ${esc(LOCALES[REM[m.comprobante_id].local] || '')} → ${esc(LOCALES[REM[m.comprobante_id].destino_local] || '')}</div>` : `<a href="#" onclick="verComprobante(${m.comprobante_id});return false">Ver el remito</a>`) : ''}${m.anulado_at ? '<div><span class="chip red">Anulado</span> <span class="mini">' + esc(pila(m.anulado_por)) + ' · ' + esc(m.anulado_motivo || '') + '</span></div>' : ''}</td><td class="mini">${esc((m.usuario_email || '').split('@')[0])}</td><td class="acc">${!m.anulado_at && !m.comprobante_id && ['alta', 'baja', 'ajuste'].includes(m.tipo) ? `<button class="btn ico" onclick="movCorregir(${m.id})" title="Corregir: anula este movimiento y abre uno nuevo con lo mismo para cambiarlo" aria-label="Corregir">${_i('edit')}</button><button class="btn ico peligro" onclick="movAnular(${m.id})" title="Anular: restablece el stock y deja la línea marcada" aria-label="Anular">${_i('anular')}</button>` : ''}${!m.anulado_at && Number(m.cantidad) > 0 ? `<button class="btn ico" onclick="etDesdeMov('${esc(m.sku)}', ${Number(m.cantidad)})" title="Imprimir las etiquetas de este movimiento (${Number(m.cantidad)})" aria-label="Etiquetas">${_i('print')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
+    lista.map(m => `<tr class="${m.anulado_at ? 'dim' : ''}"><td class="mini">${movFecha(m.creado_at)}</td><td>${esc(MOV_NOM[m.tipo] || m.tipo)}${esTodos() ? '<div><span class="chip gray">' + esc(LOCALES[m.local] || m.local) + '</span></div>' : ''}</td><td><b>${esc(m.sku)}</b><div class="mini">${esc((ARTS.find(a => a.sku === m.sku) || {}).descripcion || '')}</div></td><td class="num ${Number(m.cantidad) < 0 ? 'rojo' : ''}"><b>${Number(m.cantidad) > 0 ? '+' : ''}${Number(m.cantidad)}</b>${m.detalle ? '<div class="mini">' + esc(m.detalle) + '</div>' : ''}</td><td>${m.ref ? '<div>' + esc(m.ref) + '</div>' : ''}${m.comprobante_id ? (REM[m.comprobante_id] ? `<a href="#" onclick="verComprobante(${m.comprobante_id});return false" title="Ver el remito"><b>Remito ${esc(remNum(REM[m.comprobante_id]))}</b></a><div class="mini">Tránsito <b>${trNum(REM[m.comprobante_id])}</b> · ${esc(LOCALES[REM[m.comprobante_id].local] || '')} → ${esc(LOCALES[REM[m.comprobante_id].destino_local] || '')}</div>` : `<a href="#" onclick="verComprobante(${m.comprobante_id});return false">Ver el remito</a>`) : ''}${m.anulado_at ? '<div><span class="chip red">Anulado</span> <span class="mini">' + esc(pila(m.anulado_por)) + ' · ' + esc(m.anulado_motivo || '') + '</span></div>' : ''}</td><td class="mini">${esc((m.usuario_email || '').split('@')[0])}</td><td class="acc">${!m.anulado_at && !m.comprobante_id && ['alta', 'baja', 'ajuste'].includes(m.tipo) && !String(m.ref || '').startsWith(AJ_REF) ? `<button class="btn ico" onclick="movCorregir(${m.id})" title="Corregir: anula este movimiento y abre uno nuevo con lo mismo para cambiarlo" aria-label="Corregir">${_i('edit')}</button><button class="btn ico peligro" onclick="movAnular(${m.id})" title="Anular: restablece el stock y deja la línea marcada" aria-label="Anular">${_i('anular')}</button>` : ''}${!m.anulado_at && Number(m.cantidad) > 0 ? `<button class="btn ico" onclick="etDesdeMov('${esc(m.sku)}', ${Number(m.cantidad)})" title="Imprimir las etiquetas de este movimiento (${Number(m.cantidad)})" aria-label="Etiquetas">${_i('print')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
     : `<div class="empty">Todavía no hay movimientos${esTodos() ? '' : ' en ' + esc(LOCALES[LOCAL])}.</div>`);
 }
 let MOV = { tipo: 'alta', sku: null }, MOV_FILTRO = '';
@@ -8040,7 +8107,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=332"></script>
+<script src="manual.js?v=333"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
