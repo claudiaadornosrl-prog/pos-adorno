@@ -684,7 +684,8 @@ main { max-width: 1500px; }
 .btn.ico:hover { background: var(--gray-light); color: var(--text); } .btn.ico.chico { padding: 3px; } .btn.ico.chico .ico { width: 16px; height: 16px; }
 .btn.ico.peligro:hover { color: var(--red); background: var(--red-bg); } .btn.ico.primary-ico { color: var(--primary); } .btn.ico.primary-ico .ico { width: 24px; height: 24px; }
 .pils { display: flex; gap: 6px; flex-wrap: wrap; }
-.docs { display: inline-flex; gap: 5px; align-items: center; } .doc-b { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; height: 34px; justify-content: center; padding: 0 11px; border-radius: 999px; border: 2px solid var(--border); background: white; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; } .doc-b b { font-weight: 800; } .doc-b span { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .doc-b span:empty { display: none; }
+html { scrollbar-gutter: stable; }   /* (JP 31-dic) que la barra de desplazamiento no corra la pantalla al aparecer (p. ej. al pasar a nota de crédito) */
+.docs { display: inline-flex; gap: 5px; align-items: center; } .doc-b { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; height: 34px; justify-content: center; padding: 0 11px; border-radius: 999px; border: 2px solid var(--border); background: white; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; } .doc-b b { font-weight: 800; } .doc-b span { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .doc-b span:empty { display: none; } .doc-b { width: 124px; justify-content: flex-start; } .doc-b span { flex: 1; min-width: 0; max-width: none; text-align: left; }   /* las tres, siempre del mismo ancho: nada se corre */
 .doc-b.ocu { border-color: #d97706; background: #fde68a; color: #78350f; } .doc-b.on { border-color: var(--primary); background: var(--primary); color: white; } .doc-sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 6px; }
 .tk-acc { margin-left: auto; display: inline-flex; gap: 10px; align-items: center; order: 99; } .tk-acc .btn.ico { padding: 5px; } .tk-acc .btn.ico .ico { width: 22px; height: 22px; }
 /* Regla JP (4-nov): todo en pastilla. Botones con texto, casillas y selectores del POS; los íconos van sin recuadro. */
@@ -1143,9 +1144,9 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
             <span class="pil-sep" data-e="1" style="display:none"></span>
             <button class="pil" data-t="FC" data-l="E" style="display:none" onclick="vTipo('FC','E')" title="Factura de exportación: clientes de Tierra del Fuego. Los precios salen sin IVA.">Factura E</button>
             <span class="pil-sep"></span>
-            <button class="pil nc" data-t="NC" onclick="vTipo('NC','B')" title="Nota de crédito: devolución de una factura; toma la letra de la factura que devuelve">Nota de crédito</button>
-            <span class="pil-sep"></span>
             <button class="pil pr" data-t="PR" onclick="vTipo(T.tipo === 'PR' ? 'PR' : 'MA','X')" title="Comprobantes que no van a ARCA">Presupuesto</button>
+            <span class="pil-sep"></span>
+            <button class="pil nc" data-t="NC" onclick="vTipo('NC','B')" title="Nota de crédito: devolución de una factura; toma la letra de la factura que devuelve">Nota de crédito</button>
           </div>
           <div class="ncbox" id="v-nc" style="display:none">
             <div class="cli-sin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="v-nc-q" placeholder="Qué factura devuelve (opcional): número (35-2) o cliente" autocomplete="off" oninput="ncDebounce()" onkeydown="if(event.key==='Enter'){event.preventDefault();ncBuscar();}"></div>
@@ -4813,11 +4814,11 @@ function docIr(n) {
 }
 // antes de traer algo al ticket (un presupuesto, una factura para devolver, un remito nuevo): si el de pantalla tiene algo y hay un lugar vacío, va ahí
 function docLibre() { if (DOCS.bloq || docVacio() || T.tipo === 'RE') return; const i = [0, 1, 2].find(k => k !== DOCS.n && !DOCS.g[k]); if (i != null) docIr(i); }
-const DOC_TIPO = { NC: 'N. crédito', PR: 'Presup.', MA: 'Manual' };
-function docRotulo(t) { const c = t.cliente && (t.cliente.nombre || ''), n = (t.items || []).length; const quien = c ? tit(String(c).split(/[ ,]+/)[0]) : n ? n + ' art.' : ''; return [t.tipo === 'MA' && t.gift ? '' : DOC_TIPO[t.tipo], quien].filter(Boolean).join(' · '); }
+const DOC_TIPO = { FC: 'Factura', NC: 'N. crédito', PR: 'Presup.', MA: 'Manual' };   // (JP 31-dic) siempre con el tipo, también la factura, y de ancho fijo: al cambiar de tipo no se corren las pastillas
+function docRotulo(t) { const c = t.cliente && (t.cliente.nombre || ''), n = (t.items || []).length; const quien = c ? tit(String(c).split(/[ ,]+/)[0]) : n ? n + ' art.' : ''; return c ? quien : (t.tipo === 'MA' && t.gift ? 'Gift card' : DOC_TIPO[t.tipo]); }   // (JP 31-dic) con cliente, el apellido reemplaza al tipo
 function docsPintar() {
   const box = document.getElementById('v-docs'); if (!box) return; box.style.display = T.tipo === 'RE' ? 'none' : '';
-  box.querySelectorAll('.doc-b').forEach(b => { const i = Number(b.dataset.d), aca = i === DOCS.n, d = DOCS.g[i], ocu = aca ? !docVacio() : !!d, r = ocu ? docRotulo(aca ? T : d.T) : '';
+  box.querySelectorAll('.doc-b').forEach(b => { const i = Number(b.dataset.d), aca = i === DOCS.n, d = DOCS.g[i], ocu = aca ? !docVacio() : !!d, r = aca || ocu ? docRotulo(aca ? T : d.T) : '';
     b.classList.toggle('on', aca); b.classList.toggle('ocu', ocu && !aca); b.lastElementChild.textContent = r; b.title = 'Documento ' + (i + 1) + (aca ? ' (en pantalla)' : ocu ? ' en preparación: ' + (r || 'con datos') + ' · tocá para verlo' : ' · libre'); b.setAttribute('aria-pressed', aca); });
 }
 // lo que se anota para volver después de una recarga: sin los renglones de pago (los cobros no se pueden rearmar)
@@ -8133,7 +8134,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=336"></script>
+<script src="manual.js?v=337"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
