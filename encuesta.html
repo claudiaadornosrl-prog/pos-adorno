@@ -149,7 +149,7 @@
       $('dat').style.display = 'none';
       if (V.datos_ok && Number(V.sumo) > 0) {   // puntos a su nombre
         $('tit').textContent = '¡Listo' + (V.nombre ? ', ' + V.nombre : '') + '!'; $('sub').style.display = 'none'; $('ops').innerHTML = ''; $('listo').style.marginTop = '0';
-        $('listo').textContent = dm(V.desde) ? 'Los podés usar desde el ' + dm(V.desde) : 'Ya quedaron a tu nombre';
+        $('listo').textContent = dm(V.desde) ? 'Los podés usar desde el ' + dm(V.desde) + ', solo en nuestros locales' : 'Ya quedaron a tu nombre: se usan solo en nuestros locales';
         $('chico').textContent = 'Valen como plata en tu próxima compra. Vencen al año.';
       } else if (V.datos_ok && V.puntos_estado === 'tope') { $('chico').textContent = 'Este mes ya sumaste puntos por dos compras: esta no suma.'; }
       if (comentado) finCerrar('Ya recibimos tu comentario. ¡Gracias!'); else $('com').style.display = 'block';
