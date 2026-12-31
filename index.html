@@ -5462,6 +5462,7 @@ async function compWa(id, tel, nombre, confirmado) {
   const head = document.querySelector('#ov .m-head'); let bar = document.getElementById('pv-wa');
   if (!bar && head) { bar = document.createElement('div'); bar.id = 'pv-wa'; bar.className = 'pv-wa'; head.after(bar); }
   const pinta = h => { const b = document.getElementById('pv-wa'); if (b) b.innerHTML = WA_SVG + h; };
+  const abrir = async () => { if (window._waCallado !== id || document.getElementById('pv-wa')) return; window._waCallado = null; await verComprobante(id); const h = document.querySelector('#ov .m-head'); if (h) { const b = document.createElement('div'); b.id = 'pv-wa'; b.className = 'pv-wa'; h.after(b); } };   // mandado sin ventana: se abre solo si hace falta
   pinta('<span>Preparando el PDF para mandarlo por WhatsApp…</span>');
   let c = null;
   for (let k = 0; k < 30; k++) {
@@ -5469,19 +5470,19 @@ async function compWa(id, tel, nombre, confirmado) {
     if (data && data.pdf_url) { c = data; break; }
     await _esp(3000); if (head && !document.getElementById('pv-wa')) return;   // cerraron la ventana
   }
-  if (!c) { pinta('<span>El PDF todavía no está listo. Abrí el comprobante desde Comprobantes y mandalo con el botón de WhatsApp.</span>'); toast('El PDF todavía no está: mandalo después desde Comprobantes', 'error'); return; }
+  if (!c) { await abrir(); pinta('<span>El PDF todavía no está listo. Abrí el comprobante desde Comprobantes y mandalo con el botón de WhatsApp.</span>'); toast('El PDF todavía no está: mandalo después desde Comprobantes', 'error'); return; }
   const que = c.tipo === 'PR' ? 'presupuesto' : c.tipo === 'NC' ? 'nota de crédito' : c.tipo === 'RE' ? 'remito' : c.tipo === 'MA' ? 'comprobante' : 'factura';
   let ptsTxt = '';   // (3-dic) «sumaste tantos puntos, tu saldo de puntos es tanto»: va en el mensaje del WhatsApp de la PC (la plantilla del WhatsApp del local todavía no lo tiene)
   try { const xt = await traerComprobante(id), xp = xt.puntos, xe = xt.encuesta; if (xp && xp.sumo > 0) ptsTxt = ' Sumaste ' + ptsNum(xp.sumo) + ' puntos con esta compra' + (xp.saldo != null ? ': tu saldo de puntos es ' + ptsNum(xp.saldo) : '') + (xp.desde ? ' (los nuevos ' + (xp.espera ? 'se habilitan desde el ' + ptsFecha(xp.desde) + ' cuando contestes la encuesta' + (xe && !xe.respondida ? ': ' + ENC_URL + xe.codigo : '') : 'los podés usar desde el ' + ptsFecha(xp.desde)) + ', solo en nuestros locales)' : '') + '.'; } catch (e) {}
-  const porPC = motivo => {   // el camino de antes: el WhatsApp de esta PC, con el link del PDF
-    const link = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hola' + (nombre ? ' ' + pila(nombre) : '') + '! Te mandamos tu ' + que + ' de Claudia Adorno: ' + c.pdf_url + ptsTxt + ' ¡Gracias por tu compra!');
+  const porPC = async motivo => {   // el camino de antes: el WhatsApp de esta PC, con el link del PDF
+    await abrir(); const link = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hola' + (nombre ? ' ' + pila(nombre) : '') + '! Te mandamos tu ' + que + ' de Claudia Adorno: ' + c.pdf_url + ptsTxt + ' ¡Gracias por tu compra!');
     pinta(`<span>${motivo ? esc(motivo) + ' ' : ''}Se abrió el chat de WhatsApp de esta PC con el comprobante: falta tocar Enviar.</span><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Abrir de nuevo</a>`);
     waAbrir(link);
   };
   window._compWaPC = () => porPC('');
   // en modo prueba también le llega DE VERDAD a la clienta (desde el número del local): se manda solo si lo confirman
   if (c.es_prueba && !confirmado) {
-    window._compWaSi = () => compWa(id, tel, nombre, true);
+    await abrir(); window._compWaSi = () => compWa(id, tel, nombre, true);
     pinta(`<span>Es un comprobante de PRUEBA: si lo mandás, le llega de verdad al ${esc(String(tel))} desde el WhatsApp del local.</span><button class="btn" onclick="_compWaSi()">Mandar igual</button>`);
     return;
   }
@@ -5495,7 +5496,7 @@ async function compWa(id, tel, nombre, confirmado) {
   if (err && err.sin_numero) { porPC('Este local no tiene el WhatsApp conectado al sistema.'); return; }
   if (err && err.fuera_24h) { porPC('El servicio de WhatsApp no pudo mandarlo (la clienta no le escribió al local en las últimas 24 h y la plantilla de comprobantes no está disponible).'); return; }   // (28-nov) Meta aprobó las plantillas el 26-nov: casi no debería salir
   const msg = (err && err.error) || 'No se pudo mandar por el WhatsApp del local';
-  pinta(`<span>${esc(msg)}</span><button class="btn" onclick="_compWaPC()">Por el WhatsApp de la PC</button>`); toast(msg, 'error');
+  await abrir(); pinta(`<span>${esc(msg)}</span><button class="btn" onclick="_compWaPC()">Por el WhatsApp de la PC</button>`); toast(msg, 'error');
 }
 async function compWaPedir(id) {
   const x = window._pv; let cel = '';
@@ -6886,6 +6887,9 @@ async function emitir(esNC) {
   { const vr = await contactoVerif(); if (!vr.ok) { btn.disabled = false; contactoMal(vr); return; } }
   // (JP 9-dic) el comprobante manual (el rojo) no sale solo por WhatsApp: se manda a mano desde el comprobante abierto
   const waEnv = T.canal === 'wa' && T.tipo !== 'RE' && T.tipo !== 'MA' && T.cliente && pdWaNum(cto().celular) ? { tel: cto().celular, nombre: cto().nombre } : null;
+  // (JP 31-dic) la factura que ya va por mail o por WhatsApp no abre la ventana de imprimir (la A sí: sale siempre por la comandera). Sin mail ni WhatsApp se abre como siempre.
+  const mailEnv = !waEnv && T.canal !== 'wa' && !T.sinMail && T.cliente && /^\S+@\S+\.\S+$/.test(String(cto().email || '').trim()) ? String(cto().email).trim() : null;
+  const sinVentana = T.tipo === 'FC' && T.letra !== 'A' && (waEnv || mailEnv) ? (waEnv ? 'WhatsApp al ' + waEnv.tel : 'mail a ' + mailEnv) : null;
   const t = vTotales(); let pagos = pPagos(); if (t.ptsResto) pagos = [];   // factura cubierta con puntos: el centavo que queda para ARCA no se cobra
   const esMod = !esNC && !!T.modif && T.tipo === 'FC' && !T.sena && !T.gift && !T.sena_usar && !T.remito, modNom = esMod ? T.modif.nom : '';
   let fce = null;   // factura de crédito MiPyME: si todavía no se sabe si le corresponde a este CUIT, se espera la respuesta de ARCA
@@ -6976,7 +6980,8 @@ async function emitir(esNC) {
   vVaciar(); if (eraRE) cargarRemitos();
   if (data.vale_codigo && giftInfo && giftInfo.web && LOCAL === 'oficina') { const r = await sb.rpc('pos_vale_fg_asociar', { p_codigo: data.vale_codigo, p_codigo_fg: giftInfo.fg });
     if (r.error) toast('La gift card ' + data.vale_codigo + ' salió, pero NO quedó asociado el código de Familia García: ' + r.error.message.replace(/^.*?: /, '') + '. Asocialo desde Vales.', 'error'); else toast('Código de Familia García ' + r.data.codigo_fg + ' asociado a ' + data.vale_codigo, 'success'); }
-  if (data.vale_codigo) valeModal(data.vale_codigo, valeCont, { id: data.id, importe: valeImp, para: giftInfo ? giftInfo.para : ncPara, de_parte: giftInfo ? giftInfo.de_parte : null }, esNC, valeWaN); else { await verComprobante(data.id, true); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
+  if (data.vale_codigo) valeModal(data.vale_codigo, valeCont, { id: data.id, importe: valeImp, para: giftInfo ? giftInfo.para : ncPara, de_parte: giftInfo ? giftInfo.de_parte : null }, esNC, valeWaN); else if (sinVentana) { window._waCallado = waEnv ? data.id : null; setTimeout(() => toast('Va por ' + sinVentana + ': no se abre la impresión. Si la querés en papel, está en Comprobantes.', 'success'), 2600); caeCallado(data.id); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
+  else { await verComprobante(data.id, true); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
 }
 
 // ═══ Vales y gift cards (pestaña) ═══
@@ -7733,6 +7738,17 @@ function vigilarCAE(id) {
     if (document.getElementById('content-comprobantes').classList.contains('active')) cargarComprobantes();
   }, 2000);
 }
+// (JP 31-dic) comprobante emitido sin abrir la ventana: igual se mira el CAE, y si ARCA lo rechaza se abre para que lo vean.
+async function caeCallado(id) {
+  for (let n = 0; n < 45; n++) {
+    await _esp(2000); if (document.querySelector('#ov .tk-wrap')) return;   // abrieron una ventana de comprobante: sigue vigilarCAE
+    const { data: c } = await sb.from('pos_comprobantes').select('letra,cae_estado,cae,cae_error').eq('id', id).maybeSingle();
+    if (!c || c.letra === 'X') return; if (c.cae_estado === 'pendiente') continue;
+    if (c.cae_estado === 'ok') { toast('CAE ' + c.cae + ' autorizado por ARCA', 'success'); return; }
+    toast('ARCA rechazó el CAE: ' + (c.cae_error || ''), 'error'); verComprobante(id); return;
+  }
+  toast('ARCA todavía no dio el CAE. La venta está guardada: el CAE se pide solo y el comprobante sale cuando lo tenga (se ve en Comprobantes).', 'error');
+}
 async function reintentarCAE(id) {
   const { error } = await sb.rpc('pos_cae_reintentar', { p_id: id });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
@@ -8107,7 +8123,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=333"></script>
+<script src="manual.js?v=334"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
