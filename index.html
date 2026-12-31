@@ -1061,6 +1061,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .tk-wrap { display: flex; justify-content: center; background: #f1f5f9; padding: 14px; border-radius: 10px; }
 .ticket { width: 272px; background: white; padding: 16px 14px 18px; font-size: 12.5px; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
 .ticket .mini { font-size: 10.5px; color: #444; line-height: 1.4; } .ticket .sep { border-top: 1px dashed #999; margin: 12px 0; }
+.pp-loc { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 4px; } .pp-loc img { height: 20px; width: auto; filter: brightness(0); } .pp-g { text-align: center; font-size: 25px; font-weight: 700; line-height: 1.15; } .pp-m { text-align: center; font-size: 14px; margin-top: 2px; } .tk-qr.pp-qr { padding: 12px 0 2px; } .tk-qr.pp-qr img { width: 150px; height: 150px; margin-bottom: 10px; } .ticket .mini.pp-c { text-align: center; margin-top: 4px; }
 .tk-h { text-align: center; } .tk-logo { width: 190px; display: block; margin: 2px auto 8px; filter: brightness(0); } .tk-logo.atelier { width: 200px; margin-bottom: 10px; } .tk-local { font-size: 13px; font-weight: 700; }
 .tk-tipo { text-align: center; } .tk-tipo b { font-size: 16px; } .tk-tipo .nro { font-size: 13px; margin-left: 4px; }
 .tk-cli { text-align: center; font-size: 13px; } .tk-cli b { font-weight: 700; }
@@ -5842,7 +5843,7 @@ function ptsAviso(p) {
 // (JP 11-dic) los puntos de una factura se habilitan cuando la clienta contesta la encuesta de esa compra
 const ENC_URL = 'https://claudiaadornosrl-prog.github.io/pos-adorno/encuesta.html?t=';
 const ptsCuando = (p, sep) => !p || !p.desde ? '' : sep + (p.espera ? 'Se habilitan desde el ' + ptsFecha(p.desde) + ' cuando contestes la encuesta' : (sep === '<br>' ? 'Los' : 'los') + ' podés usar desde el ' + ptsFecha(p.desde));
-const encTicket = x => x && x.encuesta && x.encuesta.codigo && !x.encuesta.respondida ? `<div class="sep"></div><div class="tk-qr"><img class="qr" data-qr="${esc(ENC_URL + x.encuesta.codigo)}" alt="Encuesta"><div class="mini"><b>¿Qué tal te atendimos?</b><br>Escaneá y contestá con un toque${x.puntos && x.puntos.espera ? '<br>Así se habilitan tus puntos' : ''}</div></div>` : '';
+const encTicket = x => x && x.encuesta && x.encuesta.codigo && !x.encuesta.respondida && !papelVa(x) ? `<div class="sep"></div><div class="tk-qr"><img class="qr" data-qr="${esc(ENC_URL + x.encuesta.codigo)}" alt="Encuesta"><div class="mini"><b>¿Qué tal te atendimos?</b><br>Escaneá y contestá con un toque${x.puntos && x.puntos.espera ? '<br>Así se habilitan tus puntos' : ''}</div></div>` : '';
 const ptsTicket = p => p && p.sumo > 0 ? `<div class="sep"></div><div class="mini" style="text-align:center"><b>★ Sumaste ${ptsNum(p.sumo)} puntos</b>${ptsCuando(p, '<br>')}${p.saldo != null ? '<br>Tu saldo de puntos: <b>' + ptsNum(p.saldo) + '</b>' : ''}</div>` : '';
 async function ptsTraer(gid, clave) {
   let fila = null;
@@ -7542,7 +7543,7 @@ async function traerComprobante(id) {
     if (r.data && r.data.puntos > 0) { const q = await sb.rpc('crm_puntos_saldo', { p_globalid: c.persona_globalid || c.cliente_globalid, p_prueba: !!c.es_prueba }); const f = Array.isArray(q.data) ? q.data[0] : q.data; puntos = { sumo: r.data.puntos, desde: r.data.disponible_desde, espera: !!r.data.espera_encuesta, saldo: f ? (Number(f.disponible) || 0) + (Number(f.por_liberar) || 0) + (Number(f.por_encuesta) || 0) : null }; }
   } catch (e) {} }
   let encuesta = null;   // (JP 11-dic) toda factura con clienta lleva su encuesta: el código va en el QR del ticket
-  if (c && c.tipo === 'FC' && c.estado === 'emitido' && !c.preview) { try { encuesta = (await sb.rpc('pos_encuesta_ticket', { p_comprobante_id: c.id })).data || null; } catch (e) {} }
+  if (c && (c.tipo === 'FC' || (c.tipo === 'MA' && !c.cliente_globalid && !c.persona_globalid)) && c.estado === 'emitido' && !c.preview) { try { encuesta = (await sb.rpc('pos_encuesta_ticket', { p_comprobante_id: c.id })).data || null; } catch (e) {} }
   return { c, det: det || [], pagos: pagos || [], rel, sena_items, sena_de, vales, remito, puntos, encuesta };
 }
 function ticketHTML(x) {
@@ -7594,6 +7595,36 @@ function qrArca(c) {
     tipoCodAut: 'E', codAut: Number(c.cae) };
   return 'https://www.afip.gob.ar/fe/qr/?p=' + btoa(unescape(encodeURIComponent(JSON.stringify(d))));
 }
+// (JP 31-dic) Venta SIN cliente (factura o comprobante manual): la comandera saca un papelito aparte con el QR y los puntos que habilita.
+// El QR no va en la factura. El cliente escanea → encuesta → datos → la compra queda a su nombre y suma los puntos.
+const PAPEL_MARCA = { alcorta: ['https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-alcorta.png', 'Alcorta'], unicenter: ['https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-unicenter-marca.svg', 'Unicenter'] };
+const PAPEL_ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+const papelVa = x => !!(x && x.c && !x.c.preview && x.c.estado === 'emitido' && x.c.local !== 'oficina' && x.encuesta && x.encuesta.codigo && x.encuesta.sin_cliente && (Number(x.encuesta.puntos) > 0 || (x.encuesta.puntos == null && ptsPrendido(x.c))));
+// sin el número de Puntos, el papelito sale solo si el sistema de puntos está prendido para esa venta (si no, prometería puntos que no se suman)
+function ptsPrendido(c) { return !!(PTS.cfg && (PTS.cfg.activo || c.es_prueba) && (PTS.cfg.locales || []).includes(c.local_venta || c.local)); }
+function papelHTML(x) {
+  const c = x.c, li = LOCAL_INFO[c.local] || {}, m = PAPEL_MARCA[c.local], p = Number(x.encuesta.puntos) || 0, vp = ptsVale();
+  return `<div class="ticket papel">${c.es_prueba ? '<div class="tk-prueba">PRUEBA</div>' : ''}
+    <div class="tk-h"><img class="tk-logo${li.logo === 'atelier-logo-der.png' ? ' atelier' : ''}" src="${esc(li.logo || 'logo-ca.png')}" alt="Claudia Adorno">${m ? `<div class="pp-loc"><img src="${m[0]}" alt="">${m[1]}</div>` : ''}<div class="mini">${fechaAR(c.fecha)} · ${String(c.hora).slice(0, 5)}</div></div>
+    <div class="sep"></div>
+    <div class="pp-g">★ ${p > 0 ? ptsNum(p) + ' PUNTOS' : 'SUMÁ PUNTOS'}</div><div class="pp-m">${p > 0 ? 'te esperan por esta compra' : 'por esta compra'}</div>
+    <div class="tk-qr pp-qr"><img class="qr" data-qr="${esc(ENC_URL + x.encuesta.codigo)}" alt="QR de puntos"></div>
+    <div class="pp-m"><b>Escaneá y sumalos</b></div><div class="mini pp-c">Contestás una pregunta, dejás tus datos<br>y quedan a tu nombre.</div>
+    <div class="sep"></div><div class="mini pp-c">1 punto = ${plata(vp)} en tu próxima compra<br>Tenés un año para escanearlo</div></div>`;
+}
+async function papelImprimir(id) {
+  const x = (window._ultimoTicket && window._ultimoTicket.c.id === id) ? window._ultimoTicket : await traerComprobante(id);
+  if (!papelVa(x)) { toast('Este comprobante no lleva el QR de puntos', 'error'); return; }
+  const a = document.getElementById('print-area'); a.innerHTML = papelHTML(x); await pintarQR(a);
+  await Promise.all([...a.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 3000); })));
+  window.print();
+}
+// Al emitir: si el local tiene la comandera automática sale solo (lo arma el servicio); si no, se abre la ventana de impresión.
+async function papelAuto(id, local) {
+  let sola = false;
+  try { const r = await sb.rpc('pos_ticket_auto', { p_local: local || LOCAL }); sola = !r.error && r.data === true; } catch (e) {}
+  if (sola) toast('El QR de puntos sale solo por la comandera', 'success'); else papelImprimir(id);
+}
 async function pintarQR(root) {
   if (!window.qrcode) return;
   for (const img of (root || document).querySelectorAll('img.qr[data-qr]')) {
@@ -7628,6 +7659,7 @@ async function verComprobante(id, recien) {
     ${x.c.estado === 'emitido' && !x.c.destino_local ? `<button class="btn ico cm-wa" onclick="compWaPedir(${x.c.id})" title="Mandar el comprobante por WhatsApp" aria-label="WhatsApp">${WA_SVG}</button>` : ''}
     ${['FC', 'MA', 'NC'].includes(x.c.tipo) && x.c.estado === 'emitido' ? `<button class="btn ico" onclick="profDeComp(${x.c.id})" title="Profesional asociado (decorador, arquitecto…): ver o cambiar" aria-label="Profesional">${_i('user')}</button>` : ''}
     ${(x.c.tipo === 'FC' || x.c.tipo === 'MA') && x.c.estado === 'emitido' ? `<button class="btn ico" onclick="pgVer(${x.c.id})" title="Pagos: verificar un pago o corregir la forma de pago" aria-label="Pagos">${_i('cobrar')}</button>` : ''}
+    ${papelVa(x) ? `<button class="btn ico" onclick="papelImprimir(${x.c.id})" title="Imprimir el QR de puntos (venta sin cliente)" aria-label="QR de puntos">${PAPEL_ICO}</button>` : ''}
     <button class="btn ico primary-ico" id="pv-print" onclick="pvImprimir()" title="Imprimir lo que se ve" aria-label="Imprimir">${_i('print')}</button>
     <button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
     <div id="pv-1" class="tk-wrap">${ticketHTML(x)}</div>
@@ -7636,6 +7668,7 @@ async function verComprobante(id, recien) {
   if (x.c.letra !== 'X' && x.c.cae_estado === 'pendiente') vigilarCAE(id);
   // (JP 26-dic) la factura A sale SIEMPRE impresa por la comandera al emitirla, además del mail o el WhatsApp: si el mail falla, el cliente se la lleva en la mano.
   // Espera el CAE (sin CAE no es una factura); si ARCA la rechaza no imprime.
+  if (recien && papelVa(x) && LOCAL !== 'oficina') setTimeout(() => papelAuto(id, x.c.local), 600);   // (JP 31-dic) venta sin cliente: papelito con el QR de puntos
   if (recien && x.c.tipo === 'FC' && x.c.letra === 'A' && x.c.local !== 'oficina' && LOCAL !== 'oficina') { if (x.c.cae_estado === 'pendiente') window._impA = id; else if (x.c.cae_estado !== 'error') setTimeout(() => facturaAImprimir(id, x.c.local), 500); }   // solo en los locales, no en Oficina
 }
 // (JP 26-dic) Factura A de los locales: sale sola por la comandera, sin abrir ninguna ventana. La imprime el programa de impresión
@@ -7987,7 +8020,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=329"></script>
+<script src="manual.js?v=330"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>

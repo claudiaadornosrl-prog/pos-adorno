@@ -15,6 +15,14 @@
   .tapa { background:#4A3F35 url('https://cdn.shopify.com/s/files/1/0827/7635/9129/files/mails-fondo-teca.jpg?v=1789414736&width=900') center/cover; padding:26px; }
   .panel { background:rgba(250,247,242,.93); border-radius:22px; padding:30px 24px; text-align:center; }
   .panel img { width:170px; height:auto; display:block; margin:0 auto; }
+  .panel img.ca { width:190px; filter:brightness(.3); }
+  .donde img { display:inline-block; height:22px; width:auto; margin:0 8px 0 0; vertical-align:middle; filter:brightness(.3); }
+  .donde.loc { font-size:11px; color:var(--oscuro); display:flex; align-items:center; justify-content:center; min-height:22px; }
+  .pts { display:none; background:var(--panel); border:1px solid var(--beige); border-radius:999px; padding:9px 14px; font-size:13px; color:var(--noble); margin-bottom:14px; }
+  .pts b { color:var(--oscuro); font-weight:500; }
+  .pts.grande { border-radius:24px; padding:16px; }
+  .pts.grande b { display:block; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:32px; line-height:1.1; }
+  .pts.grande span { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--greige); }
   .raya { width:40px; height:1px; background:var(--beige); margin:16px auto; }
   .donde { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); min-height:12px; }
   h1 { margin:10px 0 0; font-family:'Cormorant Garamond',Georgia,serif; font-weight:400; font-size:30px; line-height:1.2; }
@@ -54,12 +62,13 @@
 <body>
 <div class="caja">
   <div class="tapa"><div class="panel">
-    <img src="https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png" alt="Claudia Adorno Atelier">
+    <img id="logo" alt="" style="visibility:hidden" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
     <div class="raya"></div>
     <div class="donde" id="donde"></div>
     <h1 id="tit">¿Qué tal te atendimos?</h1>
   </div></div>
   <div class="cuerpo">
+    <div class="pts" id="pts"></div>
     <div class="sub" id="sub"></div>
     <div class="ops" id="ops"></div>
     <div class="listo" id="listo"></div>
@@ -94,6 +103,22 @@
   // (JP 11-dic) para cerrar la encuesta se pide WhatsApp o mail (lo que le falte a la ficha) y, si la factura no tiene cliente, nombre y DNI
   const pideDatos = () => !V.datos_ok && (V.sin_cliente || V.falta_celular || V.falta_email);
   const OP = Object.fromEntries(OPS.map(o => [o[0], o]));
+  // (JP 31-dic) cada local con su marca: Alcorta y Unicenter llevan el logo Claudia Adorno y abajo el del local; el Atelier, el suyo
+  const MARCA = { alcorta: ['https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-alcorta.png', 'Alcorta'], unicenter: ['https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-unicenter-marca.svg', 'Unicenter'] };
+  function marca(local, donde) {
+    const m = MARCA[local], g = $('logo');
+    g.src = m ? 'logo-ca.png' : 'https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/atelier-logo-der.png'; g.alt = m ? 'Claudia Adorno ' + m[1] : 'Claudia Adorno Atelier'; g.className = m ? 'ca' : ''; g.style.visibility = 'visible';
+    if (m) { $('donde').className = 'donde loc'; $('donde').innerHTML = `<img src="${m[0]}" alt="">${m[1]}`; } else { $('donde').className = 'donde'; $('donde').textContent = donde || ''; }
+  }
+  // (JP 31-dic) venta sin cliente: los puntos que habilita esta compra se ven desde el primer paso, y al final los que sumó
+  const num = n => Math.round(Number(n) || 0).toLocaleString('es-AR'), dm = f => { const p = String(f || '').slice(0, 10).split('-'); return p.length === 3 ? Number(p[2]) + '/' + Number(p[1]) : ''; };
+  const esperan = () => V.sin_cliente && !V.datos_ok && Number(V.puntos) > 0;
+  function ptsPintar() {
+    const el = $('pts');
+    if (V.datos_ok && Number(V.sumo) > 0) { el.className = 'pts grande'; el.innerHTML = `<b>★ ${num(V.sumo)} puntos</b><span>ya son tuyos</span>`; el.style.display = 'block'; }
+    else if (esperan()) { el.className = 'pts'; el.innerHTML = Number(V.puntos) > 0 ? `<b>★ ${num(V.puntos)} puntos</b> te esperan por esta compra` : '<b>★ Sumá puntos</b> por esta compra'; el.style.display = 'block'; }
+    else el.style.display = 'none';
+  }
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   async function rpc(fn, body) {
@@ -101,9 +126,10 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
-  function aviso(t) { $('dat').style.display = 'none'; $('tit').textContent = 'Uy'; $('sub').textContent = ''; $('ops').innerHTML = ''; $('listo').innerHTML = '<span class="error">' + esc(t) + '</span>'; $('chico').textContent = ''; $('com').style.display = 'none'; }
+  function aviso(t) { if ($('logo').style.visibility === 'hidden') marca('', ''); $('pts').style.display = 'none'; $('dat').style.display = 'none'; $('tit').textContent = 'Uy'; $('sub').textContent = ''; $('ops').innerHTML = ''; $('listo').innerHTML = '<span class="error">' + esc(t) + '</span>'; $('chico').textContent = ''; $('com').style.display = 'none'; }
   const finCerrar = t => { $('com').style.display = 'none'; $('fin').innerHTML = `<div class="listo">${t}</div><button class="btn sec" onclick="cerrar()">Cerrar</button>`; };
   function pintar() {
+    ptsPintar();
     if (guardado) {
       const o = OP[guardado];
       $('tit').textContent = '¡Gracias por contarnos!';
@@ -114,12 +140,18 @@
       if (pideDatos()) {
         $('com').style.display = 'none'; $('dat').style.display = 'block';
         $('dat-t').textContent = 'Un último paso';
-        $('dat-s').textContent = V.sin_cliente ? 'Dejanos tus datos para cerrar la encuesta.' : V.falta_contacto ? 'Dejanos tu WhatsApp o tu mail para cerrar la encuesta.' : 'Completá tu ' + (V.falta_celular ? 'WhatsApp' : 'mail') + ' para cerrar la encuesta.';
+        $('btn-dat').textContent = esperan() ? 'Sumar mis puntos' : 'Enviar';
+        $('dat-s').textContent = esperan() ? (Number(V.puntos) > 0 ? 'Dejanos tus datos y sumás tus ' + num(V.puntos) + ' puntos.' : 'Dejanos tus datos y sumás puntos por esta compra.') : V.sin_cliente ? 'Dejanos tus datos para cerrar la encuesta.' : V.falta_contacto ? 'Dejanos tu WhatsApp o tu mail para cerrar la encuesta.' : 'Completá tu ' + (V.falta_celular ? 'WhatsApp' : 'mail') + ' para cerrar la encuesta.';
         $('dat-quien').style.display = V.sin_cliente ? 'block' : 'none';
         $('dat-cel').style.display = V.falta_celular ? 'block' : 'none'; $('dat-mail').style.display = V.falta_email ? 'block' : 'none';
         return;
       }
       $('dat').style.display = 'none';
+      if (V.datos_ok && Number(V.sumo) > 0) {   // puntos a su nombre
+        $('tit').textContent = '¡Listo' + (V.nombre ? ', ' + V.nombre : '') + '!'; $('sub').style.display = 'none'; $('ops').innerHTML = ''; $('listo').style.marginTop = '0';
+        $('listo').textContent = dm(V.desde) ? 'Los podés usar desde el ' + dm(V.desde) : 'Ya quedaron a tu nombre';
+        $('chico').textContent = 'Valen como plata en tu próxima compra. Vencen al año.';
+      } else if (V.datos_ok && V.puntos_estado === 'tope') { $('chico').textContent = 'Este mes ya sumaste puntos por dos compras: esta no suma.'; }
       if (comentado) finCerrar('Ya recibimos tu comentario. ¡Gracias!'); else $('com').style.display = 'block';
     } else {
       $('ops').innerHTML = OPS.map(([v, p, t]) => `<button class="op ${v === elegido ? 'on' : ''}" ${ocupado ? 'disabled' : ''} onclick="elegir(${v})"><span class="p">${p}</span><span class="t">${t}</span></button>`).join('');
@@ -148,7 +180,9 @@
     try {
       const r = await rpc('pos_encuesta_datos', { p_codigo: T, p_celular: cel || null, p_email: mail || null, p_dni: g('d-dni') || null, p_nombre: g('d-nom') || null, p_apellido: g('d-ap') || null });
       if (!r || !r.ok) { $('btn-dat').disabled = false; return err((r && r.error) || 'No pudimos guardar tus datos. Probá de nuevo.'); }
-      V.datos_ok = true; $('sub').textContent = '¡Listo! Encuesta cerrada'; pintar();
+      V.datos_ok = true; $('sub').textContent = '¡Listo! Encuesta cerrada';
+      try { const v2 = await rpc('pos_encuesta_ver', { p_codigo: T }); if (v2) V = v2; } catch (e) {}   // trae los puntos que sumó
+      V.datos_ok = true; pintar();
     } catch (e) { $('btn-dat').disabled = false; err('No pudimos guardar tus datos (revisá tu conexión).'); }
   }
   async function enviarComentario() {
@@ -175,7 +209,7 @@
     if (!v) { aviso('Este link no es válido.'); return; }
     V = v;
     const l = LOC[v.local] || LOC.alcorta;
-    $('donde').textContent = l.donde;
+    marca(v.local, l.donde);
     $('pie').innerHTML = `<a href="https://wa.me/${l.wa}">${esc(l.wa_label)} · ${esc(l.tel)}</a><br>Claudia Adorno SRL`;
     if (v.cerrada) { aviso('Esta encuesta ya cerró. ¡Gracias igual!'); return; }
     if (v.puntaje) { guardado = v.puntaje; ya = true; comentado = !!v.comentario; pintar(); return; }   // ya respondió: no se vuelve a elegir
