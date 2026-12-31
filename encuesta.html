@@ -56,6 +56,14 @@
   .op.solo { flex:0 1 260px; margin:0 auto; cursor:default; }
   .pie { background:var(--arena); padding:20px 26px 24px; text-align:center; font-size:11px; line-height:20px; color:var(--greige); }
   .pie a { color:var(--oscuro); text-decoration:none; letter-spacing:.12em; text-transform:uppercase; font-size:10px; }
+  /* (JP 31-dic) el QR también entrega la factura electrónica: va abajo de todo, con la hoja a la vista */
+  .pts span.cu { display:block; font-size:12px; color:var(--greige); padding-top:3px; } .pts.dos { border-radius:24px; padding:12px 14px; }
+  .sub.guia { font-size:13px; letter-spacing:0; text-transform:none; color:var(--noble); line-height:1.4; }
+  .fac { margin:26px 0 0; text-align:center; }
+  .fac .ft { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--greige); margin-bottom:10px; }
+  .fac .hoja { display:none; border:1px solid var(--arena); border-radius:18px; overflow:hidden; background:#fff; }
+  .fac .hoja canvas { display:block; width:100%; height:auto; }
+  .fac .fd { font-size:13px; color:var(--noble); margin:12px 0 0; }
   @media (max-width:420px) { .op .t { font-size:10px; } h1 { font-size:26px; } .caja { margin:0; border-radius:0; } }
 </style>
 </head>
@@ -90,6 +98,7 @@
       <div class="acc"><button class="btn" id="btn-com" onclick="enviarComentario()">Enviar comentario</button><button class="btn sec" onclick="cerrar()">Cerrar</button></div>
     </div>
     <div id="fin"></div>
+    <div id="fac"></div>
   </div>
   <div class="pie" id="pie">Claudia Adorno SRL</div>
 </div>
@@ -116,7 +125,7 @@
   function ptsPintar() {
     const el = $('pts');
     if (V.datos_ok && Number(V.sumo) > 0) { el.className = 'pts grande'; el.innerHTML = `<b>★ ${num(V.sumo)} puntos</b><span>ya son tuyos</span>`; el.style.display = 'block'; }
-    else if (esperan()) { el.className = 'pts'; el.innerHTML = Number(V.puntos) > 0 ? `<b>★ ${num(V.puntos)} puntos</b> te esperan por esta compra` : '<b>★ Sumá puntos</b> por esta compra'; el.style.display = 'block'; }
+    else if (esperan()) { const d = dm(V.puntos_desde); el.className = d ? 'pts dos' : 'pts'; el.innerHTML = (Number(V.puntos) > 0 ? `<b>★ ${num(V.puntos)} puntos</b> te esperan por esta compra` : '<b>★ Sumá puntos</b> por esta compra') + (d ? `<span class="cu">Los podés usar desde el ${d}, solo en nuestros locales</span>` : ''); el.style.display = 'block'; }
     else el.style.display = 'none';
   }
   const $ = id => document.getElementById(id);
@@ -128,8 +137,23 @@
   }
   function aviso(t) { if ($('logo').style.visibility === 'hidden') marca('', ''); $('pts').style.display = 'none'; $('dat').style.display = 'none'; $('tit').textContent = 'Uy'; $('sub').textContent = ''; $('ops').innerHTML = ''; $('listo').innerHTML = '<span class="error">' + esc(t) + '</span>'; $('chico').textContent = ''; $('com').style.display = 'none'; }
   const finCerrar = t => { $('com').style.display = 'none'; $('fin').innerHTML = `<div class="listo">${t}</div><button class="btn sec" onclick="cerrar()">Cerrar</button>`; };
+  // (JP 31-dic) la factura electrónica, abajo de todo: la hoja dibujada (pdf.js) y el botón; si el dibujo falla, queda el botón
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  function facPintar() {
+    const f = V.factura, el = $('fac'); if (!f || !f.pdf || el.dataset.ok) return; el.dataset.ok = 1;
+    const nro = String(f.pv).padStart(4, '0') + '-' + String(f.numero).padStart(8, '0'), fe = String(f.fecha || '').slice(0, 10).split('-').reverse().join('/');
+    el.className = 'fac';
+    el.innerHTML = `<div class="raya"></div><div class="ft">Tu factura</div><a class="hoja" id="fac-hoja" href="${esc(f.pdf)}" target="_blank" rel="noopener"><canvas id="fac-cv"></canvas></a><div class="fd">Factura ${esc(f.letra || '')} ${nro} · ${fe} · $ ${num(f.total)}</div><a class="btn sec" href="${esc(f.pdf)}" target="_blank" rel="noopener">Descargar PDF</a>`;
+    const sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = async () => { try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+      const pg = await (await window.pdfjsLib.getDocument(f.pdf).promise).getPage(1), vp = pg.getViewport({ scale: 1.6 }), cv = $('fac-cv');
+      cv.width = vp.width; cv.height = vp.height; await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; $('fac-hoja').style.display = 'block';
+    } catch (e) {} };
+    document.head.appendChild(sc);
+  }
   function pintar() {
-    ptsPintar();
+    ptsPintar(); facPintar(); $('sub').className = 'sub';
     if (guardado) {
       const o = OP[guardado];
       $('tit').textContent = '¡Gracias por contarnos!';
@@ -156,7 +180,8 @@
     } else {
       $('ops').innerHTML = OPS.map(([v, p, t]) => `<button class="op ${v === elegido ? 'on' : ''}" ${ocupado ? 'disabled' : ''} onclick="elegir(${v})"><span class="p">${p}</span><span class="t">${t}</span></button>`).join('');
       $('tit').textContent = '¿Qué tal te atendimos?';
-      $('sub').textContent = ocupado ? 'Guardando…' : 'Un toque alcanza';
+      const guia = esperan() && !ocupado; $('sub').className = guia ? 'sub guia' : 'sub';
+      $('sub').textContent = ocupado ? 'Guardando…' : guia ? 'Tocá una opción para completar la encuesta y habilitar tus puntos' : 'Un toque alcanza';
     }
   }
   async function guardar(p) {
