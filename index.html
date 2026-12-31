@@ -4485,11 +4485,11 @@ function a4HTML(x) {
   const fiscal = c.letra !== 'X', A = c.letra === 'A', nc = c.tipo === 'NC', ma = c.tipo === 'MA', pr = c.tipo === 'PR', re = c.tipo === 'RE';
   const li = LOCAL_INFO[c.local] || {}; const f = A ? 1 / 1.21 : 1;
   const d = new Date(c.fecha + 'T00:00:00'); const fechaL = `${d.getDate()} de ${A4_MESES[d.getMonth()]} de ${d.getFullYear()}`;
-  const titulo = re ? 'Remito X' : ma ? 'Comprobante' : pr ? 'Presupuesto' : c.letra === 'E' ? (nc ? 'Nota de crédito de exportación E' : 'Factura de exportación E') : (nc ? 'Nota de crédito ' : 'Factura ') + c.letra;
+  const titulo = re ? 'Remito X' : ma ? 'Presupuesto' : pr ? 'Presupuesto' : c.letra === 'E' ? (nc ? 'Nota de crédito de exportación E' : 'Factura de exportación E') : (nc ? 'Nota de crédito ' : 'Factura ') + c.letra;
   const cod = fiscal && c.arca_cbte_tipo ? ` · Cód. ${String(c.arca_cbte_tipo).padStart(3, '0')}` : '';
   const quien = re ? 'Lo emitió ' + esc(pilaN(c.vendedora_nombre)) : atendioTxt(c);   // (JP 19-nov) sala y caja
   const nroTxt = c.preview ? 'Vista previa · sin emitir' : 'N° ' + (re ? remNum(c) : fmtNum(c.punto_venta, c.numero)) + cod + (re && c.destino_local ? ' · Tránsito ' + trNum(c) : '');
-  const devuelve = nc && rel ? `<br>Devuelve la ${rel.tipo === 'MA' ? 'Comprobante' : 'Factura ' + rel.letra} ${fmtNum(rel.punto_venta, rel.numero)}` : '';
+  const devuelve = nc && rel ? `<br>Devuelve ${rel.tipo === 'MA' ? 'el Presupuesto' : 'la Factura ' + rel.letra} ${fmtNum(rel.punto_venta, rel.numero)}` : '';
   let cli = `<b>${esc(c.cliente_interno || c.cliente_nombre || 'Consumidor Final')}</b>`;
   if (c.cliente_doc && !ma) { cli += `<br>${esc(c.cliente_doc_tipo || '')} ${esc(c.cliente_doc)}`; if ((c.cliente_cond_iva || 'CF') !== 'CF') cli += `<br>${esc(COND[c.cliente_cond_iva] || '')}`; }
   if (x.email && pr) cli += `<br>${esc(x.email)}`;
@@ -4503,7 +4503,7 @@ function a4HTML(x) {
   if (re) side += '<div class="aviso">Remito · no válido como factura</div>';
   if (pagosH) side += `<div class="et">${nc ? 'Devolución' : 'Pagos'}</div>${pagosH}`;
   if (pr) side += `<div class="et">Validez</div>${prValidez(c)}<div class="aviso">Presupuesto · no válido como factura</div>`;
-  if (ma) side += '<div class="aviso">Documento no válido como factura</div>';
+  if (ma) side += '<div class="aviso">Presupuesto · no válido como factura</div>';
   if (fiscal && c.cae_estado === 'ok') side += `<img class="qr" data-qr="${esc(qrArca(c))}" alt="QR ARCA"><div class="cae"><b>CAE ${esc(c.cae)}</b><br>Vencimiento ${fechaAR(c.cae_vto)}<br>Comprobante autorizado por ARCA</div>`;
   if (fiscal && c.preview) side += '<div class="aviso" style="margin-top:auto">Sin CAE · vista previa</div>';
   side += '</div>';
@@ -5471,7 +5471,7 @@ async function compWa(id, tel, nombre, confirmado) {
     await _esp(3000); if (head && !document.getElementById('pv-wa')) return;   // cerraron la ventana
   }
   if (!c) { await abrir(); pinta('<span>El PDF todavía no está listo. Abrí el comprobante desde Comprobantes y mandalo con el botón de WhatsApp.</span>'); toast('El PDF todavía no está: mandalo después desde Comprobantes', 'error'); return; }
-  const que = c.tipo === 'PR' ? 'presupuesto' : c.tipo === 'NC' ? 'nota de crédito' : c.tipo === 'RE' ? 'remito' : c.tipo === 'MA' ? 'comprobante' : 'factura';
+  const que = c.tipo === 'PR' ? 'presupuesto' : c.tipo === 'NC' ? 'nota de crédito' : c.tipo === 'RE' ? 'remito' : c.tipo === 'MA' ? 'presupuesto' : 'factura';
   let ptsTxt = '';   // (3-dic) «sumaste tantos puntos, tu saldo de puntos es tanto»: va en el mensaje del WhatsApp de la PC (la plantilla del WhatsApp del local todavía no lo tiene)
   try { const xt = await traerComprobante(id), xp = xt.puntos, xe = xt.encuesta; if (xp && xp.sumo > 0) ptsTxt = ' Sumaste ' + ptsNum(xp.sumo) + ' puntos con esta compra' + (xp.saldo != null ? ': tu saldo de puntos es ' + ptsNum(xp.saldo) : '') + (xp.desde ? ' (los nuevos ' + (xp.espera ? 'se habilitan desde el ' + ptsFecha(xp.desde) + ' cuando contestes la encuesta' + (xe && !xe.respondida ? ': ' + ENC_URL + xe.codigo : '') : 'los podés usar desde el ' + ptsFecha(xp.desde)) + ', solo en nuestros locales)' : '') + '.'; } catch (e) {}
   const porPC = async motivo => {   // el camino de antes: el WhatsApp de esta PC, con el link del PDF
@@ -7654,17 +7654,17 @@ function ticketHTML(x) {
   const u = v => A ? Number(v) / 1.21 : Number(v); const $ = v => A ? plata2(u(v)) : plata(u(v));
   const esGift = (x.vales || []).some(v => v.tipo === 'gift');
   const trasl = c.tipo === 'RE' && !!c.destino_local;
-  const titulo = esGift ? 'Gift card' : trasl ? 'Remito de traslado' : c.tipo === 'RE' ? 'Remito de venta' : c.tipo === 'MA' ? 'Factura manual' : c.tipo === 'PR' ? 'Presupuesto' : TIPO_NOM[c.tipo] + ' ' + c.letra;
+  const titulo = esGift ? 'Gift card' : trasl ? 'Remito de traslado' : c.tipo === 'RE' ? 'Remito de venta' : c.tipo === 'MA' ? 'Presupuesto' : c.tipo === 'PR' ? 'Presupuesto' : TIPO_NOM[c.tipo] + ' ' + c.letra;
   const valesDet = (x.vales || []).map(v => `<div class="sep"></div><div class="mini" style="text-align:center"><b>${v.tipo === 'gift' ? 'Gift card' : 'Vale de cambio'}</b>${v.para_nombre ? ' para ' + esc(v.para_nombre) : ''}${v.de_parte ? ' de parte de ' + esc(v.de_parte) : ''}<br><span class="code">${esc(v.codigo)}</span><br>${plata(v.importe)} · sin vencimiento${v.estado !== 'vigente' ? ' · ' + v.estado : Number(v.saldo) < Number(v.importe) ? ' · saldo ' + plata(v.saldo) : ''}<br>${esc(GIFT_URL + v.codigo)}</div>`).join('');
   const senaDet = x.sena_items && x.sena_items.length ? `<div class="sep"></div><div class="mini" style="text-align:center"><b>Artículos señados</b></div><table class="tk-det">${x.sena_items.map(d => `<tr><td>${Number(d.cantidad)} × ${esc(d.descripcion)}</td><td class="num">${plata(Number(d.cantidad) * Number(d.precio_unit))}</td></tr>`).join('')}</table><div class="mini" style="text-align:center">${senaValidez(x.c)}</div>` : '';
   const senaUso = (Number(c.sena_monto) > 0 ? `<div class="fila"><span>Seña a cuenta${x.sena_de ? ' · Factura ' + esc(x.sena_de) : ''}</span><span>- ${plata(c.sena_monto)}</span></div>` : '') + (Number(c.gift_desc) > 0 ? `<div class="fila"><span>Gift card ya facturada${c.gift_codigos ? ' · ' + esc(c.gift_codigos) : ''}</span><span>- ${plata(c.gift_desc)}</span></div>` : '');
-  const devuelve = nc && rel ? `Devuelve la ${rel.tipo === 'MA' ? 'Factura manual' : TIPO_NOM[rel.tipo] + ' ' + rel.letra} ${fmtNum(rel.punto_venta, rel.numero)}` : nc && c.relacionado_id ? 'Devuelve el comprobante #' + c.relacionado_id : '';
+  const devuelve = nc && rel ? `Devuelve ${rel.tipo === 'MA' ? 'el Presupuesto' : 'la ' + TIPO_NOM[rel.tipo] + ' ' + rel.letra} ${fmtNum(rel.punto_venta, rel.numero)}` : nc && c.relacionado_id ? 'Devuelve el comprobante #' + c.relacionado_id : '';
   const entrega = trasl ? `<b>${esc(LOCALES[c.local])} → ${esc(LOCALES[c.destino_local])}</b>${c.entrega_nota ? '<div class="mini">' + esc(c.entrega_nota) + '</div>' : ''}${c.transito_estado === 'recibido' || c.transito_estado === 'con_diferencia' ? '<div class="mini">Recibido por ' + esc(c.recibido_por || '') + (c.transito_estado === 'con_diferencia' ? ' · con diferencia' : '') + '</div>' : ''}` : c.tipo === 'RE' && (c.entrega_dir || c.entrega_nota) ? `<div class="mini">Entrega: ${esc(c.entrega_dir || '')}${c.entrega_nota ? ' · ' + esc(c.entrega_nota) : ''}</div>` : x.remito ? `<div class="mini">Sobre el remito ${esc(x.remito)}</div>` : '';
   const cliente = entrega + (trasl ? '' : c.cliente_doc ? `<b>${esc(c.cliente_nombre)}</b><div class="mini">${esc(c.cliente_doc_tipo || '')} ${esc(c.cliente_doc)}${c.cliente_cond_iva && c.cliente_cond_iva !== 'CF' ? ' · ' + esc(COND[c.cliente_cond_iva] || '') : ''}</div>` : esc(c.cliente_nombre || 'Consumidor Final'));
   const pru = !!c.es_prueba || (!!c.preview && MODO === 'prueba');
   const cae = c.preview ? '<div class="mini" style="text-align:center">VISTA PREVIA · sin emitir</div><div class="sep"></div>' : !fiscal ? '' : c.cae_estado === 'prueba' ? '<div class="mini" style="text-align:center">Sin CAE · comprobante de prueba, no informado a ARCA</div><div class="sep"></div>' : c.cae_estado === 'ok' ? `<div class="tk-qr"><img class="qr" data-qr="${esc(qrArca(c))}" alt="QR ARCA"><div class="mini">CAE ${esc(c.cae)} · vto ${fechaAR(c.cae_vto)}</div></div><div class="sep"></div>`
     : c.cae_estado === 'error' ? `<div class="mini tk-err">CAE rechazado: ${esc(c.cae_error || '')}</div><div class="sep"></div>` : `<div class="mini" style="text-align:center">${String(c.cae_error || '').startsWith('En espera') ? esc(c.cae_error) : String(c.cae_error || '').startsWith('ARCA no responde') ? 'ARCA no responde · todavía sin CAE: se pide solo apenas vuelva' : 'CAE pendiente…'}</div><div class="sep"></div>`;
-  const cierre = trasl ? 'Remito de traslado entre locales · sin valor comercial' : c.tipo === 'RE' ? 'Remito · no válido como factura · precios de referencia' : c.tipo === 'PR' ? 'Presupuesto · no válido como factura. ' + prValidez(c) : c.tipo === 'MA' ? 'Documento no válido como factura' : nc ? 'Gracias por tu confianza.' : EMPRESA.frase;
+  const cierre = trasl ? 'Remito de traslado entre locales · sin valor comercial' : c.tipo === 'RE' ? 'Remito · no válido como factura · precios de referencia' : c.tipo === 'PR' ? 'Presupuesto · no válido como factura. ' + prValidez(c) : c.tipo === 'MA' ? 'Presupuesto · no válido como factura' : nc ? 'Gracias por tu confianza.' : EMPRESA.frase;
   return `<div class="ticket">${pru ? `<div style="${FRANJA_PRUEBA}font-size:11px;padding:4px 8px;margin-bottom:6px">PRUEBA · SIN VALOR FISCAL</div>` : ''}
     <div class="tk-h"><img class="tk-logo${li.logo === 'atelier-logo-der.png' ? ' atelier' : ''}" src="${esc(li.logo || 'logo-ca.png')}" alt="Claudia Adorno"><div class="tk-local">${esc(LOCALES[c.local] || c.local)}</div><div class="mini">${esc(li.domicilio || '')}</div></div>
     <div class="sep"></div>
@@ -8133,7 +8133,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=335"></script>
+<script src="manual.js?v=336"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
