@@ -812,7 +812,11 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .pos-prod { background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 18px; }   /* (JP 7-dic) el recuadro del buscador, del mismo violeta que «2 Artículos» del ticket */
 .pos-prod > .buscador { background: #fff; border: 1.5px solid #c4b5fd; border-radius: 999px; color: #7c3aed; }
 .pos-prod > .buscador input::placeholder { color: #6d28d9; opacity: .75; }
-.ss-aviso { max-width: 560px; } .ss-aviso h3 { margin: 0 0 6px; color: #b45309; font-size: 18px; } .ss-aviso ul { margin: 8px 0; padding: 10px 14px 10px 30px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 16px; } .ss-aviso li { margin: 3px 0; }
+#dlg .box.box-pil { width: auto; max-width: min(96vw, 760px); padding: 10px 12px 10px 20px; border-radius: 999px; } #dlg .box.box-pil:has(.varios) { border-radius: 28px; padding: 12px 14px 12px 20px; }
+.ss-pil { display: flex; align-items: center; gap: 12px; } .ss-pil > svg { width: 24px; height: 24px; flex: none; color: #b45309; } .ss-ti { color: #b45309; white-space: nowrap; } .ss-hay { color: #b91c1c; }
+.ss-tx { display: flex; align-items: baseline; gap: 10px; min-width: 0; } .ss-tx span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ss-pil.varios .ss-tx { flex-direction: column; gap: 2px; max-height: 50vh; overflow: auto; }
+.ss-bt { display: flex; gap: 8px; flex: none; margin-left: 6px; }
+@media (max-width: 620px) { #dlg .box.box-pil, #dlg .box.box-pil:has(.varios) { border-radius: 24px; padding: 14px; } .ss-pil { flex-wrap: wrap; } .ss-tx { flex: 1; flex-direction: column; gap: 2px; } .ss-tx span { white-space: normal; } .ss-bt { width: 100%; margin-left: 0; justify-content: flex-end; } }
 .ss-ok { border-radius: 999px; padding: 6px 14px; border: 1.5px solid #059669; background: #ecfdf5; color: #047857; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; } .ss-ok:hover { background: #059669; color: #fff; } .ss-ok.des { border-color: #9ca3af; background: #fff; color: #374151; }
 .buscador input { flex: 1; border: none; outline: none; font-size: 16px; font-family: inherit; padding: 6px 0; color: var(--text); background: transparent; }
 .prod-lista { margin-top: 10px; max-height: calc(100vh - 420px); overflow: auto; display: flex; flex-direction: column; gap: 4px; }
@@ -7221,11 +7225,10 @@ function sinStockLista() {
 }
 function sinStockAviso(l) {
   const un = n => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
-  return new Promise(res => { const d = _dlg(`<div class="ss-aviso"><h3>Ojo: estás facturando sin stock</h3>
-    <div>El sistema dice que en ${esc(LOCALES[LOCAL] || LOCAL)} no hay stock suficiente de:</div>
-    <ul>${l.map(p => `<li><b>${esc(p.sku)}</b> ${esc(p.desc || '')} · facturás <b>${un(p.cant)}</b> y hay <b>${un(p.stock)}</b></li>`).join('')}</ul>
-    <div>Se puede facturar igual. Después <b>hacé stock de ${l.length === 1 ? 'ese artículo' : 'esos artículos'}</b> y revisá qué pasó. Queda anotado en Comprobantes → «Facturados sin stock».</div></div>
-    <div class="m-foot" style="margin-top:12px"><button class="btn" id="dlg-no">Volver al ticket</button><span class="spacer"></span><button class="btn primary" id="dlg-si">Facturar igual</button></div>`);
+  // (JP 31-dic) aviso chico, en pastilla: ícono, «Sin stock», un renglón por artículo y los dos botones adentro. Sin texto de ayuda.
+  return new Promise(res => { const d = _dlg(`<div class="ss-pil${l.length > 1 ? ' varios' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>
+    <div class="ss-tx"><b class="ss-ti">Sin stock</b>${l.map(p => `<span title="${esc(p.desc || '')} · ${esc(LOCALES[LOCAL] || LOCAL)}"><b>${esc(p.sku)}</b> · llevás <b>${un(p.cant)}</b>, hay <b class="ss-hay">${un(p.stock)}</b></span>`).join('')}</div>
+    <div class="ss-bt"><button class="btn" id="dlg-no">Volver</button><button class="btn primary" id="dlg-si">Facturar igual</button></div></div>`); d.firstElementChild.classList.add('box-pil');
     const fin = v => { d.style.display = 'none'; d.innerHTML = ''; res(v); }; d.querySelector('#dlg-no').onclick = () => fin(false); d.querySelector('#dlg-si').onclick = () => fin(true); d.querySelector('#dlg-si').focus(); });
 }
 async function cargarComprobantes() {
@@ -7984,7 +7987,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=328"></script>
+<script src="manual.js?v=329"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
