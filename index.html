@@ -1028,6 +1028,16 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .aut-pil.esta { background: var(--primary); color: #fff; }
 .aut-pils .aut-pil { height: 50px; padding: 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; } .aut-pil .ap-n { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .aut-pil .ap-s { font-size: 11px; font-weight: 400; letter-spacing: .02em; }
 .aut-pil.sin { border-style: dashed; border-color: #9ca3af; background: #fff; color: #6b7280; } .aut-pil.cam { border-color: #9ca3af; color: var(--text, #374151); } .aut-caja.sin { background: #fee2e2; } .aut-caja.ok { background: #dcfce7; }
+#ov .box.aut { max-width: 980px; width: 96vw; }
+.au-top { display: flex; align-items: center; gap: 12px; } .au-top h3 { margin: 0; white-space: nowrap; } .au-top .mini { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 90px; flex: 0 20 auto; } .au-top .btn { flex: none; }
+.au-msg { background: #fee2e2; color: #b91c1c; border-radius: 16px; padding: 5px 14px; font-size: 13.5px; line-height: 1.25; min-width: 0; flex: 0 1 auto; }
+.au-dos { display: flex; gap: 16px; margin-top: 14px; align-items: stretch; flex-wrap: wrap; } .au-izq { display: flex; gap: 12px; padding: 14px 16px; background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 18px; align-items: center; }
+.au-dos .aut-caja { flex: 1 1 320px; margin-top: 0; padding: 14px; border: 1px solid #e2e8f0; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; min-width: 0; } .au-dos .aut-caja .qe-monedas { gap: 12px 4px; }
+.qe-mon.au.esta .qe-cara { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--primary), 0 4px 12px rgba(15, 23, 42, .25); } .qe-mon.au.esta .qe-nom { font-weight: 700; }
+.qe-mon.au.sin .qe-cara { filter: grayscale(1); opacity: .5; box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #cbd5e1; } .qe-mon.au.sin .qe-nom { color: #64748b; }
+.qe-mon.accion { width: 88px; } .qe-mon.accion .qe-cara { width: 76px; height: 76px; background: var(--primary); color: #fff; } .qe-mon.accion .qe-cara svg { width: 36px; height: 36px; } .qe-mon.accion .qe-nom { font-size: 14px; font-weight: 700; color: var(--primary); max-width: 88px; }
+.qe-mon.accion.clave .qe-cara { background: #fff; color: var(--primary); box-shadow: 0 0 0 2px var(--primary), 0 3px 10px rgba(15, 23, 42, .15); }
+.aut-clave .btn { flex: none; white-space: nowrap; } @media (max-width: 760px) { .au-top { flex-wrap: wrap; } }
 .aut-p { display: flex; align-items: center; gap: 8px; padding: 5px 0; } .aut-p .nom { flex: 1; } .aut-p .nom .mini { display: block; } .aut-clave { display: flex; gap: 8px; margin-top: 12px; } .aut-clave input { flex: 1; border: 1.5px solid var(--border); border-radius: 999px; padding: 8px 12px; font-family: inherit; font-size: 14px; }
 .cf-arca { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.45); }
 .cf-arca-p { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 40px; background: #fff; border: 2px solid #0e7490; border-radius: 24px; box-shadow: 0 18px 40px rgba(15,23,42,.35); color: #0f172a; font-size: 20px; }
@@ -6648,7 +6658,7 @@ function quienEmite(probar, titulo, at) {
     if (pre) { em = { id: pre.id, modo: 'cara', desc: pre.desc }; marca('qe-em', pre.id); msg('✔ ' + pila(pre.nombre) + ' · ahora tocá quién atendió', true); }
     else if (apagado) msg('El reconocimiento por cara está apagado por ahora: elegí tu nombre');
     else if (!conCara.length) msg('Todavía nadie grabó su cara (se graban en el Hub). Elegí tu nombre.');
-    else if (leyo) msg(CARA.falla === 'cam' ? caraPorQue().replace(/ Tocá «Mirar a la cámara».*$/, '') + ' Elegí tu nombre.' : 'No te reconocí: elegí tu nombre');
+    else if (leyo) msg(CARA.falla === 'cam' ? caraPorQue().replace(/ Tocá la moneda «Cámara».*$/, '') + ' Elegí tu nombre.' : 'No te reconocí: elegí tu nombre');
     } catch (e) { try { console.warn('POS quién emite:', e); } catch (x) {} toast('Algo falló con la cámara (' + String((e && e.message) || e).slice(0, 80) + '). Tocá Emitir de nuevo.', 'error'); cerrar(null); }
   });
 }
@@ -6974,7 +6984,7 @@ function autorizar(accion, resumen, forzar, extra) {
 }
 // 1) La cámara mira quién está en la caja. La comparación la hace la base (pos_autorizacion_cara): si es alguien con rango, crea la autorización ya aceptada.
 // Devuelve true si el pedido terminó (autorizado o cancelado) y false si hay que seguir por los otros caminos.
-async function autCara() {
+async function autCara(deNuevo) {   // deNuevo = tocaron «Mirar a la cámara»: se mira otra vez de verdad
   const A = AUT; let eq = []; try { eq = await caraEquipo(); } catch (e) {}
   if (AUT !== A || A.fin) return true;
   A.camMsg = ''; A.camHay = eq.some(e => e.cara) && !!navigator.mediaDevices;
@@ -6982,38 +6992,41 @@ async function autCara() {
   const quien = A.accion === 'caja' ? 'un administrador' : AUT_SOLO_ENC.includes(A.accion) ? 'la encargada' : 'la encargada o la cajera';
   const probarA = async d => { let r = null; try { r = (await sb.rpc('pos_autorizacion_cara', { p_local: LOCAL, p_accion: A.accion, p_detalle: { resumen: A.resumen, pedido_por: PERFIL.nombre, pedido_por_email: PERFIL.email, ...(A.extra || {}) }, p_descriptor: d })).data; } catch (e) {}
     return r && (r.ok || r.motivo === 'sin_rango' || r.motivo === 'tope') ? r : null; };
-  let r = CARA.ult && Date.now() - CARA.ult.at < 90000 ? await probarA(CARA.ult.d) : null;   // recién se reconoció a alguien (quién emite, u otra autorización): no hace falta mirar de nuevo
-  if (!r) r = await caraOculta(probarA, 7000, () => AUT === A && !A.fin);
+  let r = !deNuevo && CARA.ult && Date.now() - CARA.ult.at < 90000 ? await probarA(CARA.ult.d) : null;   // recién se reconoció a alguien (quién emite, u otra autorización): no hace falta mirar de nuevo
+  // (JP 31-dic: «el botón de mirar cámara no funciona») al tocarlo se reusaba la última cara leída (la de la vendedora) y contestaba lo mismo sin abrir la cámara.
+  // Ahora mira de nuevo 10 s y, si ve a alguien sin rango, sigue mirando hasta que aparezca quien puede autorizar.
+  if (!r && deNuevo) { let sin = null; r = await caraOculta(async d => { const x = await probarA(d); if (x && !x.ok) { sin = x; await _esp(500); return null; } return x; }, 10000, () => AUT === A && !A.fin); if (!r) r = sin; }
+  else if (!r) r = await caraOculta(probarA, 7000, () => AUT === A && !A.fin);
   if (AUT !== A || A.fin) return true;
   if (r && r.ok) { toast('Autorizado por ' + pila(r.autorizadora), 'success'); autFin(r.id); return true; }
-  if (r && r.motivo === 'sin_rango') A.camMsg = pila(r.nombre) + ': esto lo autoriza ' + quien + '.';
+  if (r && r.motivo === 'sin_rango') A.camMsg = pila(r.nombre).split(' ')[0] + ': lo autoriza ' + quien;
   else if (r && r.motivo === 'tope') A.camMsg = pila(r.nombre) + ' autoriza descuentos hasta el ' + Number(r.tope) + '%: este es del ' + Number(A.extra.pct) + '%. Pedíselo a alguien con más rango.';
   else A.camMsg = CARA.falla === 'cam' ? caraPorQue() : 'La cámara no reconoció a nadie que pueda autorizar.';
   return false;
 }
 // por qué no abrió la cámara, en palabras (el motivo técnico va entre paréntesis para poder diagnosticarlo)
 function caraPorQue() { const e = String(CARA.err || '');
-  if (e === 'tarda') return 'La cámara tardó demasiado en abrir. Tocá «Mirar a la cámara» para probar de nuevo.';
+  if (e === 'tarda') return 'La cámara tardó demasiado en abrir. Tocá la moneda «Cámara» para probar de nuevo.';
   if (/NotAllowed|Permission/i.test(e)) return 'Chrome tiene la cámara bloqueada para el POS: tocá el candado de la barra de direcciones → Cámara → Permitir, y recargá.';
   if (/NotFound|DevicesNotFound/i.test(e)) return 'Esta compu no tiene una cámara conectada.';
-  if (/NotReadable|in use|Could not start|Abort/i.test(e)) return 'La cámara está ocupada por otro programa y no la soltó. Tocá «Mirar a la cámara» para probar de nuevo.';
-  if (/reconocimiento|Failed to fetch|load/i.test(e)) return 'No pude bajar el reconocimiento de caras (revisá internet). Tocá «Mirar a la cámara» para probar de nuevo.';
+  if (/NotReadable|in use|Could not start|Abort/i.test(e)) return 'La cámara está ocupada por otro programa y no la soltó. Tocá la moneda «Cámara» para probar de nuevo.';
+  if (/reconocimiento|Failed to fetch|load/i.test(e)) return 'No pude bajar el reconocimiento de caras (revisá internet). Tocá la moneda «Cámara» para probar de nuevo.';
   return 'No pude usar la cámara de esta compu' + (e ? ' (' + e.slice(0, 80) + ')' : '') + '.'; }
 async function autCamOtra() {
   if (!AUT || AUT.id || AUT.mirando) return; const A = AUT; A.mirando = true;
-  const fin = await autCara(); A.mirando = false;
+  const fin = await autCara(true); A.mirando = false;
   if (!fin && AUT === A && !A.id) autLista(A.camMsg);
 }
 function autSinPush(empId) { if (!AUT) return; const p = AUT.lista.find(x => x.empleado_id === empId); if (!p) return;
-  autLista(pila(p.nombre) + ' no tiene los avisos activados en el celu: que mire a la cámara o ponga su usuario y clave acá abajo.'); }
+  autLista(pila(p.nombre) + ' no tiene los avisos en el celu: que use la cámara o la clave.'); }
 function autVentana() {
     const accion = AUT.accion, resumen = AUT.resumen;
-    modal(`<div class="m-head"><h3>Pedir autorización</h3><span class="spacer"></span><button class="btn ico" onclick="autCancelar()" aria-label="Cerrar">${_i('x')}</button></div>
-      <div class="mini">${esc(resumen)}</div>
-      <div class="aut-caja" id="aut-caja"><div class="mini"><span class="spin"></span>Buscando…</div></div>
-      <div class="aut-clave"><input id="aut-mail" type="email" data-adorno-superior placeholder="Usuario (mail)" autocomplete="off"><input id="aut-pass" type="password" data-adorno-superior placeholder="Clave" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();autClave()}"><input id="aut-cod" type="text" inputmode="numeric" maxlength="6" placeholder="Código del celular" autocomplete="one-time-code" style="display:none;flex:0 0 170px" onkeydown="if(event.key==='Enter'){event.preventDefault();autClave()}"></div>
-      <div class="mini" id="aut-cod-txt" style="display:none;margin-top:6px">Esta cuenta tiene el código del celular: escribí los 6 números que muestra ahora la app de autenticación.</div>
-      <div class="m-foot"><span class="spacer"></span><button class="btn" onclick="autCancelar()">Cancelar</button><button class="btn primary" id="aut-btn" onclick="autClave()">Autorizar con clave</button></div>`);
+    // (JP 31-dic-2026) ventana compacta: título, detalle, aviso y Cancelar en un renglón; Cámara y Clave como monedas; las personas con su cara en moneda
+    modal(`<div class="au-top"><h3>Pedir autorización</h3><span class="mini" title="${esc(resumen)}">${esc(resumen)}</span><span class="au-msg" id="aut-msg" style="display:none"></span><span class="spacer"></span><button class="btn" onclick="autCancelar()">Cancelar</button></div>
+      <div class="au-dos"><div class="au-izq" id="aut-izq"></div><div class="aut-caja" id="aut-caja"><div class="mini"><span class="spin"></span>Buscando…</div></div></div>
+      <div class="aut-clave" id="aut-clave" style="display:none"><input id="aut-mail" type="email" data-adorno-superior placeholder="Usuario (mail)" autocomplete="off"><input id="aut-pass" type="password" data-adorno-superior placeholder="Clave" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();autClave()}"><input id="aut-cod" type="text" inputmode="numeric" maxlength="6" placeholder="Código del celular" autocomplete="one-time-code" style="display:none;flex:0 0 170px" onkeydown="if(event.key==='Enter'){event.preventDefault();autClave()}"><button class="btn primary" id="aut-btn" onclick="autClave()">Autorizar</button></div>
+      <div class="mini" id="aut-cod-txt" style="display:none;margin-top:6px">Esta cuenta tiene el código del celular: escribí los 6 números que muestra ahora la app de autenticación.</div>`, 'aut');
+    autIzq(); if (!CARA.equipo) caraEquipo().then(() => { if (AUT && !AUT.fin && !AUT.id && AUT.lista.length) autLista(AUT.msg); }).catch(() => {});
     sb.rpc('pos_presentes_aut', { p_local: LOCAL, p_accion: accion, p_pct: AUT.extra && AUT.extra.pct != null ? AUT.extra.pct : null }).then(({ data, error }) => { if (!AUT || AUT.fin) return; if (error) { toast(error.message, 'error'); } AUT.lista = data || []; autLista(AUT.camMsg); });   // los movimientos de stock los autoriza solo la encargada (o un admin)
 }
 function autFin(v) { if (!AUT || AUT.fin) return; AUT.fin = true; clearInterval(AUT.poll); caraCamOff(); const r = AUT.resolve; AUT = null; cerrarModal(); r(v); }
@@ -7022,16 +7035,23 @@ function autPersona(p, lista) {
   const ape = n => String(n || '').includes(',') ? tit(String(n).split(',')[0]) : pila(n);   // «BENITEZ, ROMINA SOLANGE» → «Benitez»
   const pn = ape(p.nombre), rep = lista.filter(x => ape(x.nombre) === pn).length > 1, nom = rep ? pn + ' ' + pila(p.nombre).slice(0, 1) + '.' : pn;
   const donde = p.fuente === 'reloj' ? 'En el local · fichó ' + p.hora : p.fuente === 'turno' ? 'En el local · turno desde ' + p.hora : 'Fuera del local: puede autorizar desde donde esté';
-  if (!p.push) return `<button class="aut-pil sin" title="No tiene los avisos activados en el celu: con la cámara o con su usuario y clave" onclick="autSinPush(${p.empleado_id})"><span class="ap-n">${esc(nom)}</span><span class="ap-s">sin avisos</span></button>`;
-  return `<button class="aut-pil${p.presente ? ' esta' : ''}" title="${esc(donde)}" onclick="autPedir(${p.empleado_id})"><span class="ap-n">${esc(nom)}</span></button>`;
+  const e = (CARA.equipo || []).find(x => x.empleado_id === p.empleado_id) || {};
+  const m = qeMoneda({ empleado_id: p.empleado_id, nombre: p.nombre, foto: e.foto }, lista, p.push ? `autPedir(${p.empleado_id})` : `autSinPush(${p.empleado_id})`, p.push ? (p.presente ? 'en el local' : '') : 'sin avisos');
+  return m.replace('class="qe-mon"', `class="qe-mon au${p.push ? (p.presente ? ' esta' : '') : ' sin'}"`).replace(/title="[^"]*"/, `title="${esc(p.push ? donde : 'No tiene los avisos activados en el celu: con la cámara o con su usuario y clave')}"`);
 }
+const AUT_ICO = { cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  llave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m16 7 3 3"/><path d="m13.5 9.5 2 2"/></svg>' };
+function autIzq() { const z = document.getElementById('aut-izq'); if (!z || !AUT) return;
+  z.innerHTML = (AUT.camHay && !verComo() ? `<button type="button" class="qe-mon accion" onclick="autCamOtra()" title="Mirar a la cámara"><span class="qe-cara">${AUT_ICO.cam}</span><span class="qe-nom">Cámara</span></button>` : '')
+    + `<button type="button" class="qe-mon accion clave" onclick="autClaveVer()" title="Autorizar con usuario y clave"><span class="qe-cara">${AUT_ICO.llave}</span><span class="qe-nom">Clave</span></button>`; }
+function autClaveVer(abrir) { const c = document.getElementById('aut-clave'); if (!c) return; const ver = abrir || c.style.display === 'none'; c.style.display = ver ? '' : 'none'; if (ver) document.getElementById('aut-mail').focus(); }
+function autMsg(msg) { if (AUT) AUT.msg = msg || ''; const m = document.getElementById('aut-msg'); if (!m) return; m.textContent = msg || ''; m.style.display = msg ? '' : 'none'; }
 function autLista(msg) {
   if (!AUT) return; const caja = document.getElementById('aut-caja'); if (!caja) return;
   const orden = AUT.lista.filter(p => p.presente).concat(AUT.lista.filter(p => !p.presente));
-  caja.className = 'aut-caja';
-  caja.innerHTML = (msg ? `<div class="mini" style="color:var(--red);margin-bottom:6px">${esc(msg)}</div>` : '')
-    + (orden.length ? `<div class="aut-pils">${orden.map(p => autPersona(p, orden)).join('')}</div>` : '<div class="mini">No hay a quién pedirle al celu: autorizá con la clave.</div>')
-    + (AUT.camHay && !verComo() ? `<div class="aut-pils" style="margin-top:8px"><button class="aut-pil cam" onclick="autCamOtra()">Mirar a la cámara</button></div>` : '');
+  caja.className = 'aut-caja'; autMsg(msg); autIzq();
+  caja.innerHTML = orden.length ? `<div class="qe-monedas">${orden.map(p => autPersona(p, orden)).join('')}</div>` : '<div class="mini">No hay a quién pedirle al celu: usá la clave.</div>';
+  if (!orden.length) autClaveVer(true);
 }
 async function autPedir(empId) {
   if (verComo()) { const q = (AUT && AUT.lista || []).find(x => x.empleado_id === empId); toast('Modo «Ver como»: acá se le mandaría el pedido al celu' + (q ? ' de ' + pila(q.nombre) : '') + '. No se manda nada.', 'success'); return; }
@@ -7039,14 +7059,14 @@ async function autPedir(empId) {
   const { data, error } = await sb.rpc('pos_autorizacion_pedir', { p_local: LOCAL, p_accion: AUT.accion, p_detalle: { resumen: AUT.resumen, pedido_por: PERFIL.nombre, pedido_por_email: PERFIL.email, ...(AUT.extra || {}) }, p_empleado_id: empId });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return; }
   if (!AUT) return; AUT.id = data.id; AUT.desde = Date.now();
-  const caja = document.getElementById('aut-caja'); caja.className = 'aut-caja';
+  const caja = document.getElementById('aut-caja'); caja.className = 'aut-caja'; autMsg('');
   const pinta = () => { const seg = Math.round((Date.now() - AUT.desde) / 1000); caja.innerHTML = `<b>Le avisamos a ${esc(pila(p.nombre))} al celu</b><div class="mini"><span class="spin"></span>Esperando que acepte… ${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</div><div class="mini" style="margin-top:6px"><a href="#" onclick="autOtra();return false">Pedirle a otra persona</a></div>`; };
   pinta();
   clearInterval(AUT.poll);
   AUT.poll = setInterval(async () => {
     if (!AUT || AUT.id !== data.id) return;
     pinta();
-    if (Date.now() - AUT.desde > 180000) { clearInterval(AUT.poll); sb.rpc('pos_autorizacion_cancelar', { p_id: data.id }); AUT.id = null; autLista('Nadie respondió en 3 minutos. Probá de nuevo o usá la clave.'); return; }
+    if (Date.now() - AUT.desde > 180000) { clearInterval(AUT.poll); sb.rpc('pos_autorizacion_cancelar', { p_id: data.id }); AUT.id = null; autLista('Nadie respondió en 3 minutos.'); return; }
     const { data: r } = await sb.from('pos_autorizaciones').select('estado,autorizadora_nombre').eq('id', data.id).maybeSingle();
     if (!r || !AUT || AUT.id !== data.id) return;
     if (r.estado === 'aceptada') { toast('Autorizó ' + pila(r.autorizadora_nombre) + ' desde el celu', 'success'); autFin(data.id); }
@@ -8020,7 +8040,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=330"></script>
+<script src="manual.js?v=331"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
