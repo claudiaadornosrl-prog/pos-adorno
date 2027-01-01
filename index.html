@@ -6888,7 +6888,9 @@ function quienAtendio(emId) {
   });
 }
 async function caraProbar() { const r = await quienEmite(true); if (!r) return; const e = (CARA.equipo || []).find(x => x.empleado_id === r.id); toast(r.modo === 'cara' ? 'La cámara reconoció a ' + pila(e ? e.nombre : '') : 'Elegido a mano: ' + pila(e ? e.nombre : ''), 'success'); }
-async function emitir(esNC) {
+let AUT_COMBO = null;   // (JP 1-ene-2027) una sola autorización por venta: mientras corre Emitir, cubre varias acciones
+async function emitir(esNC) { try { return await emitir0(esNC); } finally { AUT_COMBO = null; } }
+async function emitir0(esNC) {
   if (!esNC) { const f = cobroFaltan(); if (f.length) { if (!f[0].dataset.buscando) { toast('Primero verifico ' + COBRO_V[f[0].dataset.m] + ' en Mercado Pago: cuando aparece, se emite sola', 'success'); cobroVerificar(f[0]); } return; } }
   if (T.cliente && T.cliente.nuevo && document.getElementById('v-nom').value.trim()) await nomGuardar();
   if (!clienteListo()) return;
@@ -6921,6 +6923,31 @@ async function emitir(esNC) {
   let atendio;
   if (ventaAt && qe.atendio !== undefined) atendio = qe.atendio || undefined;   // 'nadie' = por su cuenta
   else if (ventaAt) { const qa = await quienAtendio(qe.id || PERFIL.empleado_id || null); if (!qa) { btn.disabled = false; return; } atendio = qa.id || undefined; }
+  // (JP 1-ene-2027: «que no me pida 2 veces») UNA sola autorización por venta. Se junta todo lo que esta venta va a pedir (mismas condiciones que los
+  // bloques de abajo); si son 2 o más, se pide una vez con detalle.cubre y la base exige que quien autoriza pueda TODO (y que su tope de descuento alcance).
+  // Con 0 o 1 queda como siempre. Si acá faltara algo, el bloque de abajo lo pide aparte: nunca se saltea una autorización.
+  { const N = [], cliT = T.cliente ? ' · ' + tit(T.cliente.nombre) : '', pide = (a, fz) => { const e = hubE(a); return e !== 'o' && (e !== 'h' || !!fz); };
+    let pctC = null, tcliC = null, pasaC = false, firmaX = '';
+    if (!esNC && cobroAplica() && [...document.querySelectorAll('#v-pagos .medio')].some(r => (COBRO_V[r.dataset.m] && r.dataset.sinverif && !r.dataset.mov && !r.dataset.mp) || (r.dataset.m === 'mp_point' && !r.dataset.mp && r2(num(r.querySelector('.imp').value)) > 0)) && pide('cobro', !PERFIL.empleado_id)) N.push(['cobro', 'Sin verificar el cobro en Mercado Pago']);
+    { const a = esNC || esMod ? 'nc' : T.tipo === 'RE' ? 're' : (T.tipo === 'MA' && !T.gift) ? 'ma' : null;
+      if (a && pide(a)) N.push([a, esMod ? 'Modificar la factura' : esNC ? 'Nota de crédito ' + (T.letra === 'X' ? 'manual' : T.letra) : T.tipo === 'RE' ? 'Remito' : 'Comprobante X']); }
+    { const env = T.items.find(x => x.sku === ENVIO_SKU && x.precio_unit > 0);
+      if (env && !esNC && !esMod && !(T.envioAut && T.envioAutP === env.precio_unit) && !T.presu_id && !T.remito && pide('envio')) N.push(['envio', 'Precio del envío ' + plata(env.precio_unit)]); }
+    if (!esNC && !esMod && LOCAL !== 'oficina') { const camb = T.items.filter(x => !x.fijo && vLista(x) > 0 && r2(x.precio_unit) !== vLista(x));
+      const deOrigen = (T.presu_id || T.remito || T.sena_usar) && !camb.some(x => x.pxE), A = T.precioAut;
+      if (camb.length && !deOrigen && !(A && Date.now() - A.at < 8 * 60000 && camb.every(x => A.ok[x.sku] === r2(x.precio_unit))) && pide('precio')) { N.push(['precio', 'Cambiar precio ' + camb.map(x => x.sku + ' ' + plata(vLista(x)) + ' → ' + plata(x.precio_unit)).join(', ')]); firmaX = camb.map(x => x.sku + ':' + r2(x.precio_unit)).join('|'); } }
+    if (!esNC && !esMod && LOCAL !== 'oficina') { const dl = r2(T.items.reduce((a, x) => a + (x.fijo || x.promo ? 0 : r2(x.cantidad * x.precio_unit) - r2(lineaBruta(x))), 0)), dg = r2(t.desc || 0);
+      if ((dl > 0 || dg > 0) && !((T.presu_id || T.remito) && !T.dtoE)) { const pct = dtoMaxPct(t); let fz = false;
+        if (hubE('descuento') === 'h') { try { const { data: tope } = await sb.rpc('pos_mi_tope', { p_accion: 'descuento' }); fz = tope != null && pct > Number(tope) + 0.01; } catch (e) {} }
+        await topeAlDia(); const tcli = topeCli(); if (tcli != null && pct > tcli + 0.005) { fz = true; pasaC = true; tcliC = tcli; }
+        if (pide('descuento', fz)) { N.push(['descuento', 'Descuento del ' + pct + '% (' + plata(r2(dl + dg)) + ')']); pctC = pct; } } }
+    if (!esNC && !['PR', 'RE'].includes(T.tipo) && !(T.tipo === 'MA' && !T.gift) && pagos.some(p => (p.medio === 'efectivo' || p.medio === 'efectivo_usd') && p.importe > 0) && pide('efectivo')) N.push(['efectivo', 'Cobrar en efectivo']);
+    if (N.length >= 2) { const cubre = N.map(x => x[0]), firma = JSON.stringify([cubre, pctC, t.tot, firmaX, LOCAL]);
+      if (T.combo && T.combo.firma === firma && Date.now() - T.combo.at < 8 * 60000) AUT_COMBO = T.combo;   // misma venta, ya autorizada hace un rato (p. ej. falló la emisión): no se pide de nuevo
+      else { const orden = ['precio', 'descuento', 'nc', 'ma', 're', 'cobro', 'envio', 'efectivo'], prim = orden.find(a => cubre.includes(a)) || cubre[0];
+        const aid = await autorizar(prim, N.map(x => x[1]).join(' + ') + ' · total ' + plata(t.full != null ? t.full : t.tot) + cliT + (pasaC ? ' · PASA el tope de la clienta (' + pctTxt(tcliC) + ' %)' : ''), true, { cubre, ...(pctC != null ? { pct: pctC } : {}), ...(pasaC ? { tope_cliente: tcliC } : {}) });
+        if (!aid) { btn.disabled = false; return; }
+        T.combo = { id: aid, cubre, firma, at: Date.now() }; AUT_COMBO = T.combo; } } }
   let cobroAut;   // cobros de Mercado Pago que no se pudieron verificar: con autorización
   if (!esNC && cobroAplica() && [...document.querySelectorAll('#v-pagos .medio')].some(r => (COBRO_V[r.dataset.m] && r.dataset.sinverif && !r.dataset.mov && !r.dataset.mp) || (r.dataset.m === 'mp_point' && !r.dataset.mp && r2(num(r.querySelector('.imp').value)) > 0))) {
     const aid = await autorizar('cobro', 'Emitir sin verificar el cobro en Mercado Pago · ' + plata(t.tot) + (T.cliente ? ' · ' + tit(T.cliente.nombre) : ''), !PERFIL.empleado_id); if (aid === null) { btn.disabled = false; return; } cobroAut = aid || undefined; }   // quién está en la caja (cámara o a mano)
@@ -7056,6 +7083,7 @@ function dtoMaxPct(t) {
   return Math.round(its.reduce((m, x) => Math.max(m, 100 - (100 - lp(x)) * (100 - gp) / 100), 0) * 100) / 100;
 }
 function autorizar(accion, resumen, forzar, extra) {
+  if (AUT_COMBO && AUT_COMBO.cubre.includes(accion)) return Promise.resolve(AUT_COMBO.id);   // ya lo autorizó la misma persona, en el mismo pedido
   { const e = hubE(accion); if (e === 'o') { toast('Tu perfil no tiene habilitado esto. Los permisos se manejan en el Hub → Permisos.', 'error'); return Promise.resolve(null); }
     if (e === 'h' && !forzar) return Promise.resolve(0); }   // 0 = no hace falta: su perfil lo tiene habilitado
   return new Promise(async resolve => {
@@ -7110,7 +7138,7 @@ function autVentana() {
       <div class="aut-clave" id="aut-clave" style="display:none"><input id="aut-mail" type="email" data-adorno-superior placeholder="Usuario (mail)" autocomplete="off"><input id="aut-pass" type="password" data-adorno-superior placeholder="Clave" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();autClave()}"><input id="aut-cod" type="text" inputmode="numeric" maxlength="6" placeholder="Código del celular" autocomplete="one-time-code" style="display:none;flex:0 0 170px" onkeydown="if(event.key==='Enter'){event.preventDefault();autClave()}"><button class="btn primary" id="aut-btn" onclick="autClave()">Autorizar</button></div>
       <div class="mini" id="aut-cod-txt" style="display:none;margin-top:6px">Esta cuenta tiene el código del celular: escribí los 6 números que muestra ahora la app de autenticación.</div>`, 'aut');
     autIzq(); if (!CARA.equipo) caraEquipo().then(() => { if (AUT && !AUT.fin && !AUT.id && AUT.lista.length) autLista(AUT.msg); }).catch(() => {});
-    sb.rpc('pos_presentes_aut', { p_local: LOCAL, p_accion: accion, p_pct: AUT.extra && AUT.extra.pct != null ? AUT.extra.pct : null }).then(({ data, error }) => { if (!AUT || AUT.fin) return; if (error) { toast(error.message, 'error'); } AUT.lista = data || []; autLista(AUT.camMsg); });   // los movimientos de stock los autoriza solo la encargada (o un admin)
+    sb.rpc('pos_presentes_aut', { p_local: LOCAL, p_accion: accion, p_pct: AUT.extra && AUT.extra.pct != null ? AUT.extra.pct : null, ...(AUT.extra && AUT.extra.cubre ? { p_cubre: AUT.extra.cubre } : {}) }).then(({ data, error }) => { if (!AUT || AUT.fin) return; if (error) { toast(error.message, 'error'); } AUT.lista = data || []; autLista(AUT.camMsg); });   // los movimientos de stock los autoriza solo la encargada (o un admin)
 }
 function autFin(v) { if (!AUT || AUT.fin) return; AUT.fin = true; clearInterval(AUT.poll); caraCamOff(); const r = AUT.resolve; AUT = null; cerrarModal(); r(v); }
 function autCancelar() { if (AUT && AUT.id) sb.rpc('pos_autorizacion_cancelar', { p_id: AUT.id }); autFin(null); }
@@ -8136,7 +8164,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=340"></script>
+<script src="manual.js?v=341"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
