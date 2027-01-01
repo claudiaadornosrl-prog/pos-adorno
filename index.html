@@ -4142,7 +4142,7 @@ async function rmFacturar(id) {
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: false } : { nombre: x.c.cliente_nombre, cond_iva: 'CF', facturar_a_nombre: false };
   vTipo('FC', T.cliente && T.cliente.cond_iva !== 'CF' ? LETRA_COND[T.cliente.cond_iva] : 'B');
   vRemitoUsar({ id: x.c.id, numero: fmtNum(x.c.punto_venta, x.c.numero), items: x.det.map(d => ({ sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0 })) });
-  dSet(Number(x.c.descuento_pct) || 0); vRender();
+  dSet(Number(x.c.descuento_pct) || 0, x.c); vRender();
 }
 // ═══ Gift card ═══
 // "gift" en el buscador → un renglón fijo "Gift card" con el importe y abajo el cuadro: para quién, de parte de quién, mail o
@@ -4197,7 +4197,7 @@ function vPreviewDatos() {
   const c = { preview: true, local: LOCAL, tipo: T.tipo, letra: T.letra, punto_venta: (PV.find(p => p.local === (T.letra === 'E' ? 'oficina' : LOCAL) && p.tipo === (T.letra === 'X' ? 'manual' : T.letra === 'E' ? 'expo' : 'fiscal')) || {}).punto_venta || 0, numero: 0,
     fecha: hoy.toISOString().slice(0, 10), hora: hoy.toTimeString().slice(0, 5), vendedora_nombre: PERFIL && PERFIL.nombre, estado: 'emitido', obs: document.getElementById('v-obs').value.trim() || null, relacionado_id: T.nc_de,
     cliente_nombre: T.cliente ? T.cliente.nombre : 'Consumidor Final', cliente_doc_tipo: T.cliente && T.cliente.doc_tipo, cliente_doc: T.cliente && T.cliente.doc, cliente_cond_iva: T.cliente ? T.cliente.cond_iva : 'CF',
-    subtotal: t.sub, descuento_pct: t.imp == null ? t.pct : r2(t.pct), descuento_monto: t.desc, total: t.tot, neto: A || T.letra === 'B' ? r2(t.tot / 1.21) : t.tot, iva: A || T.letra === 'B' ? r2(t.tot - t.tot / 1.21) : 0, cae_estado: T.letra === 'X' ? 'no_aplica' : 'preview' };
+    subtotal: t.sub, descuento_pct: r2(t.pct), descuento_monto: t.desc, total: t.tot, neto: A || T.letra === 'B' ? r2(t.tot / 1.21) : t.tot, iva: A || T.letra === 'B' ? r2(t.tot - t.tot / 1.21) : 0, cae_estado: T.letra === 'X' ? 'no_aplica' : 'preview' };
   if (T.sena_usar) { c.sena_monto = t.sena; }
   if (T.letra === 'E' && T.cliente) { const f = T.cliente.ficha || T.cliente; c.cliente_domicilio = [f.direccion, f.localidad, f.provincia].filter(Boolean).join(', ') || null; }
   if (T.tipo === 'RE') {   // (JP 19-nov) remito R: lo del formulario, para la hoja
@@ -4655,7 +4655,9 @@ function dAgregar() {
 function dQuitar(btn) { btn.closest('.dsc').remove(); vRender(); }
 // "10%" = porcentaje; "1000" o "$ 1.000" = pesos (igual que la casilla Dto del renglón)
 function dVal(inp) { T.dtoE = true; const row = inp.closest('.dsc'); const txt = inp.value.trim(); row.dataset.modo = txt.endsWith('%') ? 'pct' : 'imp'; row.dataset.v = String(Math.max(0, num(txt))); vRender(); }
-function dSet(pct) { dMontar(); const row = document.querySelector('#v-descs .dsc'); row.dataset.modo = 'pct'; row.dataset.v = String(pct || 0); vRender(); }
+// c = el comprobante de origen: si su descuento fue en pesos, el % guardado (2 decimales) no lo reproduce al centavo -> se usa el % exacto
+function dSet(pct, c) { if (c && pct > 0 && pct === (Number(c.descuento_pct) || 0)) { const m = Number(c.descuento_monto) || 0, sub = Number(c.subtotal) || 0; if (m > 0 && sub > 0 && Math.abs(r2(sub * pct / 100) - m) > 0.004) pct = m / sub * 100; }
+  dMontar(); const row = document.querySelector('#v-descs .dsc'); row.dataset.modo = 'pct'; row.dataset.v = String(pct || 0); vRender(); }
 // unidades del ticket (sin señas, gift cards ni conceptos): u = las que se lleva · c = las que trae para cambiar · r = renglones
 function vArts() { let u = 0, c = 0, r = 0; for (const it of T.items) { if (it.fijo) continue; const q = Number(it.cantidad) || 0; if (q > 0) { u += q; r++; } else if (q < 0) c -= q; } return { u: r2(u), c: r2(c), r }; }
 const _nArt = n => String(n).replace('.', ',') + (n === 1 ? ' artículo' : ' artículos');
@@ -4672,7 +4674,7 @@ function vTotales() {
   let base = el; const filas = [];
   for (const row of document.querySelectorAll('#v-descs .dsc')) {
     let d;
-    const v = num(row.dataset.v);
+    const v = Number(row.dataset.v) || 0;
     if (row.dataset.modo === 'imp') d = Math.min(base, Math.max(0, r2(v)));
     else d = r2(base * Math.min(100, Math.max(0, v)) / 100);
     filas.push({ row, d, base }); base = r2(base - d);
@@ -4684,7 +4686,7 @@ function vTotales() {
   const esM = !!T.modif && T.tipo === 'FC', full = base, ya = esM ? Math.min(base, T.modif.cobrado) : 0, dev = esM ? Math.max(0, r2(T.modif.cobrado - base)) : 0; base = r2(base - ya);
   // un solo renglón en % → se manda el %, como siempre; si hay importes o varios renglones → importe exacto
   const soloPct = !conPromo && filas.length === 1 && filas[0].row.dataset.modo === 'pct';   // con promos viaja en pesos: no es sobre todo el ticket
-  return { sub, el, desc, tot: base, full, ya, dev, sena, pct: soloPct ? Math.min(100, num(filas[0].row.dataset.v)) : (sub ? desc / sub * 100 : 0), imp: soloPct && !pts ? null : desc, filas, pts, ptsImp, ptsMax, ptsResto };   // con puntos el descuento viaja siempre en pesos (la base suma los dos)
+  return { sub, el, desc, tot: base, full, ya, dev, sena, pct: soloPct ? Math.min(100, Number(filas[0].row.dataset.v) || 0) : (sub ? desc / sub * 100 : 0), imp: soloPct && !pts ? null : desc, filas, pts, ptsImp, ptsMax, ptsResto };   // con puntos el descuento viaja siempre en pesos (la base suma los dos)
 }
 function vRender() {
   const box = document.getElementById('v-renglones');
@@ -4704,7 +4706,7 @@ function vRender() {
   { const f = document.getElementById('v-promo-fila'), gs = [];
     for (const i of T.items) { if (!i.promo) continue; const c = Number(i.cantidad) < 0; let g = gs.find(x => x.id === i.promo.id && x.c === c); if (!g) gs.push(g = { id: i.promo.id, nombre: i.promo.nombre, u: 0, d: 0, c }); g.u = r2(g.u + Number(i.cantidad)); g.d = r2(g.d + r2(i.cantidad * i.precio_unit) - r2(lineaBruta(i))); }
     f.style.display = gs.length ? '' : 'none';
-    if (gs.length) { const dg = [...document.querySelectorAll('#v-descs .dsc')].some(r => num(r.dataset.v) > 0);
+    if (gs.length) { const dg = [...document.querySelectorAll('#v-descs .dsc')].some(r => Number(r.dataset.v) > 0);
       f.innerHTML = `<div class="pr-det"><div class="pr-det-h">${PROMO_IC}<b>Promociones aplicadas</b></div>${gs.map(g => `<div class="pr-det-f"><span>${esc(g.nombre)} <span class="mini">· ${String(Math.abs(g.u)).replace('.', ',')} ${Math.abs(g.u) === 1 ? 'artículo' : 'artículos'}${g.c ? ' de cambio' : ''}</span></span><b${g.c ? ' title="Lo que trae para cambiar se le reconoce al precio de la promoción"' : ''}>${g.c ? '+' : '-'} ${plata(Math.abs(g.d))}</b></div>`).join('')}${gs.length > 1 ? `<div class="pr-det-f tot"><span>${gs.some(g => g.c) ? 'Neto de promociones' : 'Ahorro total'}</span><b>${prAho < 0 ? '+' : '-'} ${plata(Math.abs(prAho))}</b></div>` : ''}${dg && T.items.some(prSinDto) ? `<div class="mini">${t.el > 0 ? 'El descuento general va sobre ' + plata(t.el) + ': no incluye ' : 'No lleva descuento general: '}${esc(gs.filter(g => T.items.some(i => prSinDto(i) && i.promo.id === g.id)).map(g => '«' + g.nombre + '»').join(', '))}</div>` : ''}</div>`; } }
   { const f = document.getElementById('v-re-fila'); f.style.display = T.remito ? '' : 'none'; if (T.remito) f.innerHTML = `<span>Sobre el remito ${esc(T.remito.numero)} · la mercadería ya salió <button class="btn ico chico" onclick="vRemitoNoUsar()" title="Facturar sin el remito" aria-label="Sacar el remito">${_i('x')}</button></span><span class="mini">no descuenta stock</span>`; }
   { const f = document.getElementById('v-mod-fila'), g = document.getElementById('v-mod-dev'), on = !!T.modif && T.tipo === 'FC'; document.getElementById('v-total-lb').textContent = on ? 'A COBRAR' : 'TOTAL'; f.style.display = on ? '' : 'none'; g.style.display = on && t.dev > 0 ? '' : 'none';
@@ -4712,8 +4714,8 @@ function vRender() {
       if (t.dev > 0) g.innerHTML = `<span>El total bajó: se le devuelve al cliente en efectivo</span><b class="dto-imp">${plata(t.dev)}</b>`; } }
   ptsFila(t); topeFila(t); fceFila(t); eFila();
   { const f = document.getElementById('v-sena-fila'); f.style.display = T.sena_usar ? '' : 'none'; if (T.sena_usar) f.innerHTML = `<span>Seña a cuenta · Factura ${esc(T.sena_usar.letra)} ${esc(T.sena_usar.factura)} <button class="btn ico chico" onclick="vSenaNoUsar()" title="No usar la seña en este ticket" aria-label="No usar">${_i('x')}</button></span><b class="dto-imp">- ${plata(t.sena)}</b>`; }
-  for (const f of t.filas) { const e = f.row.querySelector('.dval'); const v = num(f.row.dataset.v);
-    if (document.activeElement !== e) e.value = !v ? '' : f.row.dataset.modo === 'imp' ? plata(v) : String(v).replace('.', ',') + '%';
+  for (const f of t.filas) { const e = f.row.querySelector('.dval'); const v = Number(f.row.dataset.v) || 0;
+    if (document.activeElement !== e) e.value = !v ? '' : f.row.dataset.modo === 'imp' ? plata(v) : String(r2(v)).replace('.', ',') + '%';
     const dm = f.row.querySelector('.dmonto'); dm.textContent = f.d ? '- ' + plata(f.d) : '$ 0'; dm.className = 'dmonto ' + (f.d ? (f.row.dataset.modo === 'imp' ? 'dto-imp' : 'dto-pct') : ''); }
   { const l = document.getElementById('v-dias-lb'), on = T.tipo === 'PR' || !!T.sena; if (on && l.style.display === 'none') document.getElementById('v-dias').value = ''; l.style.display = on ? '' : 'none'; diasHasta(); }
   { const a = vArts(); document.getElementById('v-arts-fila').style.display = (a.u || a.c) ? '' : 'none'; document.getElementById('v-arts').textContent = _nArt(a.u) + (a.c ? ' · ' + String(a.c).replace('.', ',') + ' de cambio' : ''); }
@@ -7830,7 +7832,7 @@ async function ncElegir(id) {
   T.items = x.det.filter(d => !noCom.includes(d.sku)).map(d => ({ sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), max: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: 1 }));
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_interno || x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: x.c.cliente_informado !== false } : null;
   T.sin_cliente = true;  // la NC lleva el mismo receptor que la factura
-  dSet(dtoRenglones(x) ? 0 : Number(x.c.descuento_pct) || 0);
+  dSet(dtoRenglones(x) ? 0 : Number(x.c.descuento_pct) || 0, x.c);
   document.getElementById('v-nc-q').value = ''; document.getElementById('v-nc-res').innerHTML = '';
   document.getElementById('v-nc-sel').innerHTML = `Devuelve <b>${TIPO_NOM[x.c.tipo]} ${x.c.letra} ${fmtNum(x.c.punto_venta, x.c.numero)}</b> del ${fechaAR(x.c.fecha)} por ${plata(x.c.total)}${devuelto ? ' (ya se devolvieron ' + plata(devuelto) + ')' : ''}. Sacá o bajá la cantidad de lo que no vuelve.${noCom.length ? ' <b>No se cargó ' + esc(noCom.join(', ')) + '</b>: no es comercializable y no se toma en devolución.' : ''}`;
   pLimpiar(); vRender();
@@ -7854,7 +7856,7 @@ async function prFacturar(id) {
   T.presu_id = id;
   T.cliente = (x.c.cliente_globalid || x.c.cliente_doc) ? { nombre: x.c.cliente_nombre, doc_tipo: x.c.cliente_doc_tipo, doc: x.c.cliente_doc, cond_iva: x.c.cliente_cond_iva, globalid: x.c.cliente_globalid, facturar_a_nombre: false } : null;
   if (T.cliente && T.cliente.cond_iva !== 'CF') vTipo('FC', LETRA_COND[T.cliente.cond_iva]);
-  dSet(dtoGenPct(x));
+  dSet(dtoGenPct(x), x.c);
   document.getElementById('v-obs').value = 'Según presupuesto ' + fmtNum(x.c.punto_venta, x.c.numero);
   vRender();
   if (venc) toast('El presupuesto venció el ' + hastaFecha(x.c.fecha, dias) + ': cargué los precios de hoy' + (cambio ? ' (' + cambio + (cambio === 1 ? ' artículo cambió' : ' artículos cambiaron') + ')' : ' (no cambiaron)') + '. Si corresponde respetarlos, corregí el precio a mano.', 'error');
@@ -7881,7 +7883,7 @@ async function modificarFC(x) {
   T.items = x.det.map(d => { const a = ARTS.find(z => z.sku === d.sku); return { sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_monto) > 0 ? 0 : Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: a ? Number(a.stock) + Math.max(0, Number(d.cantidad)) : 1 }; });
   T.cliente = (c.cliente_globalid || c.cliente_doc) ? { nombre: c.cliente_interno || c.cliente_nombre, doc_tipo: c.cliente_doc_tipo, doc: c.cliente_doc, cond_iva: c.cliente_cond_iva, globalid: c.cliente_globalid, facturar_a_nombre: c.cliente_informado !== false, celular: c.cliente_tel || null } : null; T.persona = null; perDeComp(c);
   T.sin_cliente = !T.cliente;
-  dSet(dtoRenglones(x) ? 0 : Number(c.descuento_pct) || 0);
+  dSet(dtoRenglones(x) ? 0 : Number(c.descuento_pct) || 0, c);
   document.getElementById('v-obs').value = c.obs || '';
   const pg = (x.pagos || []).map(p => ({ medio: p.medio, importe: Number(p.importe) }));
   T.modif = { id: c.id, nom, total: Number(c.total), cobrado: r2(pg.reduce((t, p) => t + p.importe, 0)), efectivo: r2(pg.filter(p => p.medio === 'efectivo').reduce((t, p) => t + p.importe, 0)), pagos: pg };
@@ -7906,7 +7908,7 @@ async function modificar(id) {
   switchTab('vender'); docLibre(); vVaciar(); vTipo(c.tipo, 'X');
   T.items = x.det.map(d => { const a = ARTS.find(z => z.sku === d.sku); return { sku: d.sku, descripcion: d.descripcion, cantidad: Number(d.cantidad), precio_unit: Number(d.precio_unit), descuento_pct: Number(d.descuento_pct), descuento_monto: Number(d.descuento_monto) || 0, stock: a ? Number(a.stock) : 1 }; });
   T.cliente = (c.cliente_globalid || c.cliente_doc) ? { nombre: c.cliente_interno || c.cliente_nombre, doc_tipo: c.cliente_doc_tipo, doc: c.cliente_doc, cond_iva: c.cliente_cond_iva, globalid: c.cliente_globalid, facturar_a_nombre: false } : null;
-  dSet(dtoGenPct(x));
+  dSet(dtoGenPct(x), x.c);
   document.getElementById('v-obs').value = c.obs || '';
   vRender(); cargarComprobantes();
   toast('Anulé el ' + nom + ' y lo dejé cargado en el ticket: cambiá lo que haga falta y emitilo' + (rojo ? ' (cargá de nuevo la forma de pago)' : ''), 'success');
