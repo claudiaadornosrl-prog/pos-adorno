@@ -2360,7 +2360,7 @@ function vBuscarDebounce() { clearTimeout(_vT); _vT = setTimeout(vBuscar, 250); 
 // (JP 2-ene-2027: «me tira mucho papel en blanco… que se ajuste al tamaño de cada comprobante») El navegador NO puede ajustar el largo:
 // el driver de la comandera solo tiene hojas de 210, 297 y 3.276 mm (viene en 3.276) y, si se le pide otro tamaño con @page, centra el
 // ticket en la hoja larga (v406, peor). El que sí pide el largo justo es el programa de impresión de la Server. Por eso, en los locales,
-// la FACTURA ya emitida se manda por ahí (tkServer → pos_ticket_pedir → el servicio arma el ticket y lo encola). Lo demás (vista previa
+// la FACTURA o NOTA DE CRÉDITO ya emitida y el papelito con QR se mandan por ahí (tkServer → pos_ticket_pedir → el servicio arma el ticket y lo encola). Lo demás (vista previa
 // antes de emitir, nota de crédito, papelito con QR) sigue por la ventana del navegador, con el ticket arriba de la hoja.
 async function tkPrint() {
   const a = document.getElementById('print-area');
@@ -2368,7 +2368,7 @@ async function tkPrint() {
   window.print();
 }
 async function tkServer(c) {
-  if (!c || !c.id || c.tipo !== 'FC' || c.letra === 'X' || LOCAL === 'oficina' || (window._tkVentana || {})[c.id]) return false;
+  if (!c || !c.id || (c.tipo !== 'FC' && c.tipo !== 'NC') || c.letra === 'X' || LOCAL === 'oficina' || (window._tkVentana || {})[c.id]) return false;   // la NC la habilita la base (pos_parametros.ticket_nc)
   try {
     const r = await sb.rpc('pos_ticket_pedir', { p_id: c.id, p_local: LOCAL });
     if (r.error || !r.data || !r.data.ok) return false;
@@ -2677,7 +2677,13 @@ function vAgregar(sku) {
   if (it && it.max && it.cantidad > it.max) { toast('No se puede devolver más de lo vendido (' + it.max + ')', 'error'); it.cantidad = it.max; }
   sonar('mas'); vRender(); vFicha(a.sku); document.getElementById('v-q').focus();
 }
-function vCant(i, d) { sonar(d > 0 ? 'mas' : 'menos'); const it = T.items[i]; it.cantidad = Math.max(0, r2(it.cantidad + d)); if (it.max && it.cantidad > it.max) it.cantidad = it.max; if (it.cantidad === 0) T.items.splice(i, 1); vRender(); }
+// (JP 2-ene-2027) En factura, presupuesto y nota de crédito el menos NO borra el renglón al llegar a 0: salta el 0 (1 → -1, -1 → 1) para marcar un cambio.
+// El renglón se saca con la X. Donde no hay negativos (seña, gift card, remito…) sigue como antes: en 0 se borra.
+function vCant(i, d) { sonar(d > 0 ? 'mas' : 'menos'); const it = T.items[i]; const neg = !it.fijo && (T.tipo === 'FC' || T.tipo === 'MA' || T.tipo === 'NC') && !T.sena && !T.gift; const antes = it.cantidad;
+  let n = r2(it.cantidad + d); if (neg) { if (n === 0) n = d < 0 ? -1 : 1; } else n = Math.max(0, n);
+  if (it.max && n > it.max) n = it.max; it.cantidad = n;
+  if (it.cantidad === 0) T.items.splice(i, 1); else if (n < 0 && antes >= 0 && it.max) toast('En una devolución la cantidad negativa quita stock: solo si el cliente se lleva ese artículo', 'error');
+  vRender(); }
 function vQuitar(i) { sonar('menos'); T.items.splice(i, 1); vRender(); }
 // ═══ Señas ═══
 // Cargar: "seña" en el buscador → un solo renglón "Seña a cuenta" con el importe que deja el cliente, y abajo la subtabla de
@@ -7771,9 +7777,23 @@ function papelHTML(x) {
     <div class="pp-m"><b>${papelFac(c) ? 'Escaneá: tu factura y tus puntos' : 'Escaneá y sumalos'}</b></div><div class="mini pp-c">${papelFac(c) ? 'Ahí está tu factura. ' : ''}Contestás una pregunta, dejás tus datos<br>y ${papelFac(c) ? 'los puntos ' : ''}quedan a tu nombre.</div>
     <div class="sep"></div><div class="mini pp-c">1 punto = ${plata(vp)} en tu próxima compra<br>Se usan solo en nuestros locales<br>Tenés un año para escanearlo</div></div>`;
 }
+async function papelServer(c) {
+  if (!c || !c.id || LOCAL === 'oficina' || LOCAL !== c.local || (window._ppVentana || {})[c.id]) return false;
+  try {
+    const r = await sb.rpc('pos_papel_pedir', { p_id: c.id, p_local: LOCAL });
+    if (r.error || !r.data || !r.data.ok) return false;
+    toast(r.data.repetido ? 'Ya está saliendo por la comandera' : 'El QR de puntos sale por la comandera en unos segundos', 'success');
+    if (!r.data.repetido) setTimeout(async () => { try {
+      const q = await sb.from('pos_comprobantes').select('papel_pedido_at,papel_auto_error').eq('id', c.id).single();
+      if (q.data && (q.data.papel_pedido_at || q.data.papel_auto_error)) { (window._ppVentana = window._ppVentana || {})[c.id] = 1; toast('El QR no salió por la comandera: tocá la estrella de nuevo y se abre la ventana', 'error'); }
+    } catch (e) {} }, 60000);
+    return true;
+  } catch (e) { return false; }
+}
 async function papelImprimir(id) {
   const x = (window._ultimoTicket && window._ultimoTicket.c.id === id) ? window._ultimoTicket : await traerComprobante(id);
   if (!papelVa(x)) { toast('Este comprobante no lleva el QR de puntos', 'error'); return; }
+  if (await papelServer(x.c)) return;   // (JP 2-ene-2027) en el local de la venta sale por el programa de la Server, del largo justo
   const a = document.getElementById('print-area'); a.innerHTML = papelHTML(x); await pintarQR(a);
   await Promise.all([...a.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 3000); })));
   await tkPrint();
@@ -8192,7 +8212,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=345"></script>
+<script src="manual.js?v=346"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
