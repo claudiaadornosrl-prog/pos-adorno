@@ -1084,7 +1084,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .tk-f { text-align: center; } .tk-f .frase { font-size: 14px; font-style: italic; margin-bottom: 8px; } .tk-f .ct { font-size: 10.5px; color: #333; line-height: 1.5; } .tk-f .ct div { margin-top: 5px; }
 .tk-anulado { text-align: center; color: #b91c1c; font-weight: 700; border: 2px solid #b91c1c; padding: 4px; margin-top: 8px; }
 #print-area { display: none; }
-@media print { body > * { display: none !important; } #app { display: block !important; } #app > * { display: none !important; } main { display: block !important; padding: 0; } main > * { display: none !important; } #print-area { display: block !important; } .ticket { width: 72mm; box-shadow: none; padding: 0; } @page { margin: 4mm; } }
+@media print { body > * { display: none !important; } #app { display: block !important; } #app > * { display: none !important; } #app > main { display: block !important; padding: 0; } main > * { display: none !important; } main > #print-area { display: block !important; } .ticket { width: 72mm; box-shadow: none; padding: 0; } @page { margin: 4mm; } }
 </style>
 </head>
 <body>
