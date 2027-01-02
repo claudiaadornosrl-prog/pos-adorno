@@ -4137,7 +4137,7 @@ function movNuevo(prev) {
       <div class="cli-sin">${_i('buscar')}<input id="mov-q" placeholder="Buscá el producto por SKU o descripción, o escaneá" autocomplete="off" oninput="movBuscar()" onkeydown="if(event.key==='Enter'){event.preventDefault();movEnter()}"></div>
       <div class="mov-res prod-lista" id="mov-res"></div>
       <div id="mov-sel" class="mini"></div>
-      <div class="cli-sin">${_i('plus')}<input id="mov-cant" placeholder="Cantidad" inputmode="decimal" style="max-width:160px" oninput="movRetImp()"><span class="mini" id="mov-cant-lb">unidades que entran</span></div>
+      <div class="cli-sin">${_i('plus')}<input id="mov-cant" placeholder="Cantidad" inputmode="decimal" style="max-width:160px" oninput="movRetImp(1)"><span class="mini" id="mov-cant-lb">unidades que entran</span></div>
       <div class="mov-lb">Motivo</div>
       <div class="pils mov-mot" id="mov-mot">${MOV_MOTIVOS.map(t => `<button type="button" class="pil" data-m="${esc(t)}" onclick="movMotivo(this)">${esc(t)}</button>`).join('')}</div>
       <div id="mov-ret" hidden><div class="mov-lb">Quién retira</div><div class="qe-monedas" id="mov-ret-eq"></div><div class="mov-ret-imp" id="mov-ret-imp"></div></div>
@@ -4158,12 +4158,17 @@ const movEsRet = () => (MOV.motivo || '') === MOV_RET;
 const apeTit = n => tit(_ape(n)) || pila(n);
 const hoyISO = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);   // fecha de Argentina
 function aviso(titulo, texto) { return new Promise(res => { const d = _dlg(`<div class="dlg-msg"><b>${esc(titulo)}</b><br>${esc(texto)}</div><div class="m-foot"><span class="spacer"></span><button class="btn primary" id="dlg-si">Entendido</button></div>`); d.querySelector('#dlg-si').onclick = () => { d.style.display = 'none'; d.innerHTML = ''; res(true); }; d.querySelector('#dlg-si').focus(); }); }
-// (JP 2-ene-2027) el importe lo calcula el sistema a precio de lista, pero la encargada lo puede cambiar (cobrar un poco más o menos). MOV.retEdit = ya lo tocó a mano.
-function movRetImp() { const box = document.getElementById('mov-ret-imp'); if (!box) return; const a = ARTS.find(x => x.sku === MOV.sku), c = num((document.getElementById('mov-cant') || {}).value), lista = a && c > 0 ? r2(Number(a.precio || 0) * c) : 0;
+// (JP 2-ene-2027) el importe lo calcula el sistema y la encargada lo puede cambiar (cobrar un poco más o menos). MOV.retEdit = ya lo tocó a mano.
+// Regla: el personal paga la MITAD del precio de lista (así venían todos los retiros de dic-2026: 15.000 → 7.500, 68.000 → 34.000).
+const RET_PCT = 50;
+const movRetCalc = (precio, c) => Math.round(Number(precio || 0) * c * RET_PCT / 100);
+function movRetImp(desdeCant) { const box = document.getElementById('mov-ret-imp'); if (!box) return; const a = ARTS.find(x => x.sku === MOV.sku), ci = document.getElementById('mov-cant');
   if (!movEsRet()) { box.innerHTML = ''; return; }
+  if (a && ci && !desdeCant && !num(ci.value)) ci.value = '1';   // sin cantidad no había importe a la vista: por defecto 1
+  const c = num((ci || {}).value), lista = a && c > 0 ? r2(Number(a.precio || 0) * c) : 0, calc = a && c > 0 ? movRetCalc(a.precio, c) : 0;
   if (!document.getElementById('mov-ret-val')) box.innerHTML = `<div class="cli-sin" style="max-width:340px"><span class="mini" style="white-space:nowrap">Importe a descontar</span><input id="mov-ret-val" class="din" inputmode="decimal" autocomplete="off" onfocus="dinFoco(this)" onblur="dinBlur(this)" oninput="MOV.retEdit = 1" style="text-align:right"></div><span class="mini" id="mov-ret-lista"></span>`;
-  const v = document.getElementById('mov-ret-val'); if (MOV.retImp != null && !v.value) { v.value = plata(MOV.retImp); } else if (!MOV.retEdit && document.activeElement !== v) v.value = lista > 0 ? plata(lista) : '';
-  document.getElementById('mov-ret-lista').textContent = lista > 0 ? 'Precio de lista: ' + c + ' × ' + plata(Number(a.precio || 0)) + ' = ' + plata(lista) : a && c > 0 ? 'Ese artículo no tiene precio de lista: poné el importe' : ''; }
+  const v = document.getElementById('mov-ret-val'); if (MOV.retImp != null && !v.value) { v.value = plata(MOV.retImp); } else if (!MOV.retEdit && (document.activeElement !== v || !v.value)) v.value = calc > 0 ? plata(calc) : '';
+  document.getElementById('mov-ret-lista').textContent = lista > 0 ? 'Precio de lista ' + plata(lista) + (c !== 1 ? ' (' + c + ' × ' + plata(Number(a.precio || 0)) + ')' : '') + ' · al personal, ' + RET_PCT + ' %: ' + plata(calc) : a && c > 0 ? 'Ese artículo no tiene precio de lista: poné el importe' : a ? '' : 'Elegí el artículo y te calculo el importe'; }
 async function movRetPintar() {
   const box = document.getElementById('mov-ret'); if (!box) return; box.hidden = !movEsRet(); if (!movEsRet()) return;
   const eq = await caraEquipo(); const cj = document.getElementById('mov-ret-eq'); if (!cj) return;
@@ -4184,7 +4189,7 @@ function movElegir(sku) { const a = ARTS.find(x => x.sku === sku); if (!a) retur
 async function movGuardar() {
   const cant = num(document.getElementById('mov-cant').value), det = document.getElementById('mov-motivo').value.replace(/\s+/g, ' ').trim(), mot = MOV.motivo || '', esRet = mot === MOV_RET, retNom = esRet && MOV.ret ? apeTit(MOV.ret.nombre) : '', det2 = esRet && retNom && !det.toLowerCase().startsWith(retNom.toLowerCase()) ? retNom + (det ? ' · ' + det : '') : det, motivo = mot ? mot + (det2 ? ' · ' + det2 : '') : '';
   if (!MOV.sku) { toast('Elegí el producto', 'error'); return; } if (!(cant >= 0) || (MOV.tipo !== 'ajuste' && !(cant > 0))) { toast('Poné la cantidad', 'error'); return; } if (!mot) { toast('Elegí el motivo', 'error'); return; } if (mot === 'Otro' && !det) { toast('Con «Otro», contá cuál es el motivo', 'error'); document.getElementById('mov-motivo').focus(); return; }
-  const impLista = esRet ? r2(Number((ARTS.find(x => x.sku === MOV.sku) || {}).precio || 0) * cant) : 0, impRet = esRet ? r2(num((document.getElementById('mov-ret-val') || {}).value)) : 0;
+  const impLista = esRet ? movRetCalc((ARTS.find(x => x.sku === MOV.sku) || {}).precio, cant) : 0, impRet = esRet ? r2(num((document.getElementById('mov-ret-val') || {}).value)) : 0;
   if (esRet && MOV.tipo !== 'baja') { toast('El retiro de personal es siempre una Baja', 'error'); return; } if (esRet && !(impRet > 0)) { toast('Poné el importe a descontar', 'error'); const iv = document.getElementById('mov-ret-val'); if (iv) iv.focus(); return; } if (esRet && !MOV.ret) { toast('Elegí quién retira', 'error'); return; }
   document.getElementById('mov-ok').disabled = true;
   // el cartel de autorización reemplaza esta ventana: si se cancela o falla, se vuelve a abrir como estaba
@@ -8248,7 +8253,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=349"></script>
+<script src="manual.js?v=350"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
