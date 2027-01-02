@@ -1084,7 +1084,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .tk-f { text-align: center; } .tk-f .frase { font-size: 14px; font-style: italic; margin-bottom: 8px; } .tk-f .ct { font-size: 10.5px; color: #333; line-height: 1.5; } .tk-f .ct div { margin-top: 5px; }
 .tk-anulado { text-align: center; color: #b91c1c; font-weight: 700; border: 2px solid #b91c1c; padding: 4px; margin-top: 8px; }
 #print-area { display: none; }
-#print-area.mid { display: block; position: absolute; left: -9999px; top: 0; width: 72mm; } #print-area.mid .ticket { width: 72mm; box-shadow: none; padding: 0; }
+
 @media print { body > * { display: none !important; } #app { display: block !important; } #app > * { display: none !important; } #app > main { display: block !important; padding: 0; } main > * { display: none !important; } main > #print-area { display: block !important; } .ticket { width: 72mm; box-shadow: none; padding: 0; } @page { margin: 4mm; } }
 </style>
 </head>
@@ -2357,16 +2357,28 @@ let _vT = null;
 function vBuscarDebounce() { clearTimeout(_vT); _vT = setTimeout(vBuscar, 250); }
 // Cantidad primero (JP 6-nov, como en Etiquetas): "12 +" y Enter → chip "12 ×"; el próximo producto (clic, Enter o escaneo) entra con 12. También "12 SMINI".
 // (JP 2-ene-2027) Hay 133 artículos con SKU todo números (056, 175, 82014…): un número solo es un SKU si empieza con 0, o si existe tal cual y tiene 3 cifras o más. Con + * X atrás siempre es cantidad.
-// (JP 2-ene-2027: «me tira mucho papel en blanco») Al imprimir un ticket o papelito desde la ventana, la hoja se pide del largo justo:
-// se mide el ticket a 72 mm y se le dice a Chrome el tamaño de página (80 mm × alto + márgenes). Sin esto usa el largo por defecto del driver.
+// (JP 2-ene-2027: «me tira mucho papel en blanco… que se ajuste al tamaño de cada comprobante») El navegador NO puede ajustar el largo:
+// el driver de la comandera solo tiene hojas de 210, 297 y 3.276 mm (viene en 3.276) y, si se le pide otro tamaño con @page, centra el
+// ticket en la hoja larga (v406, peor). El que sí pide el largo justo es el programa de impresión de la Server. Por eso, en los locales,
+// la FACTURA ya emitida se manda por ahí (tkServer → pos_ticket_pedir → el servicio arma el ticket y lo encola). Lo demás (vista previa
+// antes de emitir, nota de crédito, papelito con QR) sigue por la ventana del navegador, con el ticket arriba de la hoja.
 async function tkPrint() {
-  const a = document.getElementById('print-area'); let st = document.getElementById('tk-page'); if (st) st.remove();
+  const a = document.getElementById('print-area');
+  try { await Promise.all([...a.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 1500); }))); } catch (e) {}
+  window.print();
+}
+async function tkServer(c) {
+  if (!c || !c.id || c.tipo !== 'FC' || c.letra === 'X' || LOCAL === 'oficina' || (window._tkVentana || {})[c.id]) return false;
   try {
-    await Promise.all([...a.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 1500); })));
-    a.classList.add('mid'); const px = a.scrollHeight; a.classList.remove('mid');
-    if (px > 20) { const mm = Math.ceil(px * 25.4 / 96) + 8 + 6; st = document.createElement('style'); st.id = 'tk-page'; st.textContent = '@media print { @page { size: 80mm ' + mm + 'mm; margin: 4mm; } }'; document.head.appendChild(st); }
-  } catch (e) { a.classList.remove('mid'); }
-  window.print(); st = document.getElementById('tk-page'); if (st) st.remove();
+    const r = await sb.rpc('pos_ticket_pedir', { p_id: c.id, p_local: LOCAL });
+    if (r.error || !r.data || !r.data.ok) return false;
+    toast(r.data.repetido ? 'Ya está saliendo por la comandera' : 'Sale por la comandera en unos segundos', 'success');
+    if (!r.data.repetido) setTimeout(async () => { try {
+      const q = await sb.from('pos_comprobantes').select('ticket_pedido_at,ticket_auto_error').eq('id', c.id).single();
+      if (q.data && (q.data.ticket_pedido_at || q.data.ticket_auto_error)) { (window._tkVentana = window._tkVentana || {})[c.id] = 1; toast('El ticket no salió por la comandera: tocá imprimir de nuevo y se abre la ventana', 'error'); }
+    } catch (e) {} }, 60000);
+    return true;
+  } catch (e) { return false; }
 }
 function esSkuNum(q) { return /^\d+$/.test(q) && (/^0\d/.test(q) || (q.length >= 3 && ARTS.some(x => x.sku.toUpperCase() === q))); }
 function vPend() { const c = document.getElementById('v-pend'); if (!c) return; c.style.display = T.pend ? '' : 'none'; c.textContent = T.pend ? T.pend + ' ×' : ''; }
@@ -4288,8 +4300,9 @@ function pvSoloA4(x) { if (!x || !x.c || x.c.tipo !== 'RE') return; const t = do
 // (JP 14-nov) se mira en Hoja A4 (lo que le llega al cliente por mail), pero la impresora de esta ventana saca siempre por la comandera.
 // Lo que no sale por comandera (remitos, comprobantes X y presupuestos) se imprime en A4.
 const pvVaA4 = () => { const c = window._pv && window._pv.c; return !!c && (c.tipo === 'RE' || c.letra === 'X'); };
-function pvImprimir() {
+async function pvImprimir() {
   if (pvVaA4()) { imprimirA4(window._pv); return; }
+  if (await tkServer(window._pv.c)) return;   // factura ya emitida, en un local: sale por el programa de la Server, del largo justo
   document.getElementById('print-area').innerHTML = ticketHTML(window._pv); tkPrint();
 }
 // Imprime la hoja A4 en un iframe oculto (no pasa por el CSS de impresión del ticket)
@@ -7840,6 +7853,7 @@ async function facturaAImprimir(id, local) {
 async function imprimir(id) {
   if (window._ultimoTicket && window._ultimoTicket.c.id === id && (window._ultimoTicket.c.letra === 'X' || window._ultimoTicket.c.tipo === 'RE')) { toast('Los remitos, los comprobantes manuales y los presupuestos no se imprimen en la comandera: van en hoja A4', 'error'); return; }
   const x = (window._ultimoTicket && window._ultimoTicket.c.id === id) ? window._ultimoTicket : await traerComprobante(id);
+  if (await tkServer(x.c)) return;
   document.getElementById('print-area').innerHTML = ticketHTML(x);
   await pintarQR(document.getElementById('print-area'));
   await tkPrint();
@@ -8178,7 +8192,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=344"></script>
+<script src="manual.js?v=345"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
