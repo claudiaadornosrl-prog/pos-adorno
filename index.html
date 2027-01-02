@@ -7730,7 +7730,7 @@ function qrArca(c) {
 // El QR no va en la factura. El cliente escanea → encuesta → datos → la compra queda a su nombre y suma los puntos.
 const PAPEL_MARCA = { alcorta: ['https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-alcorta.png', 'Alcorta'], unicenter: ['https://jfwtiagteuwmyvblgwms.supabase.co/storage/v1/object/public/marca/logo-local-unicenter-marca.svg', 'Unicenter'] };
 const PAPEL_ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
-const papelVa = x => !!(x && x.c && !x.c.preview && x.c.estado === 'emitido' && x.c.local !== 'oficina' && x.encuesta && x.encuesta.codigo && x.encuesta.sin_cliente && (Number(x.encuesta.puntos) > 0 || (x.encuesta.puntos == null && ptsPrendido(x.c))));
+const papelVa = x => !!(x && x.c && !x.c.preview && x.c.estado === 'emitido' && x.c.local !== 'oficina' && x.encuesta && x.encuesta.codigo && (x.encuesta.sin_cliente || (x.encuesta.falta_contacto && Number(x.encuesta.puntos) > 0)) && (Number(x.encuesta.puntos) > 0 || (x.encuesta.puntos == null && ptsPrendido(x.c))));   // (JP 2-ene-2027) también con cliente cargado sin mail ni celular
 // sin el número de Puntos, el papelito sale solo si el sistema de puntos está prendido para esa venta (si no, prometería puntos que no se suman)
 function ptsPrendido(c) { return !!(PTS.cfg && (PTS.cfg.activo || c.es_prueba) && (PTS.cfg.locales || []).includes(c.local_venta || c.local)); }
 const papelFac = c => c.tipo === 'FC' && c.letra !== 'X';   // (JP 31-dic) el QR también entrega la factura electrónica (no el rojo)
@@ -8164,7 +8164,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=341"></script>
+<script src="manual.js?v=342"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
