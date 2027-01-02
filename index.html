@@ -2355,10 +2355,12 @@ if (document.body) ttMarcar(document.body); else document.addEventListener('DOMC
 let _vT = null;
 function vBuscarDebounce() { clearTimeout(_vT); _vT = setTimeout(vBuscar, 250); }
 // Cantidad primero (JP 6-nov, como en Etiquetas): "12 +" y Enter → chip "12 ×"; el próximo producto (clic, Enter o escaneo) entra con 12. También "12 SMINI".
+// (JP 2-ene-2027) Hay 133 artículos con SKU todo números (056, 175, 82014…): un número solo es un SKU si empieza con 0, o si existe tal cual y tiene 3 cifras o más. Con + * X atrás siempre es cantidad.
+function esSkuNum(q) { return /^\d+$/.test(q) && (/^0\d/.test(q) || (q.length >= 3 && ARTS.some(x => x.sku.toUpperCase() === q))); }
 function vPend() { const c = document.getElementById('v-pend'); if (!c) return; c.style.display = T.pend ? '' : 'none'; c.textContent = T.pend ? T.pend + ' ×' : ''; }
 function vBuscar() {
   let q = document.getElementById('v-q').value.trim().toUpperCase();
-  { const m = q.match(/^(\d+)\s*[+*X\s]\s*(.+)$/); if (m && !ARTS.find(x => x.sku.toUpperCase() === q)) q = m[2].trim(); if (/^\d+\s*[+*X]?$/.test(q)) q = ''; }
+  { const m = q.match(/^(\d+)\s*[+*X\s]\s*(.+)$/); if (m && !ARTS.find(x => x.sku.toUpperCase() === q)) q = m[2].trim(); if (/^\d+\s*[+*X]?$/.test(q) && !esSkuNum(q)) q = ''; }
   const box = document.getElementById('v-lista');
   if (!q) { box.innerHTML = ''; vFicha(null); return; }
   const pal = q.split(/\s+/);
@@ -2582,7 +2584,7 @@ function vEscanear() {
   const inp = document.getElementById('v-q'); const raw = inp.value.trim();
   if (raw.includes('@') || parseDNI(raw)) { inp.value = ''; cliBuscar(raw); return; }   // DNI escaneado con el cursor en artículos: va al cliente
   let q = raw.toUpperCase(); if (!q) return;
-  { let m = q.match(/^(\d+)\s*[+*X]?$/); if (m) { T.pend = Number(m[1]); inp.value = ''; vBuscar(); vPend(); return; }
+  { let m = q.match(/^(\d+)\s*[+*X]?$/); if (m && !esSkuNum(q)) { T.pend = Number(m[1]); inp.value = ''; vBuscar(); vPend(); return; }
     m = q.match(/^(\d+)\s*[+*X\s]\s*(.+)$/); if (m && !ARTS.find(x => x.sku.toUpperCase() === q)) { T.pend = Number(m[1]); vPend(); q = m[2].trim(); inp.value = q; } }
   if (/^GIF/.test(q)) { const g = document.getElementById('gf-imp'); if (g) g.focus(); else { inp.value = ''; vGiftIniciar(); } return; }
   if (/^[GV]C-?[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(q)) { inp.value = ''; vBuscar(); valeDesdeEscaneo(q); return; }   // QR de una gift card o vale → va al cobro
@@ -3784,13 +3786,13 @@ function etRolloDefault() { localStorage.removeItem('pos_etiq'); etPintaRollo();
 function etBuscar() {
   let q = document.getElementById('et-q').value.trim().toUpperCase(); const box = document.getElementById('et-res');
   const m = q.match(/^(\d+)\s*[+*X\s]\s*(.+)$/); if (m) q = m[2].trim();   // "12 SMINI": buscar por lo que sigue a la cantidad
-  if (!q || /^\d+\s*[+*X]?$/.test(q)) { box.innerHTML = ''; return; }
+  if (!q || (/^\d+\s*[+*X]?$/.test(q) && !esSkuNum(q))) { box.innerHTML = ''; return; }
   box.innerHTML = ARTS.filter(a => (a.sku + ' ' + a.descripcion).toUpperCase().includes(q)).slice(0, 8).map(a => `<button class="prod" onclick="etAgregar('${esc(a.sku)}')">${foto(a.sku, 'chica')}<span class="txt"><span class="sku">${esc(a.sku)}</span><span class="desc">${esc(a.descripcion)}</span></span><span class="stk">${Number(a.stock)}</span><span class="pre">+</span></button>`).join('');
 }
 // Las chicas escriben la cantidad primero: "12 +" (o "12+") y después el SKU, o todo junto "12 SMINI" / "12+SMINI"
 function etEnter() {
   const inp = document.getElementById('et-q'); let q = inp.value.trim().toUpperCase();
-  let m = q.match(/^(\d+)\s*[+*X]?$/); if (m) { ET.pend = Number(m[1]); inp.value = ''; document.getElementById('et-res').innerHTML = ''; etPend(); return; }
+  let m = q.match(/^(\d+)\s*[+*X]?$/); if (m && !esSkuNum(q)) { ET.pend = Number(m[1]); inp.value = ''; document.getElementById('et-res').innerHTML = ''; etPend(); return; }
   m = q.match(/^(\d+)\s*[+*X\s]\s*(.+)$/); if (m && !ARTS.find(x => x.sku.toUpperCase() === q)) { ET.pend = Number(m[1]); q = m[2].trim(); inp.value = q; }
   const a = ARTS.find(x => x.sku.toUpperCase() === q); if (a) etAgregar(a.sku); else { etBuscar(); const b = document.querySelector('#et-res .prod'); if (b) b.click(); else artsTraerSku(q).then(n => { if (n) etAgregar(n.sku); else toast('No encontré ' + q, 'error'); }); }
 }
@@ -8164,7 +8166,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=342"></script>
+<script src="manual.js?v=343"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
