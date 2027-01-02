@@ -1084,6 +1084,7 @@ tr.pdv-cambio > td { font-weight: 700; } tr.pdv-cambio > td .mini { font-weight:
 .tk-f { text-align: center; } .tk-f .frase { font-size: 14px; font-style: italic; margin-bottom: 8px; } .tk-f .ct { font-size: 10.5px; color: #333; line-height: 1.5; } .tk-f .ct div { margin-top: 5px; }
 .tk-anulado { text-align: center; color: #b91c1c; font-weight: 700; border: 2px solid #b91c1c; padding: 4px; margin-top: 8px; }
 #print-area { display: none; }
+#print-area.mid { display: block; position: absolute; left: -9999px; top: 0; width: 72mm; } #print-area.mid .ticket { width: 72mm; box-shadow: none; padding: 0; }
 @media print { body > * { display: none !important; } #app { display: block !important; } #app > * { display: none !important; } #app > main { display: block !important; padding: 0; } main > * { display: none !important; } main > #print-area { display: block !important; } .ticket { width: 72mm; box-shadow: none; padding: 0; } @page { margin: 4mm; } }
 </style>
 </head>
@@ -2356,6 +2357,17 @@ let _vT = null;
 function vBuscarDebounce() { clearTimeout(_vT); _vT = setTimeout(vBuscar, 250); }
 // Cantidad primero (JP 6-nov, como en Etiquetas): "12 +" y Enter → chip "12 ×"; el próximo producto (clic, Enter o escaneo) entra con 12. También "12 SMINI".
 // (JP 2-ene-2027) Hay 133 artículos con SKU todo números (056, 175, 82014…): un número solo es un SKU si empieza con 0, o si existe tal cual y tiene 3 cifras o más. Con + * X atrás siempre es cantidad.
+// (JP 2-ene-2027: «me tira mucho papel en blanco») Al imprimir un ticket o papelito desde la ventana, la hoja se pide del largo justo:
+// se mide el ticket a 72 mm y se le dice a Chrome el tamaño de página (80 mm × alto + márgenes). Sin esto usa el largo por defecto del driver.
+async function tkPrint() {
+  const a = document.getElementById('print-area'); let st = document.getElementById('tk-page'); if (st) st.remove();
+  try {
+    await Promise.all([...a.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 1500); })));
+    a.classList.add('mid'); const px = a.scrollHeight; a.classList.remove('mid');
+    if (px > 20) { const mm = Math.ceil(px * 25.4 / 96) + 8 + 6; st = document.createElement('style'); st.id = 'tk-page'; st.textContent = '@media print { @page { size: 80mm ' + mm + 'mm; margin: 4mm; } }'; document.head.appendChild(st); }
+  } catch (e) { a.classList.remove('mid'); }
+  window.print(); st = document.getElementById('tk-page'); if (st) st.remove();
+}
 function esSkuNum(q) { return /^\d+$/.test(q) && (/^0\d/.test(q) || (q.length >= 3 && ARTS.some(x => x.sku.toUpperCase() === q))); }
 function vPend() { const c = document.getElementById('v-pend'); if (!c) return; c.style.display = T.pend ? '' : 'none'; c.textContent = T.pend ? T.pend + ' ×' : ''; }
 function vBuscar() {
@@ -4216,7 +4228,7 @@ function vPreviewDatos() {
 function vPreview(modo) {
   if (!T.items.length) { toast('Todavía no agregaste nada', 'error'); return; }
   const x = vPreviewDatos();
-  if (modo === 'imprimir') { document.getElementById('print-area').innerHTML = ticketHTML(x); window.print(); return; }
+  if (modo === 'imprimir') { document.getElementById('print-area').innerHTML = ticketHTML(x); tkPrint(); return; }
   modal(`<div class="m-head"><h3>Vista previa</h3><span class="pils" style="margin-left:10px"><button class="pil on" id="pv-t2" onclick="pvTab(2)">Hoja A4</button><button class="pil" id="pv-t1" onclick="pvTab(1)">Comandera</button></span>${pvZoomHTML()}<span class="spacer"></span>
     <button class="btn ico primary-ico" id="pv-print" onclick="pvImprimir()" title="Imprimir lo que se ve" aria-label="Imprimir">${_i('print')}</button><button class="btn ico" onclick="cerrarModal()" aria-label="Cerrar">${_i('x')}</button></div>
     <div class="mini" style="text-align:center;margin-bottom:8px">Así va a salir. Todavía no está emitido: no tiene número ni CAE.</div>
@@ -4278,7 +4290,7 @@ function pvSoloA4(x) { if (!x || !x.c || x.c.tipo !== 'RE') return; const t = do
 const pvVaA4 = () => { const c = window._pv && window._pv.c; return !!c && (c.tipo === 'RE' || c.letra === 'X'); };
 function pvImprimir() {
   if (pvVaA4()) { imprimirA4(window._pv); return; }
-  document.getElementById('print-area').innerHTML = ticketHTML(window._pv); window.print();
+  document.getElementById('print-area').innerHTML = ticketHTML(window._pv); tkPrint();
 }
 // Imprime la hoja A4 en un iframe oculto (no pasa por el CSS de impresión del ticket)
 function imprimirA4(x) {
@@ -7751,7 +7763,7 @@ async function papelImprimir(id) {
   if (!papelVa(x)) { toast('Este comprobante no lleva el QR de puntos', 'error'); return; }
   const a = document.getElementById('print-area'); a.innerHTML = papelHTML(x); await pintarQR(a);
   await Promise.all([...a.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 3000); })));
-  window.print();
+  await tkPrint();
 }
 // Al emitir: si el local tiene la comandera automática sale solo (lo arma el servicio); si no, se abre la ventana de impresión.
 async function papelAuto(id, local) {
@@ -7830,7 +7842,7 @@ async function imprimir(id) {
   const x = (window._ultimoTicket && window._ultimoTicket.c.id === id) ? window._ultimoTicket : await traerComprobante(id);
   document.getElementById('print-area').innerHTML = ticketHTML(x);
   await pintarQR(document.getElementById('print-area'));
-  window.print();
+  await tkPrint();
 }
 // Nota de crédito desde Vender: pastilla NC → buscar la factura que devuelve → sus renglones entran al ticket
 let _ncT; function ncDebounce() { clearTimeout(_ncT); _ncT = setTimeout(ncBuscar, 400); }
@@ -8166,7 +8178,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=343"></script>
+<script src="manual.js?v=344"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
