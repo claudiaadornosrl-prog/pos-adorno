@@ -793,7 +793,7 @@ main .tab-content { zoom: var(--pos-esc, 1); }   /* A−/A+ del banner: letra, n
 .pf-f input, .pf-f select { width: 100%; box-sizing: border-box; border-radius: 999px; padding: 8px 12px; border: 1.5px solid #94a3b8; background: #fff; color: #0f172a; font: inherit; }
 .et-wrap { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; } @media (max-width: 900px) { .et-wrap { grid-template-columns: 1fr; } }
 .et-f { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; } .et-f label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; } .et-f input, .et-f select { width: 96px; }
-.et-cola table td.num input { width: 64px; text-align: center; } .mov-f { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; } .mov-f .cli-sin input { width: 100%; } .mov-f .cli-sin { padding: 8px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; } .mov-f .cli-sin input::placeholder { color: #0369a1; opacity: .7; } .mov-lb { font-size: 12px; font-weight: 600; color: #475569; margin: 6px 0 -4px; text-transform: uppercase; letter-spacing: .04em; } .mov-mot { display: flex; flex-wrap: wrap; gap: 6px; } #mov-sel:not(:empty) { padding: 8px 14px; border-radius: 12px; background: #f1f5f9; color: var(--text); font-size: 13px; } .mov-res { max-height: 180px; overflow: auto; } .mov-res .prod { padding: 4px 6px; } .rec-t td input { width: 70px; text-align: right; } .rec-t td input.dif { border-color: var(--red); background: #fee2e2; }
+.et-cola table td.num input { width: 64px; text-align: center; } .mov-f { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; } #mov-ret { display: flex; flex-direction: column; gap: 10px; } #mov-ret[hidden] { display: none; } .mov-ret-imp { font-size: 15px; color: #0f172a; } .mov-f .cli-sin input { width: 100%; } .mov-f .cli-sin { padding: 8px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #e0f2fe; color: #0369a1; } .mov-f .cli-sin input::placeholder { color: #0369a1; opacity: .7; } .mov-lb { font-size: 12px; font-weight: 600; color: #475569; margin: 6px 0 -4px; text-transform: uppercase; letter-spacing: .04em; } .mov-mot { display: flex; flex-wrap: wrap; gap: 6px; } #mov-sel:not(:empty) { padding: 8px 14px; border-radius: 12px; background: #f1f5f9; color: var(--text); font-size: 13px; } .mov-res { max-height: 180px; overflow: auto; } .mov-res .prod { padding: 4px 6px; } .rec-t td input { width: 70px; text-align: right; } .rec-t td input.dif { border-color: var(--red); background: #fee2e2; }
 .pf-hist { margin-top: 6px; border-top: 1px dashed #93c5fd; padding-top: 6px; font-size: 12px; } .pf-hist .t { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 3px; }
 .pf-hist table { width: 100%; border-collapse: collapse; } .pf-hist td { padding: 2px 2px; border-bottom: 1px solid #e3eef5; vertical-align: top; } .pf-hist td.f { white-space: nowrap; color: var(--muted); width: 64px; } .pf-hist td.c { text-align: right; font-weight: 700; width: 36px; white-space: nowrap; }
 .pf-hist .menos { color: var(--red); } .pf-hist .mas { color: #15803d; } .pf-hist a { color: var(--primary-dark); } .pf-hist .ver { display: inline-block; margin-top: 3px; cursor: pointer; color: var(--primary-dark); }
@@ -4099,7 +4099,8 @@ function movPedirMotivo(titulo, texto, boton) {
 }
 async function movAnularRpc(m, motivo) {
   const aid = await movAut('Anular movimiento de stock en ' + LOCALES[LOCAL] + ' · ' + (MOV_NOM[m.tipo] || m.tipo) + ' ' + Number(m.cantidad) + ' × ' + m.sku + ' · ' + motivo); if (aid === null) return null;
-  if (!await hubReg('pos.mov_stock', { accion: 'anular', movimiento: m.id, motivo })) return; const { data, error } = await sb.rpc('stock_movimiento_anular', { p_id: m.id, p_motivo: motivo, p_autorizacion_id: aid || null });
+  if (!await hubReg('pos.mov_stock', { accion: 'anular', movimiento: m.id, motivo })) return;
+  const { data, error } = await sb.rpc((m.ref || '').startsWith(MOV_RET) ? 'pos_retiro_personal_anular' : 'stock_movimiento_anular', { p_id: m.id, p_motivo: motivo, p_autorizacion_id: aid || null });   // el retiro de personal se anula junto con el de Colaboradores, en una sola operación
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); return null; }
   if (STOCK_FUENTE === 'libro') { const a = ARTS.find(z => z.sku === data.sku); if (a) { a.stock_fisico = Number(a.stock_fisico) + Number(data.delta); a.stock = a.stock_fisico - (a.reservado || 0); delete _fStock[data.sku]; } }
   return data;
@@ -4130,13 +4131,14 @@ function movNuevo(prev) {
       <div class="cli-sin">${_i('buscar')}<input id="mov-q" placeholder="Buscá el producto por SKU o descripción, o escaneá" autocomplete="off" oninput="movBuscar()" onkeydown="if(event.key==='Enter'){event.preventDefault();movEnter()}"></div>
       <div class="mov-res prod-lista" id="mov-res"></div>
       <div id="mov-sel" class="mini"></div>
-      <div class="cli-sin">${_i('plus')}<input id="mov-cant" placeholder="Cantidad" inputmode="decimal" style="max-width:160px"><span class="mini" id="mov-cant-lb">unidades que entran</span></div>
+      <div class="cli-sin">${_i('plus')}<input id="mov-cant" placeholder="Cantidad" inputmode="decimal" style="max-width:160px" oninput="movRetImp()"><span class="mini" id="mov-cant-lb">unidades que entran</span></div>
       <div class="mov-lb">Motivo</div>
       <div class="pils mov-mot" id="mov-mot">${MOV_MOTIVOS.map(t => `<button type="button" class="pil" data-m="${esc(t)}" onclick="movMotivo(this)">${esc(t)}</button>`).join('')}</div>
+      <div id="mov-ret" hidden><div class="mov-lb">Quién retira</div><div class="qe-monedas" id="mov-ret-eq"></div><div class="mov-ret-imp" id="mov-ret-imp"></div></div>
       <div class="cli-sin">${_i('edit')}<input id="mov-motivo" placeholder="Detalle (opcional)" autocomplete="off"></div>
     </div>
     <div class="m-foot"><button class="btn" onclick="cerrarModal()">Cancelar</button><span class="spacer"></span><button class="btn primary" id="mov-ok" onclick="movGuardar()">Guardar</button></div>`);
-  if (prev) { movTipo(prev.tipo); if (prev.sku) movElegir(prev.sku); document.getElementById('mov-cant').value = prev.cant; document.getElementById('mov-motivo').value = prev.det || ''; const bm = [...document.querySelectorAll('#mov-mot .pil')].find(x => x.dataset.m === prev.mot); if (bm) { movMotivo(bm); } return; }   // vuelve del cartel de autorización como estaba
+  if (prev) { movTipo(prev.tipo); if (prev.sku) movElegir(prev.sku); document.getElementById('mov-cant').value = prev.cant; document.getElementById('mov-motivo').value = prev.det || ''; const bm = [...document.querySelectorAll('#mov-mot .pil')].find(x => x.dataset.m === prev.mot); if (bm) { movMotivo(bm); } if (prev.ret) { MOV.ret = prev.ret; MOV.retImp = prev.retImp; MOV.retEdit = prev.retEdit; movRetPintar(); } return; }   // vuelve del cartel de autorización como estaba
   setTimeout(() => { const q = document.getElementById('mov-q'); if (q) q.focus(); }, 50);
 }
 // Autorización de la encargada para movimientos: una por cada movimiento (JP 10-nov). 0 = ya tiene rango; null = cancelada
@@ -4144,7 +4146,26 @@ async function movAut(resumen) {
   if (puedeRecibir()) return 0;
   return (await autorizar('mov', resumen, true)) || null;
 }
-function movMotivo(b) { MOV.motivo = b.dataset.m; document.querySelectorAll('#mov-mot .pil').forEach(x => x.classList.toggle('on', x === b)); const d = document.getElementById('mov-motivo'); d.placeholder = MOV.motivo === 'Otro' ? 'Contá cuál es el motivo (obligatorio)' : 'Detalle (opcional)'; d.focus(); }
+// (JP 1-ene-2027, pedido por el Hub) «Retiro de mercadería personal» pide quién retira y muestra el importe a precio de lista: al guardar se avisa a Colaboradores (rrhh_retiro_desde_pos)
+const MOV_RET = 'Retiro de mercadería personal';
+const movEsRet = () => (MOV.motivo || '') === MOV_RET;
+const apeTit = n => tit(_ape(n)) || pila(n);
+const hoyISO = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);   // fecha de Argentina
+function aviso(titulo, texto) { return new Promise(res => { const d = _dlg(`<div class="dlg-msg"><b>${esc(titulo)}</b><br>${esc(texto)}</div><div class="m-foot"><span class="spacer"></span><button class="btn primary" id="dlg-si">Entendido</button></div>`); d.querySelector('#dlg-si').onclick = () => { d.style.display = 'none'; d.innerHTML = ''; res(true); }; d.querySelector('#dlg-si').focus(); }); }
+// (JP 2-ene-2027) el importe lo calcula el sistema a precio de lista, pero la encargada lo puede cambiar (cobrar un poco más o menos). MOV.retEdit = ya lo tocó a mano.
+function movRetImp() { const box = document.getElementById('mov-ret-imp'); if (!box) return; const a = ARTS.find(x => x.sku === MOV.sku), c = num((document.getElementById('mov-cant') || {}).value), lista = a && c > 0 ? r2(Number(a.precio || 0) * c) : 0;
+  if (!movEsRet()) { box.innerHTML = ''; return; }
+  if (!document.getElementById('mov-ret-val')) box.innerHTML = `<div class="cli-sin" style="max-width:340px"><span class="mini" style="white-space:nowrap">Importe a descontar</span><input id="mov-ret-val" class="din" inputmode="decimal" autocomplete="off" onfocus="dinFoco(this)" onblur="dinBlur(this)" oninput="MOV.retEdit = 1" style="text-align:right"></div><span class="mini" id="mov-ret-lista"></span>`;
+  const v = document.getElementById('mov-ret-val'); if (MOV.retImp != null && !v.value) { v.value = plata(MOV.retImp); } else if (!MOV.retEdit && document.activeElement !== v) v.value = lista > 0 ? plata(lista) : '';
+  document.getElementById('mov-ret-lista').textContent = lista > 0 ? 'Precio de lista: ' + c + ' × ' + plata(Number(a.precio || 0)) + ' = ' + plata(lista) : a && c > 0 ? 'Ese artículo no tiene precio de lista: poné el importe' : ''; }
+async function movRetPintar() {
+  const box = document.getElementById('mov-ret'); if (!box) return; box.hidden = !movEsRet(); if (!movEsRet()) return;
+  const eq = await caraEquipo(); const cj = document.getElementById('mov-ret-eq'); if (!cj) return;
+  cj.innerHTML = eq.map(e => qeMoneda(e, eq, `movRetElegir(${e.empleado_id})`, '', MOV.ret && MOV.ret.id === e.empleado_id)).join('') || '<span class="mini">No hay colaboradores cargados en este local.</span>';
+  movRetImp();
+}
+async function movRetElegir(id) { const e = (await caraEquipo()).find(x => x.empleado_id === id); if (!e) return; MOV.ret = { id, nombre: e.nombre }; document.querySelectorAll('#mov-ret-eq .qe-mon').forEach(b => b.classList.toggle('on', Number(b.dataset.id) === id)); }
+function movMotivo(b) { MOV.motivo = b.dataset.m; if (movEsRet() && MOV.tipo !== 'baja') movTipo('baja'); movRetPintar(); document.querySelectorAll('#mov-mot .pil').forEach(x => x.classList.toggle('on', x === b)); const d = document.getElementById('mov-motivo'); d.placeholder = MOV.motivo === 'Otro' ? 'Contá cuál es el motivo (obligatorio)' : 'Detalle (opcional)'; d.focus(); }
 function movTipo(t) { MOV.tipo = t; document.querySelectorAll('#mov-tipos .pil').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.getElementById('mov-cant-lb').textContent = t === 'alta' ? 'unidades que entran' : t === 'baja' ? 'unidades que salen' : 'stock que tiene que quedar'; }
 function movBuscar() {
   const q = document.getElementById('mov-q').value.trim().toUpperCase(); const box = document.getElementById('mov-res');
@@ -4153,18 +4174,22 @@ function movBuscar() {
   box.innerHTML = r.map(a => `<button class="prod" onclick="movElegir('${esc(a.sku)}')">${foto(a.sku, 'chica')}<span class="txt"><span class="sku">${esc(a.sku)}</span><span class="desc">${esc(a.descripcion)}</span></span><span class="stk ${a.stock <= 0 ? 'sin' : ''}">${Number(a.stock)}</span><span></span></button>`).join('');
 }
 function movEnter() { const q = document.getElementById('mov-q').value.trim().toUpperCase(); const a = ARTS.find(x => x.sku.toUpperCase() === q) || (document.querySelector('#mov-res .prod') ? null : null); if (a) movElegir(a.sku); else { const b = document.querySelector('#mov-res .prod'); if (b) b.click(); } }
-function movElegir(sku) { const a = ARTS.find(x => x.sku === sku); if (!a) return; MOV.sku = sku; document.getElementById('mov-res').innerHTML = ''; document.getElementById('mov-q').value = sku; document.getElementById('mov-sel').innerHTML = `<b>${esc(a.sku)}</b> · ${esc(a.descripcion)} · stock en ${esc(LOCALES[LOCAL])}: <b>${Number(a.stock_fisico != null ? a.stock_fisico : a.stock)}</b>`; document.getElementById('mov-cant').focus(); }
+function movElegir(sku) { const a = ARTS.find(x => x.sku === sku); if (!a) return; MOV.sku = sku; document.getElementById('mov-res').innerHTML = ''; document.getElementById('mov-q').value = sku; document.getElementById('mov-sel').innerHTML = `<b>${esc(a.sku)}</b> · ${esc(a.descripcion)} · stock en ${esc(LOCALES[LOCAL])}: <b>${Number(a.stock_fisico != null ? a.stock_fisico : a.stock)}</b>`; document.getElementById('mov-cant').focus(); movRetImp(); }
 async function movGuardar() {
-  const cant = num(document.getElementById('mov-cant').value), det = document.getElementById('mov-motivo').value.replace(/\s+/g, ' ').trim(), mot = MOV.motivo || '', motivo = mot ? mot + (det ? ' · ' + det : '') : '';
+  const cant = num(document.getElementById('mov-cant').value), det = document.getElementById('mov-motivo').value.replace(/\s+/g, ' ').trim(), mot = MOV.motivo || '', esRet = mot === MOV_RET, retNom = esRet && MOV.ret ? apeTit(MOV.ret.nombre) : '', det2 = esRet && retNom && !det.toLowerCase().startsWith(retNom.toLowerCase()) ? retNom + (det ? ' · ' + det : '') : det, motivo = mot ? mot + (det2 ? ' · ' + det2 : '') : '';
   if (!MOV.sku) { toast('Elegí el producto', 'error'); return; } if (!(cant >= 0) || (MOV.tipo !== 'ajuste' && !(cant > 0))) { toast('Poné la cantidad', 'error'); return; } if (!mot) { toast('Elegí el motivo', 'error'); return; } if (mot === 'Otro' && !det) { toast('Con «Otro», contá cuál es el motivo', 'error'); document.getElementById('mov-motivo').focus(); return; }
+  const impLista = esRet ? r2(Number((ARTS.find(x => x.sku === MOV.sku) || {}).precio || 0) * cant) : 0, impRet = esRet ? r2(num((document.getElementById('mov-ret-val') || {}).value)) : 0;
+  if (esRet && MOV.tipo !== 'baja') { toast('El retiro de personal es siempre una Baja', 'error'); return; } if (esRet && !(impRet > 0)) { toast('Poné el importe a descontar', 'error'); const iv = document.getElementById('mov-ret-val'); if (iv) iv.focus(); return; } if (esRet && !MOV.ret) { toast('Elegí quién retira', 'error'); return; }
   document.getElementById('mov-ok').disabled = true;
   // el cartel de autorización reemplaza esta ventana: si se cancela o falla, se vuelve a abrir como estaba
-  const prev = { tipo: MOV.tipo, sku: MOV.sku, cant: document.getElementById('mov-cant').value, motivo, mot, det };
-  const aid = await movAut('Movimiento de stock en ' + LOCALES[LOCAL] + ' · ' + MOV_NOM[MOV.tipo] + ' ' + (MOV.tipo === 'ajuste' ? 'a ' : 'de ') + cant + ' × ' + MOV.sku + ' · ' + motivo);
+  const prev = { tipo: MOV.tipo, sku: MOV.sku, cant: document.getElementById('mov-cant').value, motivo, mot, det, ret: MOV.ret || null, retImp: esRet ? impRet : null, retEdit: esRet && impRet !== impLista ? 1 : 0 };
+  const aid = await movAut('Movimiento de stock en ' + LOCALES[LOCAL] + ' · ' + MOV_NOM[MOV.tipo] + ' ' + (MOV.tipo === 'ajuste' ? 'a ' : 'de ') + cant + ' × ' + MOV.sku + ' · ' + motivo + (esRet ? ' · se le descuenta ' + plata(impRet) + ' del sueldo' : ''));
   if (aid === null) { movNuevo(prev); return; }
-  if (!await hubReg('pos.mov_stock', { sku: prev.sku, tipo: prev.tipo, cantidad: cant, motivo })) return; const { data, error } = await sb.rpc('stock_movimiento_manual', { p_local: LOCAL, p_sku: prev.sku, p_tipo: prev.tipo, p_cantidad: cant, p_motivo: motivo, p_autorizacion_id: aid || null });
+  if (!await hubReg('pos.mov_stock', { sku: prev.sku, tipo: prev.tipo, cantidad: cant, motivo })) return; const { data, error } = esRet ? await sb.rpc('pos_retiro_personal', { p_local: LOCAL, p_sku: prev.sku, p_cantidad: cant, p_empleado_id: prev.ret.id, p_motivo: motivo, p_importe: impRet, p_autorizacion_id: aid || null }) : await sb.rpc('stock_movimiento_manual', { p_local: LOCAL, p_sku: prev.sku, p_tipo: prev.tipo, p_cantidad: cant, p_motivo: motivo, p_autorizacion_id: aid || null });
   if (error) { toast(error.message.replace(/^.*?: /, ''), 'error'); if (!document.getElementById('mov-ok')) movNuevo(prev); else document.getElementById('mov-ok').disabled = false; return; }
-  MOV = prev; cerrarModal(); toast(MOV_NOM[MOV.tipo] + ' anotada: ' + (data.delta > 0 ? '+' : '') + data.delta + ' × ' + data.sku, 'success');
+  MOV = prev; cerrarModal();
+  if (esRet) toast(data.retiro && data.retiro.ok === false ? 'Stock bajado. El POS está en prueba: el retiro no se anotó en Colaboradores' : 'Retiro anotado a ' + apeTit(prev.ret.nombre) + ' por ' + plata(data.importe != null ? data.importe : impRet), 'success');
+  else toast(MOV_NOM[MOV.tipo] + ' anotada: ' + (data.delta > 0 ? '+' : '') + data.delta + ' × ' + data.sku, 'success');
   if (STOCK_FUENTE === 'libro') { const a = ARTS.find(z => z.sku === data.sku); if (a) { a.stock_fisico = Number(a.stock_fisico) + Number(data.delta); a.stock = a.stock_fisico - (a.reservado || 0); a.flash = Number(data.delta); delete _fStock[data.sku]; setTimeout(() => { delete a.flash; }, 6000); } }
   rmFiltro('mov');   // después de guardar se muestra la lista de movimientos
 }
@@ -8212,7 +8237,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=346"></script>
+<script src="manual.js?v=347"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
