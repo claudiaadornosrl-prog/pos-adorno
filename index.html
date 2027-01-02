@@ -6960,6 +6960,7 @@ async function emitir0(esNC) {
   const waEnv = T.canal === 'wa' && T.tipo !== 'RE' && T.tipo !== 'MA' && T.cliente && pdWaNum(cto().celular) ? { tel: cto().celular, nombre: cto().nombre } : null;
   // (JP 31-dic) la factura que ya va por mail o por WhatsApp no abre la ventana de imprimir (la A sí: sale siempre por la comandera). Sin mail ni WhatsApp se abre como siempre.
   const mailEnv = !waEnv && T.canal !== 'wa' && !T.sinMail && T.cliente && /^\S+@\S+\.\S+$/.test(String(cto().email || '').trim()) ? String(cto().email).trim() : null;
+  const T0tipo = T.tipo, T0letra = T.letra;
   const sinVentana = (T.tipo === 'FC' || T.tipo === 'NC') && T.letra !== 'A' && T.letra !== 'X' && (waEnv || mailEnv) ? (waEnv ? 'WhatsApp al ' + waEnv.tel : 'mail a ' + mailEnv) : null;
   const t = vTotales(); let pagos = pPagos(); if (t.ptsResto) pagos = [];   // factura cubierta con puntos: el centavo que queda para ARCA no se cobra
   const esMod = !esNC && !!T.modif && T.tipo === 'FC' && !T.sena && !T.gift && !T.sena_usar && !T.remito, modNom = esMod ? T.modif.nom : '';
@@ -7077,7 +7078,11 @@ async function emitir0(esNC) {
   if (data.vale_codigo && giftInfo && giftInfo.web && LOCAL === 'oficina') { const r = await sb.rpc('pos_vale_fg_asociar', { p_codigo: data.vale_codigo, p_codigo_fg: giftInfo.fg });
     if (r.error) toast('La gift card ' + data.vale_codigo + ' salió, pero NO quedó asociado el código de Familia García: ' + r.error.message.replace(/^.*?: /, '') + '. Asocialo desde Vales.', 'error'); else toast('Código de Familia García ' + r.data.codigo_fg + ' asociado a ' + data.vale_codigo, 'success'); }
   if (data.vale_codigo) valeModal(data.vale_codigo, valeCont, { id: data.id, importe: valeImp, para: giftInfo ? giftInfo.para : ncPara, de_parte: giftInfo ? giftInfo.de_parte : null }, esNC, valeWaN); else if (sinVentana) { window._waCallado = waEnv ? data.id : null; setTimeout(() => toast('Va por ' + sinVentana + ': no se abre la impresión. Si la querés en papel, está en Comprobantes.', 'success'), 2600); caeCallado(data.id); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
-  else { await verComprobante(data.id, true); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
+  else {   // (JP 2-ene-2027) factura electrónica sin mail ni WhatsApp que lleva el papelito con QR: sale el papelito (ahí está la factura) y NO se abre la ventana, para seguir con la próxima venta
+    let xq = null; if (T0tipo === 'FC' && T0letra !== 'A' && T0letra !== 'X' && LOCAL !== 'oficina' && !waEnv) { try { xq = await traerComprobante(data.id); } catch (e) {} }
+    if (xq && xq.c && papelVa(xq)) { caeCallado(data.id); papelAuto(data.id, xq.c.local, true); }
+    else { await verComprobante(data.id, true); if (waEnv) compWa(data.id, waEnv.tel, waEnv.nombre); }
+  }
 }
 
 // ═══ Vales y gift cards (pestaña) ═══
@@ -7824,10 +7829,10 @@ async function papelImprimir(id) {
   await tkPrint();
 }
 // Al emitir: si el local tiene la comandera automática sale solo (lo arma el servicio); si no, se abre la ventana de impresión.
-async function papelAuto(id, local) {
+async function papelAuto(id, local, callado) {
   let sola = false;
   try { const r = await sb.rpc('pos_ticket_auto', { p_local: local || LOCAL }); sola = !r.error && r.data === true; } catch (e) {}
-  if (sola) toast('El QR de puntos sale solo por la comandera', 'success'); else papelImprimir(id);
+  if (sola) toast(callado ? 'Emitida. El QR con la factura y los puntos sale solo por la comandera; si la querés en papel, está en Comprobantes.' : 'El QR de puntos sale solo por la comandera', 'success'); else papelImprimir(id);
 }
 async function pintarQR(root) {
   if (!window.qrcode) return;
@@ -8237,7 +8242,7 @@ function pedirTexto(msg, valor) {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; { const g = document.getElementById('dlg'); if (g && g.style.display === 'flex') { const n = g.querySelector('#dlg-no'); if (n) n.click(); return; } } if (document.getElementById('ov').style.display !== 'none') cerrarModal(); else { const r = document.getElementById('rm-ov'); if (r && r.style.display !== 'none' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) cargarRemitos(); } });
 
 </script>
-<script src="manual.js?v=347"></script>
+<script src="manual.js?v=348"></script>
 <script src="adorno-tablas.js?v=cae6bdbf"></script>
 </body>
 </html>
